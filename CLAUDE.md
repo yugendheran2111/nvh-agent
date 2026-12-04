@@ -633,3 +633,40 @@ Verdict:
   at equal mass (616.6 vs 261.5 Hz, thin web + thick base).
 - Details and figures: `docs/surrogate.md`, `docs/img/surrogate_*.png`,
   `docs/img/envelope_pareto_*.png`.
+
+Step 9 agent harness. Code: commit 48079d2. The three studies ran on the
+working tree that became that commit (the study rows record
+`git_commit = 17b930c+dirty`); later edits touched only the side-effect
+flag in `harness._side_effects` (now requires a good MAC match), docs,
+skills and notes. Setup: claude-opus-5-5, effort high, `--auth login`
+(Claude Pro subscription login via the bundled CLI 2.1.332; no API key in
+the environment), solver budget 8, cost cap 3. Studies run one after
+another. "Tool calls" counts nvh MCP calls. "Turns" is the SDK
+`num_turns`. The tokens are the main model's: input / output, then cache
+read / cache write (1 h). Each study also made one auxiliary
+claude-haiku-5-5 call (about 1250 in / 21-29 out tokens), which is
+included in the cost. The cost is the SDK `total_cost_usd`: equivalent API
+cost (run on subscription login, not billed). Every rate-limit event was
+`allowed`. Study folders: `runs/studies/<study_id>`, DuckDB table
+`studies` in `runs/nvh.duckdb`, copies in `docs/examples/agent_*`.
+
+```
+2026-12-04 | 48079d2 | python -m pytest | - | tests = 330 passed, 1 skipped (live)
+2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194234-c429 | easy {"f1_min_hz": 350, "mass_increase_max_pct": 15}, envelope fixed: status = success, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 3 (suggest_designs, evaluate_design, generate_report), denied = 0, turns = 5, tokens in/out = 8 / 2584, cache read / write = 65433 / 24947, wall = 74.9 [s], equivalent API cost (run on subscription login, not billed) = 0.26 [USD]
+2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194234-c429 | easy result modal-08e9c47433e2 (base 4.58, web 2.48, 5 ribs x 2.18, rib_height_ratio 0.3, no lip, fillet 2.54): f1 = 383.84 [Hz], mass = 0.34283 [kg] (-18.68 %); f1-f6 = 383.84, 687.08, 927.89, 1308.03, 2868.51, 3264.97 [Hz]
+2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194350-0cab | band avoid {"band_avoid_hz": [1168, 1427], "up_to_mode": 6, "f1_min_hz": 260, "mass_increase_max_pct": 0}, envelope fixed: status = success, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 3, denied = 0, turns = 5, tokens in/out = 8 / 2920, cache read / write = 74887 / 16358, wall = 63.8 [s], equivalent API cost (run on subscription login, not billed) = 0.20 [USD]
+2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194350-0cab | band avoid result modal-b888ed5cef1e (base 3.6, web 2.33, 1 rib x 3.87, rib_height_ratio 0.32, no lip, fillet 3.27): f1-f6 = 282.65, 512.25, 719.27, 952.04, 2353.75, 2798.52 [Hz], closest mode to the band = mode 4 at 952.04 Hz, mass = 0.28201 [kg] (-33.1 %)
+2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194454-8600 | infeasible {"f1_min_hz": 800, "mass_increase_max_pct": 0}, envelope fixed: status = infeasible, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 7 (pareto_front, suggest_designs, predict x3, evaluate_design, generate_report), denied = 0, turns = 9, tokens in/out = 10 / 6614, cache read / write = 109047 / 22520, wall = 96.5 [s], equivalent API cost (run on subscription login, not billed) = 0.33 [USD]
+2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194454-8600 | infeasible best FE point modal-c310ba3533ca (base 6.5, web 2.0, 1 rib, no lip, others default): f1 = 670.42 [Hz] at mass 0.41788 [kg] (-0.88 %), gap to target -129.6 Hz (-16.2 %); surrogate predicted 576.4 Hz (95 %: 533.8-622.3), FE outside the interval; above the step-8 best FE 616.57 Hz and surrogate upper bound 667.5 Hz
+```
+
+Verdict:
+- **All 3 studies reached the expected status and were verified
+  independently.** Each used 1 FE solve; the budget guard and the envelope
+  guard never had to deny a call.
+- **Total equivalent API cost: 0.80 USD** for the 3 studies (0.20-0.33
+  each). That is well below the 3 USD cap.
+- **The infeasible study found a better point than step 8 had** (670.4 vs
+  616.6 Hz at <= 0 % mass). The verdict did not change: 800 Hz is not
+  reachable inside the envelope.
+- **Behaviour notes per study:** `docs/agent.md`.
