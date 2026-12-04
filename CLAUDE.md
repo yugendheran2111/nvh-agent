@@ -488,3 +488,43 @@ call again (design, mesh and run reused by content hash). Client wall time =
 
 The MCP run of the default bracket reproduces the step-4 run id and f1
 (content hash over design, mesh settings, material and n_modes).
+
+Step 7 DOE campaign and data layer. Code: commit 523247d. The campaign ran
+on the working tree that became that commit (the rows record
+`git_commit = 5d6c88e+dirty`); later edits touched only the notebook,
+docs, tests and the check script. Setup: C3D10 at 3.0 mm, 10 modes, steel.
+Workspace `runs/mcp`, DuckDB `runs/nvh.duckdb`, Parquet `data/exports/`.
+Strategy x y = x parallel jobs with y ccx threads each.
+
+```
+2026-12-04 | 523247d | python -m pytest | - | tests = 286 passed, 0 skipped
+2026-12-04 | 523247d | python scripts/bench_throughput.py | runs/throughput_bench/summary.json | 6 designs (35766-64236 nodes), designs/h: 1x5 keep .frd = 155.8, 1x5 = 159.1, 2x2 = 216.0, 2x3 = 227.2, 3x1 = 216.3, 3x2 = 259.4 (chosen)
+2026-12-04 | 523247d | python scripts/bench_throughput.py | runs/throughput_bench/summary.json | post-solve overhead (pipeline solve - ccx wall), 1x5 = 1.94 [s] (step 6: 13.24 - 8.93 = 4.31 s), of which labels + sensor shapes = 1.00 [s]
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --dry-run | runs/doe/samples_*.json | train: 1800 LHS candidates, 1063 valid (filtered 40.9 %: cad 273, fillet_vs_wall 269, rib_gap 205, lip_size 29), 300 selected by stratified maximin, min normalised distance 0.799; test: 180 candidates, 116 valid (35.6 %), 60 selected, min distance 0.940
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/campaign.log | ref 1/1 ok, train 300/300 ok, test 60/60 ok, failed = 0 (0.00 %) in every set
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/campaign.log | throughput: ref + train 301 points in 3115 s = 347.9 designs/h, test 60 in 573 s = 377.2 designs/h, overall 361 in 3688 s = 352.4 designs/h
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/nvh.duckdb | mean per point: cad 0.59, mesh 4.20, ccx 23.10, post 1.15, total 30.08 [s]; nodes 19671-103428 (median 44288)
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/mcp | disk 3.63 GB for 361 runs = 10.05 [MB/run]; run folder without .frd 5.25 MB, with .frd 34.16 MB (.frd 28.9 MB mean); mesh deck about 3.9 MB, hard-linked into the run folder
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/nvh.duckdb | ref-000 (default bracket, modal-0bb46087782c) f1-f6 = 261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93 [Hz], mass = 0.42159 [kg], nodes = 33329: identical to step 4
+2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/frd_kept.json | .frd kept for ref-000 + 10 train designs (extremes of mass, f1, f1/mass + maximin); re-solved without cache: 10/10 frequencies bit-identical
+2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | train ranges: mass 0.185-1.754 kg, f1 52.73-1414.24 Hz
+2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | Spearman (train, n = 300) top for f1: base_thickness +0.705, base_length -0.447, web_height -0.359, fillet_radius +0.129; mass: base_width +0.549, base_length +0.448, base_thickness +0.427, web_thickness +0.335; lateral_1: base_thickness +0.629, web_height -0.487, base_length -0.406; web mode: web_height -0.604, web_thickness +0.293, flange_width -0.257, rib_height_ratio +0.241
+2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/elasticities.json | log-log OLS R^2: mass 0.963, f1 0.959, lateral_1 0.932, web mode 0.752; base_thickness elasticity f1 +1.327 / mass +0.433 (ratio 3.06); web_thickness f1 -0.228 / mass +0.375; base_length f1 -1.276 / mass +0.646
+2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | mode switching vs default (modes 1-6, train): same full order 20.3 %; same label at index 1-6 = 100.0, 96.3, 74.3, 62.0, 51.0, 27.3 %; mode 1 = fore_aft_1 in 300/300; 65 distinct label sequences; top changes torsion_z_1 -> fore_aft_2 (72), lateral_2 -> fore_aft_3 (65), fore_aft_3 -> lateral_2 (59)
+2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | step-5 target {"f1_min_hz": 320, "mass_increase_max_pct": 15}: 41 of 300 train designs meet it (whole space; highest f1 within +15 % mass = 1414.24 Hz); envelope within +-15 % of the default: 5 designs, 0 meet it; mass-f1 Pareto front = 6 designs
+2026-12-04 | 523247d | python scripts/check_step5_target.py | runs/doe/step5_check.json | default with base_thickness 4.7 mm: f1 = 327.06 [Hz], mass +7.70 [%]: PASS; base_thickness 5.0 mm: f1 = 356.09 [Hz], mass +11.00 [%]: PASS -> step-5 target feasible with the envelope kept (easy)
+2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | proposed target sets (share of train designs meeting them, whole space): easy {"f1_min_hz": 310, "mass_increase_max_pct": 30} 61 = 20.3 %; medium {"f1_min_hz": 575, "mass_increase_max_pct": 15} 17 = 5.7 %; hard {"f1_min_hz": 870, "mass_increase_max_pct": 0} 3 = 1.0 %
+```
+
+Verdict for the surrogate (step 9):
+- **Predict f1 and f2 by index.** Mode 1 is always fore_aft_1, and mode 2
+  is lateral_1 in 96 % of the designs.
+- **Predict modes 3 and up by label** (fore_aft_2, torsion_z_1, ...), or as
+  sorted frequencies for band checks. Only 20 % of the designs keep the
+  default order over modes 1-6.
+
+The proposed easy / medium / hard targets come from the whole space,
+including envelope changes. With the envelope fixed, the step-5 target is
+easy, measured by FE. The harder levels still need a check at fixed envelope
+(surrogate in step 9). Figures: `docs/img/eda_*.png`,
+`docs/img/doe_marginals_*.png`. Dataset card: `docs/dataset_card.md`.
