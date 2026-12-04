@@ -1,0 +1,38 @@
+# Conda environment for NVH-Agent.
+# Create:  conda env create -f environment.yml
+# Update:  conda env update -f environment.yml --prune
+name: nvh-agent
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  # CAD / meshing / solver
+  - freecad
+  - soqt6  # pin the Qt6 build; the solver otherwise may pick Qt5 soqt and clobber
+  - gmsh
+  - python-gmsh
+  - calculix
+  # numerics and data
+  - numpy
+  - scipy
+  - pandas
+  - pyarrow
+  - python-duckdb
+  # post-processing (headless builds: the GUI variants pull in Qt5, which
+  # clobbers the Qt6 that FreeCAD depends on)
+  - pyvista
+  - vtk-base
+  - matplotlib-base
+  # surrogate models
+  - scikit-learn
+  - pytorch=*=cpu*  # CPU-only: small MLP surrogate, CUDA build adds several GB
+  # dev tooling
+  - pytest
+  - ruff
+  - mkdocs
+  - mkdocs-material
+  - pip
+  - pip:
+      - mcp
+      - claude-agent-sdk

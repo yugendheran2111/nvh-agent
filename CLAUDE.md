@@ -1,0 +1,199 @@
+# CLAUDE.md -- NVH-Agent
+
+## Project goal
+
+NVH-Agent is an agentic CAE workflow for modal analysis of automotive body and
+chassis components. An engineer gives a plain-language request, for example:
+
+> "Raise the first mode of this bracket above 45 Hz with less than 5% added mass."
+
+An LLM agent then edits parametric CAD, meshes the part, runs a modal finite
+element analysis, evaluates the result against NVH targets, iterates on the
+design and writes a report. Every engineering tool is exposed through its own
+MCP server so the agent works only through well-defined, testable tool calls.
+
+Open-source toolchain only: Python 3.11, FreeCAD (CAD), Gmsh (meshing),
+CalculiX `ccx` (FE solver), numpy/scipy/pandas, PyVista + matplotlib (post),
+DuckDB/Parquet (data), scikit-learn GP + PyTorch MLP (surrogate), official
+`mcp` Python SDK (FastMCP), `claude-agent-sdk` (agent harness), pytest, ruff,
+GitHub Actions, MkDocs.
+
+## Architecture
+
+```
+            engineer request (plain language)
+                         |
+                 +---------------+
+                 | agent harness |   nvh_agent/agent, skills/
+                 | (claude-agent-sdk)
+                 +---------------+
+                         | MCP
+   +---------+---------+---------+---------+-----------+
+   |   cad   |  mesh   | solver  |  post   | surrogate |   mcp_servers/
+   +---------+---------+---------+---------+-----------+
+   | FreeCAD |  Gmsh   |CalculiX | PyVista | GP / MLP  |   nvh_agent/<pkg>
+   +---------+---------+---------+---------+-----------+
+                         |
+              DuckDB / Parquet run store   nvh_agent/data, runs/
+```
+
+Five MCP servers, each a thin FastMCP wrapper over pure library code:
+
+| Server      | Library package          | Responsibility                                               |
+|-------------|--------------------------|--------------------------------------------------------------|
+| `cad`       | `nvh_agent/cad`          | Load / edit parametric FreeCAD models, report mass, export STEP |
+| `mesh`      | `nvh_agent/mesh`         | Gmsh volume meshing, element size control, quality metrics   |
+| `solver`    | `nvh_agent/solver`       | Write CalculiX modal deck (`*FREQUENCY`), run `ccx`, parse results |
+| `post`      | `nvh_agent/post`         | Mode tables, effective mass, MAC, mode-shape plots, target checks |
+| `surrogate` | `nvh_agent/surrogate`    | Train / query GP and MLP surrogates on stored runs           |
+
+Agent harness: `nvh_agent/agent` (claude-agent-sdk client, run loop, report
+writer) plus `skills/` (agent skills describing NVH procedures).
+Run artifacts go to `runs/<run_id>/` (gitignored); structured results go to
+the DuckDB/Parquet store in `nvh_agent/data`.
+
+Repository layout:
+
+```
+nvh_agent/{cad,mesh,solver,post,data,surrogate,agent}/   library code
+mcp_servers/     one FastMCP server module per tool
+skills/          agent skills
+benchmarks/      benchmark tasks and scoring
+tests/           pytest suite (mirrors nvh_agent/)
+notebooks/       exploration only, never imported
+docs/            MkDocs site
+scripts/         utilities (e.g. check_toolchain.py)
+runs/            run outputs, gitignored
+```
+
+## Environment notes
+
+Development machine: Windows 11, Anaconda (`conda` 24.9.2, libmamba solver) at
+`C:\ProgramData\anaconda3`. `conda` is not on the Git Bash PATH; call
+`C:\ProgramData\anaconda3\Scripts\conda.exe` directly.
+
+**Locations (keep everything off C:, it is nearly full):**
+
+- Env: `E:\conda\envs\nvh-agent` (created with `-p`, see below).
+- Package cache: `E:\conda\pkgs`.
+- User `%USERPROFILE%\.condarc` sets `pkgs_dirs: [E:\conda\pkgs]` and
+  `envs_dirs: [E:\conda\envs]` (set via `conda config --add`).
+
+**Create / run:**
+
+```
+conda env create -f environment.yml -p E:\conda\envs\nvh-agent
+conda run --no-capture-output -p E:\conda\envs\nvh-agent python -m pytest
+pip install -e . --no-deps      # inside the env, once, so scripts can import nvh_agent
+python scripts/check_toolchain.py   # must report 15/15
+```
+
+Always use `-p E:\conda\envs\nvh-agent`, not `-n nvh-agent`: a stale
+`%USERPROFILE%\.conda\envs\nvh-agent` folder once made `-n` resolve to C:
+despite `envs_dirs`.
+
+**Verified versions (2026-12-04, conda-forge win-64):** Python 3.11.18,
+FreeCAD 1.1.0 (OCCT 7.9.3, Qt 6.10.2, soqt6 1.6.3), Gmsh 4.15.2,
+CalculiX `ccx` 2.24 (native Windows build at `Library\bin\ccx.exe`, on PATH
+inside the env), PyVista 0.49.3 / VTK 9.6.0, matplotlib 3.11.2,
+PyTorch 2.15.0 CPU (`cpu_mkl` build), scikit-learn 1.9.1, numpy 2.4.6,
+scipy 1.17.1, pandas 3.1.2, DuckDB 2.0.1, pyarrow 26.0.1, mcp 2.3.0,
+claude-agent-sdk 0.2.189, ruff and pytest from conda-forge.
+
+**Workarounds in `environment.yml` (do not remove):**
+
+- `soqt6` pinned: otherwise the solver picks Qt5 `soqt`, which pulls
+  `qt-main` 5.15 next to FreeCAD's `qt6-main` and the install fails with
+  ClobberErrors on shared files (`opengl32sw.dll`, ...).
+- `matplotlib-base` and `vtk-base` (headless) instead of `matplotlib` / `vtk`
+  for the same reason.
+- `pytorch=*=cpu*`: the surrogate is a small MLP; the CUDA build adds several GB.
+- A first install with the cache on C: produced corrupted (truncated) Qt
+  packages while the disk was 92% full; `conda clean --all` on that cache
+  freed 11.5 GiB.
+
+**Headless FreeCAD:** the `FreeCAD.pyd` / `Part` modules live in
+`<env>\Library\bin`, which is not on `sys.path`. Always import through
+`nvh_agent.cad.freecad_env.import_freecad()`. A plain `python` process imports
+`FreeCAD` and `Part` with `FreeCAD.GuiUp == 0` and never loads `FreeCADGui`.
+
+**Rendering:** PNG previews use PyVista `Plotter(off_screen=True)`, which
+works on this machine without a window. matplotlib 3D was tried and
+rejected (no depth buffer: ribs drawn behind the base).
+
+**ccx output:** `ccx -v` exits non-zero even on success; check the printed
+version line, not the exit code. A one-element C3D8 `*FREQUENCY` job runs and
+writes `.dat` / `.frd` (smoke test, 2026-12-04).
+
+## Unit system
+
+Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
+Derived: density in t/mm^3, frequency in Hz, mass in t (report kg as t * 1000).
+
+Reference material (defined in `nvh_agent/units.py`):
+
+| Material | E [MPa] | nu  | rho [t/mm^3] |
+|----------|---------|-----|--------------|
+| Steel    | 210000  | 0.3 | 7.85e-9      |
+
+Never mix unit systems. Every function that takes or returns a physical
+quantity documents its unit in the docstring.
+
+## Coding rules
+
+- Type hints on every function signature.
+- Docstrings on every public module, class and function (Google style).
+- Pure functions where possible; isolate file I/O and subprocess calls at the edges.
+- Every module has pytest tests under `tests/`. Tests that need FreeCAD,
+  Gmsh or `ccx` are marked so they can be skipped in CI without those tools.
+- No emojis in code, comments, log or print statements.
+- `ruff check .` and `ruff format .` clean before every commit.
+- Small commits with clear conventional messages (`feat:`, `fix:`, `test:`,
+  `docs:`, `chore:`, `refactor:`).
+- MCP servers contain no engineering logic; they only validate inputs and call
+  library functions.
+
+## Results policy
+
+**Never invent or estimate result numbers.** Only record values that were
+actually measured by running the code (frequencies, masses, timings, accuracy,
+benchmark scores). Every entry in the Results log states the date, the commit,
+the command that produced it and the run directory.
+
+## Roadmap
+
+> Draft: the step list below was drafted from the project description and
+> should be checked against the original plan.
+
+1. **Scaffold and toolchain** -- conda environment, repo structure, CLAUDE.md,
+   packaging, ruff, pytest, toolchain check script.
+2. **Parametric CAD** -- FreeCAD bracket model with named parameters
+   (thickness, rib height, flange width, hole positions); mass report; STEP export.
+3. **Meshing** -- Gmsh second-order tetrahedral mesh (C3D10) from STEP;
+   element-size control; mesh-quality metrics; mesh convergence study.
+4. **Modal solver** -- CalculiX input deck writer (`*FREQUENCY`, boundary
+   conditions, material), `ccx` runner, `.dat`/`.frd` parser; verification
+   against analytical solutions (cantilever beam, plate).
+5. **Post-processing and NVH targets** -- mode table, effective modal mass,
+   MAC, mode-shape plots (PyVista), target evaluation (frequency bounds,
+   mass budget, mode separation).
+6. **Run store** -- DuckDB/Parquet schema for runs (parameters, mesh stats,
+   frequencies, mass, timings); query helpers.
+7. **MCP servers** -- FastMCP servers for cad, mesh, solver, post with tests
+   exercising each tool end to end.
+8. **Agent harness** -- claude-agent-sdk loop: parse the request into targets,
+   plan, call tools, iterate on design, write a Markdown report; skills in `skills/`.
+9. **Surrogate** -- design of experiments over CAD parameters, GP
+   (scikit-learn) and MLP (PyTorch) surrogates, surrogate MCP server,
+   validation against FE results.
+10. **Benchmarks** -- suite of NVH tasks with pass/fail criteria; measure
+    success rate, FE calls, wall time; agent with vs without surrogate.
+11. **Docs, CI and release** -- MkDocs site, GitHub Actions (ruff, pytest
+    without heavy tools), demo notebook, final write-up with measured results.
+
+## Results log
+
+Only measured numbers. Format:
+`YYYY-MM-DD | commit | command | run dir | quantity = value [unit]`
+
+_No results recorded yet._
