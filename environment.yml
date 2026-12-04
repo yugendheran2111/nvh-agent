@@ -24,6 +24,7 @@ dependencies:
   - pyvista
   - vtk-base
   - matplotlib-base
+  - jinja2  # HTML report templates (step 5)
   # surrogate models
   - scikit-learn
   - pytorch=*=cpu*  # CPU-only: small MLP surrogate, CUDA build adds several GB
@@ -36,3 +37,4 @@ dependencies:
   - pip:
       - mcp
       - claude-agent-sdk
+      - imageio  # GIF writer for PyVista mode animations (step 5)

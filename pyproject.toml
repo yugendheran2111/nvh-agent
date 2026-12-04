@@ -15,6 +15,7 @@ dependencies = [
     "numpy",
     "scipy",
     "pandas",
+    "jinja2",
     "mcp",
     "claude-agent-sdk",
 ]
@@ -24,6 +25,9 @@ dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
 include = ["nvh_agent*", "mcp_servers*"]
+
+[tool.setuptools.package-data]
+"nvh_agent.post" = ["templates/*.j2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

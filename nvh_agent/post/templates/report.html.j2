@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}: {{ variant.name }} vs {{ baseline.name }}</title>
+<style>
+  body { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: #191919; margin: 2rem auto;
+         max-width: 1100px; padding: 0 1rem; line-height: 1.45; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.2rem; border-bottom: 1px solid #e7e7e7; padding-bottom: 0.3rem; }
+  .sub { color: #666666; margin-top: 0; }
+  table { border-collapse: collapse; margin: 0.6rem 0; font-size: 0.9rem; }
+  th, td { padding: 0.3rem 0.7rem; border-bottom: 1px solid #e7e7e7; text-align: right; }
+  th { color: #666666; font-weight: 600; }
+  td.l, th.l { text-align: left; }
+  tr.changed td { background: #f2f7fe; }
+  .pass { color: #006b12; font-weight: 700; }
+  .fail { color: #b3261e; font-weight: 700; }
+  .error { color: #8a5a00; font-weight: 700; }
+  .verdict { font-size: 1.1rem; padding: 0.6rem 0.9rem; border: 1px solid #e7e7e7; display: inline-block; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid #e7e7e7; }
+  figcaption { font-size: 0.8rem; color: #666666; }
+  img.chart { max-width: 100%; }
+  code { font-size: 0.85rem; }
+  .note { font-size: 0.85rem; color: #666666; }
+</style>
+</head>
+<body>
+<h1>{{ title }}</h1>
+<p class="sub">{{ variant.name }} (variant) vs {{ baseline.name }} (baseline) &middot; {{ date }} &middot;
+  runs <code>{{ variant.run_id }}</code> / <code>{{ baseline.run_id }}</code></p>
+
+<h2>Target evaluation</h2>
+<p>Targets: <code>{{ targets_json }}</code></p>
+{% set ev = evaluation %}
+<p class="verdict">Overall:
+  {% if ev.passed %}<span class="pass">PASS</span>{% else %}<span class="fail">FAIL</span>{% endif %}
+  ({{ ev.criteria | selectattr("status", "equalto", "pass") | list | length }} of {{ ev.criteria | length }} criteria pass)</p>
+<table>
+  <tr><th class="l">criterion</th><th>value</th><th>limit</th><th>margin</th><th>margin [% of limit]</th><th class="l">status</th><th class="l">detail</th></tr>
+  {% for c in ev.criteria %}
+  <tr>
+    <td class="l">{{ c.description }}</td>
+    <td>{{ "%.4g" | format(c.value) if c.value is not none else "-" }} {{ c.unit }}</td>
+    <td>{% if c.limit is sequence %}[{{ c.limit | join(", ") }}]{% else %}{{ "%g" | format(c.limit) }}{% endif %} {{ c.unit }}</td>
+    <td>{{ "%+.4g" | format(c.margin) if c.margin is not none else "-" }}</td>
+    <td>{{ "%+.1f" | format(c.margin_pct) if c.margin_pct is not none else "-" }}</td>
+    <td class="l"><span class="{{ c.status }}">{{ c.status | upper }}</span></td>
+    <td class="l">{{ c.message }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Runs</h2>
+<table>
+  <tr><th class="l"></th><th>{{ baseline.name }}</th><th>{{ variant.name }}</th></tr>
+  <tr><td class="l">run id</td><td><code>{{ baseline.run_id }}</code></td><td><code>{{ variant.run_id }}</code></td></tr>
+  <tr><td class="l">status</td><td>{{ baseline.status }}</td><td>{{ variant.status }}</td></tr>
+  <tr><td class="l">part mass (ccx) [kg]</td>
+    <td>{{ "%.4f" | format(baseline.mass_kg) if baseline.mass_kg is not none else "-" }}</td>
+    <td>{{ "%.4f" | format(variant.mass_kg) if variant.mass_kg is not none else "-" }}</td></tr>
+  <tr><td class="l">ccx vs CAD mass [%]</td>
+    <td>{{ "%+.5f" | format(baseline.mass_rel_error_pct) if baseline.mass_rel_error_pct is not none else "-" }}</td>
+    <td>{{ "%+.5f" | format(variant.mass_rel_error_pct) if variant.mass_rel_error_pct is not none else "-" }}</td></tr>
+  {% for key, label in [("element_type", "element type"), ("element_size_mm", "element size [mm]"),
+                        ("refinement", "refinement factor (holes, fillets)"), ("n_nodes", "nodes"),
+                        ("n_elements", "elements"), ("fixed_nset", "fixed node set")] %}
+  <tr><td class="l">{{ label }}</td><td>{{ baseline.mesh[key] }}</td><td>{{ variant.mesh[key] }}</td></tr>
+  {% endfor %}
+  <tr><td class="l">ccx wall time [s]</td><td>{{ "%.1f" | format(baseline.solver.wall_time_s) }}</td><td>{{ "%.1f" | format(variant.solver.wall_time_s) }}</td></tr>
+  <tr><td class="l">threads</td><td>{{ baseline.solver.threads }}</td><td>{{ variant.solver.threads }}</td></tr>
+  <tr><td class="l">modes computed</td><td>{{ baseline.solver.n_modes }}</td><td>{{ variant.solver.n_modes }}</td></tr>
+</table>
+
+<h2>Design parameters [mm]</h2>
+<table>
+  <tr><th class="l">parameter</th><th>{{ baseline.name }}</th><th>{{ variant.name }}</th></tr>
+  {% for r in design_rows %}
+  <tr{% if r.changed %} class="changed"{% endif %}><td class="l">{{ r.name }}{% if r.changed %} (changed){% endif %}</td><td>{{ r.baseline }}</td><td>{{ r.variant }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Frequencies and mode labels</h2>
+{% if images.bars %}<img class="chart" src="{{ images.bars }}" alt="Grouped bar chart of natural frequencies">{% endif %}
+{% for run in [baseline, variant] %}
+<h3>{{ run.name }}</h3>
+<table>
+  <tr><th>mode</th><th>f [Hz]</th><th class="l">label</th><th>eff. mass x / y / z [%]</th><th>cumulative x / y / z [%]</th><th class="l">description</th></tr>
+  {% for m in run.modes %}
+  <tr>
+    <td>{{ m.mode }}</td><td>{{ "%.2f" | format(m.hz) }}</td><td class="l">{{ m.label }}</td>
+    <td>{% if m.eff %}{{ "%.1f / %.1f / %.1f" | format(*m.eff) }}{% else %}-{% endif %}</td>
+    <td>{% if m.cum %}{{ "%.1f / %.1f / %.1f" | format(*m.cum) }}{% else %}-{% endif %}</td>
+    <td class="l">{{ m.description }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+<p class="note">Effective mass in % of the part mass integrated by ccx. Mass lumped at the fixed bolt-hole nodes
+  cannot participate, so the cumulative sum stays below 100 %.</p>
+
+<h2>Mode tracking (MAC vs baseline)</h2>
+{% if images.mac %}<img class="chart" src="{{ images.mac }}" alt="MAC matrix heatmap">{% endif %}
+<p>{{ pairs | length }} pairs, {{ n_switched }} flagged as switched (order changed), {{ n_poor }} below MAC 0.7.
+  Outlined cells: tracked pairs (dashed = below 0.7).</p>
+<table>
+  <tr><th>{{ baseline.name }} mode</th><th>f [Hz]</th><th>{{ variant.name }} mode</th><th>f [Hz]</th><th>shift [%]</th><th>MAC</th><th class="l">flags</th></tr>
+  {% for p in pairs %}
+  <tr>
+    <td>{{ p.baseline_mode }}</td><td>{{ "%.1f" | format(p.baseline_hz) }}</td>
+    <td>{{ p.variant_mode }}</td><td>{{ "%.1f" | format(p.variant_hz) }}</td>
+    <td>{{ "%+.1f" | format(p.shift_pct) }}</td><td>{{ "%.3f" | format(p.mac) }}</td>
+    <td class="l">{% if p.switched %}switched {% endif %}{% if not p.good %}no good match{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="note">MAC computed on 96 virtual sensor points (mid-surfaces of base flange and web, normalised
+  coordinates) interpolated with the C3D10 shape functions; see docs/mac.md.</p>
+
+<h2>Mode shapes</h2>
+<p class="note">Deformed shape coloured by normalised displacement magnitude over the undeformed wireframe;
+  largest displacement scaled to 8 % of the bounding-box diagonal (mode shapes have no physical amplitude).</p>
+{% for key, run in [("baseline_modes", baseline), ("variant_modes", variant)] %}
+{% if images[key] %}
+<h3>{{ run.name }}</h3>
+<div class="grid">
+  {% for im in images[key] %}
+  <figure><img src="{{ im.src }}" alt="{{ im.caption }}"><figcaption>{{ im.caption }}</figcaption></figure>
+  {% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+{% if images.gif %}
+<h3>Animation</h3>
+<figure style="max-width: 520px"><img src="{{ images.gif }}" alt="Animated mode shape"><figcaption>{{ baseline.name }}, mode 1</figcaption></figure>
+{% endif %}
+</body>
+</html>

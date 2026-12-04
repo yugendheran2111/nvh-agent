@@ -68,6 +68,8 @@ class RunResult:
         problems: Reasons for failure (empty if ok).
         cached: True if returned from an existing run folder.
         meta: The deck meta the run was built from.
+        mode_labels: Mode classification dicts written by
+            :func:`nvh_agent.post.modes.label_run` (empty until labelled).
 
     """
 
@@ -91,6 +93,7 @@ class RunResult:
     problems: list[str] = field(default_factory=list)
     cached: bool = False
     meta: dict[str, Any] = field(default_factory=dict)
+    mode_labels: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
