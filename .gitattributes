@@ -1,0 +1,2 @@
+# Solver fixtures must stay byte-exact (fixed-width .frd records)
+tests/fixtures/** -text

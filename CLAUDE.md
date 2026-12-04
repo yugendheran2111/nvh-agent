@@ -273,3 +273,56 @@ dir `runs/mesh_demo`. SJ = scaled Jacobian; poor = SJ < 0.3 or gamma < 0.15.
 2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 3.0: elements = 17667, nodes = 33329, min SJ = 0.608, min gamma = 0.190, volume = 53706.21 [mm^3]
 2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 2.0: elements = 47186, nodes = 82950, min SJ = 0.771, min gamma = 0.307, volume = 53706.19 [mm^3]
 ```
+
+Step 4 modal analysis (CalculiX 2.24 `*FREQUENCY`, C3D10, steel, 10 modes,
+5 threads). Command: `python scripts/demo_modal.py` (after `demo_cad.py`),
+run dir `runs/modal_demo` (one folder per run id under `runs/` inside it).
+
+Cantilever validation: 300 x 10 x 6 mm (b = 10 along y, h = 6 along z,
+L/h = 50, L/b = 30), clamped x = 0 face, vs Euler-Bernoulli with
+beta1 L = 1.87510, beta2 L = 4.69409. Analytical: f1_z = 55.701, f1_y = 92.835,
+f2_z = 349.073, f2_y = 581.788 Hz. "z" = deflection along z (I = b h^3/12).
+Modes matched to direction/order from their shapes. Errors are (FE - EB)/EB.
+
+```
+2026-12-04 | e8f629d | python -m pytest | - | tests = 153 passed, 0 skipped
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 6.0: elements = 1521, nodes = 2998, f1_z = 55.805 (+0.186 %), f1_y = 92.913 (+0.084 %), f2_z = 349.095 (+0.006 %), f2_y = 579.293 (-0.429 %) [Hz], ccx = 0.8 [s]
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 4.0: elements = 3045, nodes = 5788, f1_z = 55.783 (+0.148 %), f1_y = 92.875 (+0.043 %), f2_z = 348.981 (-0.026 %), f2_y = 579.055 (-0.470 %) [Hz], ccx = 1.6 [s]
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 3.0: elements = 4725, nodes = 9036, f1_z = 55.776 (+0.134 %), f1_y = 92.868 (+0.035 %), f2_z = 348.898 (-0.050 %), f2_y = 579.004 (-0.479 %) [Hz], ccx = 2.1 [s]
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 2.0: elements = 14550, nodes = 25897, f1_z = 55.771 (+0.126 %), f1_y = 92.861 (+0.028 %), f2_z = 348.862 (-0.060 %), f2_y = 578.960 (-0.486 %) [Hz], ccx = 7.4 [s]
+```
+
+The cantilever errors plateau with refinement (FE converged, 6 -> 2 mm moves
+f1 by < 0.06 %); the remaining difference is the 3D-solid vs Euler-Bernoulli
+model gap, not discretisation: f1 lies above EB (fully clamped end face also
+suppresses the Poisson contraction), f2 lies below EB, more for the deeper
+y direction (shear deformation and rotary inertia, neglected by EB).
+Chart: `docs/img/cantilever_convergence.png`.
+
+Bracket variants, 3.0 mm, f1-f6. Mass = ccx EMAS part mass vs CAD mass.
+
+```
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | default f1-f6 = 261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93 [Hz], mass = 4.215938e-04 [t] (+0.00005 % vs CAD), ccx = 9.0 [s], nodes = 33329
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | thick_wall_4_ribs f1-f6 = 403.81, 743.05, 1988.36, 2554.79, 4514.79, 5351.01 [Hz], mass = 6.248686e-04 [t] (+0.00004 %), ccx = 14.6 [s], nodes = 42719
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | no_ribs_no_lip f1-f6 = 262.59, 480.14, 725.03, 1409.26, 3331.24, 4288.23 [Hz], mass = 3.631885e-04 [t] (+0.00002 %), ccx = 6.2 [s], nodes = 23841
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | tall_4_holes f1-f6 = 187.07, 305.43, 1012.46, 1471.28, 2449.43, 2702.97 [Hz], mass = 7.497220e-04 [t] (+0.00004 %), ccx = 16.3 [s], nodes = 56174
+```
+
+Default bracket mesh convergence (same meshes as the step-3 study: identical
+element / node counts), f1-f6 in Hz:
+
+| size [mm] | elements | nodes | f1 | f2 | f3 | f4 | f5 | f6 | ccx [s] |
+|---|---|---|---|---|---|---|---|---|---|
+| 6.0 | 5458 | 10525 | 262.24 | 482.22 | 1303.48 | 1583.89 | 3488.73 | 4329.07 | 2.4 |
+| 4.0 | 10488 | 20059 | 261.84 | 480.44 | 1299.57 | 1577.62 | 3478.39 | 4325.73 | 8.6 |
+| 3.0 | 17667 | 33329 | 261.54 | 479.47 | 1297.32 | 1574.43 | 3472.90 | 4323.93 | 9.0 |
+| 2.0 | 47186 | 82950 | 261.07 | 477.76 | 1291.74 | 1568.40 | 3460.11 | 4321.57 | 47.1 |
+| change 3 -> 2 [%] | | | +0.179 | +0.357 | +0.432 | +0.384 | +0.370 | +0.055 | |
+
+```
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_convergence.json | default max |f(3 mm) - f(2 mm)| / f(2 mm) over f1-f6 = 0.432 [%] (<= 2 %: 3.0 mm kept as production size)
+2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo | typical ccx wall time, 10 modes, 5 threads: 6-16 [s] at 3.0 mm (24k-56k nodes), 47.1 [s] at 2.0 mm (83k nodes); 3.0 mm in the convergence table is a cache hit of the variant run (time of the original run)
+```
+
+Wall times vary between runs on this machine (2.0 mm: 36.8 s in an earlier,
+unlogged run). Chart: `docs/img/bracket_convergence.png`.
