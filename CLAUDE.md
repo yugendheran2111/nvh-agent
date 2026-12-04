@@ -176,6 +176,24 @@ C3D10; `nvh_agent.mesh.tet10.gmsh_to_ccx_permutation` derives the swap from
 Gmsh's reference element, and a test confirms ccx reports `nonpositive
 jacobian` without it.
 
+**Post-processing (step 5, 2026-12-04):**
+
+- Jinja2 3.1.6 was already in the env as a dependency. It is now listed
+  explicitly in `environment.yml` and `pyproject.toml`.
+- imageio 2.38.2 was installed with `pip install imageio` inside the env;
+  PyVista's `open_gif` needs it. It is listed under `pip:` in `environment.yml`.
+- Interpolating mode shapes at arbitrary points: `pv.PolyData(points).sample(grid)`
+  on a QUADRATIC_TETRA grid uses the C3D10 shape functions. Check
+  `vtkValidPointMask` to catch points outside the mesh. The values come back
+  in float32 (a linear field is reproduced to ~6e-5 mm at 80 mm), which is
+  irrelevant for MAC.
+- PyVista scalar-bar titles drop the `|` character (`"|u|"` renders as `u`);
+  use plain text.
+- Mode-1 GIF: 560 x 440 px, 20 frames, 0.59 MB (900 x 700 px, 24 frames was
+  1.3 MB).
+- The `.frd` mode shapes are not needed after a run: post-processing reads
+  `mesh.inp` + `modes.npz` from the run folder (`nvh_agent.post.run_data`).
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
@@ -326,3 +344,30 @@ element / node counts), f1-f6 in Hz:
 
 Wall times vary between runs on this machine (2.0 mm: 36.8 s in an earlier,
 unlogged run). Chart: `docs/img/bracket_convergence.png`.
+
+Step 5 post-processing (no new solver runs: labels, MAC and targets are
+computed from the step-4 runs). Command: `python scripts/demo_report.py`
+(after `demo_modal.py`), run dir `runs/report_demo` (`labels.json`,
+`mac_vs_default.json`, `summary.json`, `report.html`). Effective mass in % of
+the ccx part mass, per direction x / y / z. Label rules:
+`nvh_agent/post/modes.py`. MAC on the 96-point virtual sensor grid
+(`docs/mac.md`), all 96 points inside the mesh for all four variants.
+
+```
+2026-12-04 | bd9a146 | python -m pytest | - | tests = 203 passed, 0 skipped
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | default (modal-236c650b057c) mode labels: 1 fore_aft_1 261.54 Hz (eff 16.6/0.0/42.5 %), 2 lateral_1 479.47 Hz (0.0/28.5/0.0), 3 fore_aft_2 1297.32 Hz (14.9/0.0/35.9), 4 torsion_z_1 1574.43 Hz (0.0/0.9/0.0), 5 fore_aft_3 3472.90 Hz (7.0/0.0/5.2), 6 lateral_2 4323.93 Hz (0.0/42.1/0.0); cumulative after 6 modes = 38.5/71.5/83.6 [%]; flexing member modes 1-6 = base, base, web, web, web, web
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | thick_wall_4_ribs (modal-79600141db00) labels 1-6 = fore_aft_1, lateral_1, fore_aft_2, torsion_z_1, lateral_2, fore_aft_3
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | no_ribs_no_lip (modal-65d6bce1a205) labels 1-6 = fore_aft_1, lateral_1, fore_aft_2, torsion_z_1, fore_aft_3, local_web_1
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | tall_4_holes (modal-2201c9a103f0) labels 1-6 = fore_aft_1, lateral_1, torsion_z_1, fore_aft_2, fore_aft_3, torsion_z_2
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/summary.json | MAC diagonal default vs thick_wall_4_ribs, modes 1-6 = 0.9997, 0.9987, 0.9974, 0.9816, 0.0000, 0.0000
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/summary.json | tracked pairs default -> thick_wall_4_ribs = 1->1 (MAC 0.9997), 2->2 (0.9987), 3->3 (0.9974), 4->4 (0.9816), 5->6 (0.9947, switched), 6->5 (0.9545, switched)
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/mac_vs_default.json | tracked pairs default -> no_ribs_no_lip = 1->1 (0.969), 2->2 (0.993), 3->3 (0.957), 4->4 (0.958), 5->5 (0.740), 6->6 (0.000, no good match)
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/mac_vs_default.json | tracked pairs default -> tall_4_holes = 1->1 (0.950), 2->2 (0.953), 3->4 (0.881, switched), 4->3 (0.971, switched), 5->5 (0.702), 6->6 (0.088, no good match)
+2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/summary.json | targets {"f1_min_hz": 320, "mass_increase_max_pct": 15} on thick_wall_4_ribs vs default: FAIL; f1 = 403.81 Hz >= 320: pass, margin +83.81 Hz (+26.2 % of limit); mass increase = 48.22 % (0.4216 -> 0.6249 kg) <= 15: fail, margin -33.22 points (-221.4 % of limit)
+```
+
+The MAC diagonal is 0 for modes 5-6 because those modes swap order in the
+thick variant; tracking pairs them crosswise (MAC 0.995 / 0.955). Insight
+write-up: `docs/insights.md`; agent note (qualitative, 4 variants):
+`skills/notes/parameter_sensitivity.md`. Figures: `docs/img/frequency_variants.png`,
+`docs/img/mac_default_vs_thick.png`, `docs/img/default_mode1.gif`.

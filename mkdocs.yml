@@ -3,3 +3,5 @@ theme:
   name: material
 nav:
   - Home: index.md
+  - Mode comparison (MAC): mac.md
+  - Engineering insights: insights.md
