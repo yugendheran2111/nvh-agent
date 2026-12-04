@@ -194,6 +194,43 @@ jacobian` without it.
 - The `.frd` mode shapes are not needed after a run: post-processing reads
   `mesh.inp` + `modes.npz` from the run folder (`nvh_agent.post.run_data`).
 
+**MCP servers (step 6, 2026-12-04, mcp 2.3.0):**
+
+- **FastMCP is gone.** In mcp 2.x, `FastMCP` was renamed to
+  `mcp.server.mcpserver.MCPServer`. Importing `mcp.server.fastmcp` raises
+  `ModuleNotFoundError` with a migration hint. The decorators (`@server.tool()`,
+  `@server.resource(uri)`) and `server.run()` (stdio) work as before.
+  `ToolError` (`mcp.server.mcpserver.exceptions`) becomes `is_error=True`
+  with the message text.
+- **Sync tools run in a worker thread** (`anyio.to_thread`). FreeCAD, Gmsh
+  (`interruptible=False`) and PyVista off-screen rendering all work from
+  those threads.
+- **Clients:** `mcp.Client` takes an `MCPServer` (in-process),
+  `StdioServerParameters` or a URL.
+- **stdio safety:** while serving, the SDK points fd 1 at stderr. Stray C-level
+  output from Gmsh or FreeCAD therefore cannot corrupt the channel; the stdio
+  tests call Gmsh through the servers. The servers log to stderr only
+  (`nvh_agent.mcp_support.configure_logging`).
+- **Unactivated env:** `.mcp.json` starts `E:\conda\envs\nvh-agent\python.exe`
+  directly, without `conda activate`. In that process `ccx` is not on PATH,
+  and calling it by full path exits 0xC0000135 (`libarpack.dll` not found).
+  To fix this, `find_ccx` falls back to `<sys.prefix>\Library\bin`, and
+  `run_ccx` prepends `env_path_dirs()` (the dirs `conda activate` adds) to
+  the child's PATH. Gmsh, FreeCAD and PyVista import fine without
+  activation.
+- **Server modules:** `mcp_servers` is already covered by the editable install
+  (setuptools maps it). `.mcp.json` runs the server scripts by absolute path;
+  the space in "NVH agent" is fine because the args are passed as a list.
+- **`claude mcp list`:** shows `nvh-cad`, `nvh-mesh`, `nvh-solver` and
+  `nvh-post` as `✓ Connected` (checked 2026-12-04).
+- **Workspace:** `runs/mcp/`, override with `NVH_RUNS_ROOT`; the tests use
+  tmp dirs. ccx solves are serialised by `runs/mcp/locks/solver.lock`.
+- **Mesh failure example:** a 0.5 mm fillet at a 3 mm element size does NOT
+  fail mesh quality (min SJ 0.119, gamma 0.152 after Netgen optimisation).
+  The error-path tests use `wall_thickness=1, rib_thickness=1` at 10 mm,
+  which fails: min gamma 0.005, 25 % poor elements, suggestion "reduce
+  element_size to about 1.0 mm".
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
@@ -371,3 +408,22 @@ thick variant; tracking pairs them crosswise (MAC 0.995 / 0.955). Insight
 write-up: `docs/insights.md`; agent note (qualitative, 4 variants):
 `skills/notes/parameter_sensitivity.md`. Figures: `docs/img/frequency_variants.png`,
 `docs/img/mac_default_vs_thick.png`, `docs/img/default_mode1.gif`.
+
+Step 6 MCP servers: 4 stdio servers (`.mcp.json`), 10 tools, 4 resources.
+`evaluate_design` timing for the default bracket (params `{}`, 3.0 mm, 10
+modes) over MCP stdio. "cold" means a fresh workspace and the first call of
+the server process, which includes the FreeCAD import. "cached" means the same
+call again (design, mesh and run reused by content hash). Client wall time =
+`call_tool` round trip. The solve stage covers ccx plus parsing of
+`.dat`/`.frd`, writing `modes.npz` and mode labelling.
+
+```
+2026-12-04 | 4c0bef3 | python -m pytest | - | tests = 239 passed, 0 skipped
+2026-12-04 | 4c0bef3 | (count of registered tools) | .mcp.json | MCP tools = 10 (cad 3, mesh 1, solver 2, post 4), resources = 4
+2026-12-04 | 4c0bef3 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | evaluate_design default cold: client wall = 18.60 [s] (server: cad 2.73, mesh 2.43, solve 13.24 of which ccx 8.93, total 18.41 [s]), 33329 nodes, 5 threads, f1 = 261.54 [Hz], run_id = modal-236c650b057c, response = 993 [bytes]
+2026-12-04 | 4c0bef3 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | evaluate_design default cached: client wall = 0.07 [s] (server total 0.06 [s]), response = 987 [bytes]
+2026-12-04 | 4c0bef3 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | nvh-post server start + list_tools = 2.45 [s]
+```
+
+The MCP run of the default bracket reproduces the step-4 run id and f1
+(content hash over design, mesh settings, material and n_modes).
