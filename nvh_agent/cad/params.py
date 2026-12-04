@@ -182,3 +182,19 @@ def rib_y_positions(p: BracketParams) -> list[float]:
     """Return the y coordinate (mm) of the lower face of each rib, evenly spaced."""
     spacing = p.base_width / (p.rib_count + 1)
     return [spacing * (i + 1) - p.rib_thickness / 2 for i in range(p.rib_count)]
+
+
+def fillet_cylinders(p: BracketParams) -> list[dict[str, Any]]:
+    """Describe the inner-corner fillet as a geometric cylinder.
+
+    Returns:
+        An empty list if ``fillet_radius`` is 0, else one dict with
+        ``axis_origin`` (mm), unit ``axis`` and ``radius`` (mm). The fillet
+        axis runs along y through (t + r, 0, t + r).
+
+    """
+    r = p.fillet_radius
+    if r == 0:
+        return []
+    t = p.wall_thickness
+    return [{"axis_origin": (t + r, 0.0, t + r), "axis": (0.0, 1.0, 0.0), "radius": r}]

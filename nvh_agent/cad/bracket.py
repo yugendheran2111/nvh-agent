@@ -10,6 +10,7 @@ from pathlib import Path
 from nvh_agent.cad.freecad_env import import_freecad
 from nvh_agent.cad.params import (
     BracketParams,
+    fillet_cylinders,
     hole_centers,
     rib_legs,
     rib_y_positions,
@@ -48,6 +49,12 @@ class HoleFaceTag:
         radius: Hole radius in mm.
         axis: Unit axis direction of the cylinder.
         area: Face area in mm^2.
+        axis_origin: A 3D point (x, y, z) on the cylinder axis in mm, taken at
+            the bottom of the face.
+        bbox: Face bounding box (xmin, ymin, zmin, xmax, ymax, zmax) in mm.
+
+    The geometric fields (axis_origin, axis, radius, bbox) identify the face
+    after STEP export, where FreeCAD face indices are not preserved.
 
     """
 
@@ -57,6 +64,8 @@ class HoleFaceTag:
     radius: float
     axis: tuple[float, float, float]
     area: float
+    axis_origin: tuple[float, float, float]
+    bbox: tuple[float, float, float, float, float, float]
 
 
 def _l_profile_points(p: BracketParams) -> list[tuple[float, float]]:
@@ -178,6 +187,7 @@ def find_bolt_hole_faces(shape: Part.Shape, params: BracketParams) -> list[HoleF
         if abs(abs(axis.z) - 1.0) > 1e-6:
             continue
         loc = surf.Center
+        bb = face.BoundBox
         for k, (cx, cy) in enumerate(centers):
             if abs(loc.x - cx) < 1e-4 and abs(loc.y - cy) < 1e-4:
                 tags.append(
@@ -188,20 +198,41 @@ def find_bolt_hole_faces(shape: Part.Shape, params: BracketParams) -> list[HoleF
                         radius=r,
                         axis=(axis.x, axis.y, axis.z),
                         area=face.Area,
+                        axis_origin=(cx, cy, bb.ZMin),
+                        bbox=(bb.XMin, bb.YMin, bb.ZMin, bb.XMax, bb.YMax, bb.ZMax),
                     )
                 )
     return sorted(tags, key=lambda tag: (tag.hole_index, tag.face_name))
 
 
+TAGS_SCHEMA_VERSION = 2
+
+
 def write_face_tags(tags: list[HoleFaceTag], params: BracketParams, step_path: str | Path) -> Path:
-    """Write bolt-hole face tags and parameters to ``<step stem>.tags.json``."""
+    """Write face tags and parameters to ``<step stem>.tags.json``.
+
+    The file holds the bolt-hole faces and the inner-corner fillet as
+    geometric cylinders (axis origin, axis direction, radius; lengths in mm)
+    so that downstream tools can re-identify them in the STEP geometry.
+
+    Args:
+        tags: Bolt-hole faces from :func:`find_bolt_hole_faces`.
+        params: Parameters the shape was built from.
+        step_path: Path of the exported STEP file.
+
+    Returns:
+        Path of the written JSON file.
+
+    """
     step_path = Path(step_path)
     out = step_path.with_suffix(".tags.json")
     payload = {
+        "schema_version": TAGS_SCHEMA_VERSION,
         "step_file": step_path.name,
         "units": {"length": "mm"},
         "params": params.to_dict(),
         "bolt_holes": [asdict(t) for t in tags],
+        "fillets": fillet_cylinders(params),
     }
     out.write_text(json.dumps(payload, indent=2))
     return out

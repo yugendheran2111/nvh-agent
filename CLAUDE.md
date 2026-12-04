@@ -125,6 +125,34 @@ rejected (no depth buffer: ribs drawn behind the base).
 version line, not the exit code. A one-element C3D8 `*FREQUENCY` job runs and
 writes `.dat` / `.frd` (smoke test, 2026-12-04).
 
+**Paths with spaces (project lives in `...\NVH agent`), tested 2026-12-04:**
+
+- Gmsh `importShapes` and PyVista/VTK screenshots: fine with spaces (tests
+  build their CAD into a `cad dir with space` folder).
+- ccx resolves `*INCLUDE, INPUT=...` against the *process working directory*,
+  not the deck's directory: running `ccx -i "<abs path>\check"` from elsewhere
+  fails with `cannot open file mesh.inp`. Fix: `nvh_agent.solver.ccx.run_ccx`
+  always runs with `cwd=<deck dir>` and passes only the bare job name.
+- A job *name* with a space (`ccx -i "check deck"`) prints "Job finished" but
+  writes only `.frd`/`.12d` under the full name; `.dat`/`.sta`/`.cvg` go under
+  the name truncated at the space. `run_ccx` rejects such deck names.
+- Spaces in the deck *directory* are fine once cwd is set.
+- Running `ccx` from Git Bash without the env activated fails with
+  `libarpack.dll` not found; always go through `conda run -p ...` (or an
+  activated env), as the code and tests do.
+- `conda run` rejects arguments containing newlines (`python -c "<multi-line>"`
+  asserts); put multi-line snippets in a script file.
+
+**Gmsh settings that matter (step 3):** second-order curving needs
+`Mesh.HighOrderOptimize = 2` + `optimize("HighOrder")` (min scaled Jacobian
+-0.23 -> +0.11 without refinement on the default bracket), and
+`Mesh.OptimizeNetgen = 1` removes sliver tets at rib/web junctions (min gamma
+0.0017 -> 0.25 on `thick_wall_4_ribs`, ~7-10% more elements). Gmsh's 10-node
+tet orders the last two mid-side nodes (edges 3-4, 2-4) opposite to CalculiX
+C3D10; `nvh_agent.mesh.tet10.gmsh_to_ccx_permutation` derives the swap from
+Gmsh's reference element, and a test confirms ccx reports `nonpositive
+jacobian` without it.
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.

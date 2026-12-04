@@ -28,7 +28,11 @@ include = ["nvh_agent*", "mcp_servers*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-markers = ["freecad: requires the FreeCAD Python modules"]
+markers = [
+    "freecad: requires the FreeCAD Python modules",
+    "gmsh: requires the Gmsh Python API",
+    "ccx: requires the CalculiX ccx executable",
+]
 
 [tool.ruff]
 line-length = 100
