@@ -1,0 +1,173 @@
+{
+ "easy": {
+  "request": "Raise f1 of the default bracket to at least 350 Hz with at most 15% added mass; packaging envelope fixed (outer dimensions and bolt pattern).",
+  "model": "claude-opus-5-5",
+  "auth": "login",
+  "study_id": "study-20261204-194234-c429",
+  "status": "success",
+  "verified_status": "verified",
+  "solver_runs": 1,
+  "new_solves": 1,
+  "tool_calls": 3,
+  "denied_calls": 0,
+  "turns": 5,
+  "usage": {
+   "input_tokens": 8,
+   "output_tokens": 2584,
+   "cache_read_tokens": 65433,
+   "cache_creation_tokens": 24947,
+   "model_usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 1241,
+     "outputTokens": 21,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 0,
+     "webSearchRequests": 0,
+     "costUSD": 0.00013460000000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 0,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 0,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 2584,
+     "cacheReadInputTokens": 65433,
+     "cacheCreationInputTokens": 24947,
+     "webSearchRequests": 0,
+     "costUSD": 0.2643746,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 153,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 24947,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   }
+  },
+  "cost_usd": 0.2645092,
+  "wall_time_s": 74.9,
+  "error": null,
+  "report_path": "runs\\studies\\study-20261204-194234-c429\\report.html"
+ },
+ "band_avoid": {
+  "request": "Keep modes 1-6 out of 1168-1427 Hz with f1 >= 260 Hz and mass <= 0 %; packaging envelope fixed (outer dimensions and bolt pattern).",
+  "model": "claude-opus-5-5",
+  "auth": "login",
+  "study_id": "study-20261204-194350-0cab",
+  "status": "success",
+  "verified_status": "verified",
+  "solver_runs": 1,
+  "new_solves": 1,
+  "tool_calls": 3,
+  "denied_calls": 0,
+  "turns": 5,
+  "usage": {
+   "input_tokens": 8,
+   "output_tokens": 2920,
+   "cache_read_tokens": 74887,
+   "cache_creation_tokens": 16358,
+   "model_usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 1254,
+     "outputTokens": 29,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 0,
+     "webSearchRequests": 0,
+     "costUSD": 0.00013989999999999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 0,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 0,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 8,
+     "outputTokens": 2920,
+     "cacheReadInputTokens": 74887,
+     "cacheCreationInputTokens": 16358,
+     "webSearchRequests": 0,
+     "costUSD": 0.2042734,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 98,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 16358,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   }
+  },
+  "cost_usd": 0.20441330000000002,
+  "wall_time_s": 63.8,
+  "error": null,
+  "report_path": "runs\\studies\\study-20261204-194350-0cab\\report.html"
+ },
+ "infeasible": {
+  "request": "Raise f1 of the default bracket to at least 800 Hz with mass <= 0 %; packaging envelope fixed (outer dimensions and bolt pattern).",
+  "model": "claude-opus-5-5",
+  "auth": "login",
+  "study_id": "study-20261204-194454-8600",
+  "status": "infeasible",
+  "verified_status": "verified",
+  "solver_runs": 1,
+  "new_solves": 1,
+  "tool_calls": 7,
+  "denied_calls": 0,
+  "turns": 9,
+  "usage": {
+   "input_tokens": 10,
+   "output_tokens": 6614,
+   "cache_read_tokens": 109047,
+   "cache_creation_tokens": 22520,
+   "model_usage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 1241,
+     "outputTokens": 21,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 0,
+     "webSearchRequests": 0,
+     "costUSD": 0.00013460000000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 0,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 0,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+     "inputTokens": 10,
+     "outputTokens": 6614,
+     "cacheReadInputTokens": 109047,
+     "cacheCreationInputTokens": 22520,
+     "webSearchRequests": 0,
+     "costUSD": 0.3342894,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 1318,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 22520,
+     "canonicalModel": "claude-opus-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   }
+  },
+  "cost_usd": 0.334424,
+  "wall_time_s": 96.5,
+  "error": null,
+  "report_path": "runs\\studies\\study-20261204-194454-8600\\report.html"
+ }
+}

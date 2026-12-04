@@ -100,8 +100,12 @@ rib_height_ratio 0.3-0.9, flange_width 0 or 8-30, fillet_radius 1-8. Source:
   -> 1164 Hz at verify-004, 387 Hz at the lightest design). If the task also
   has a web-mode or band target, check it with FE.
 - **Upper limits inside the envelope:**
-  - f1 at <= 0 % mass: the best FE value is 616.6 Hz, and the highest
-    surrogate upper 95 % bound is 667.5 Hz. Targets of about 800 Hz are not
+  - f1 at <= 0 % mass: the best FE value is 670.4 Hz at -0.9 % mass
+    (step-9 study, modal-c310ba3533ca: base 6.5, web 2.0, 1 rib, no lip,
+    other parameters at defaults). That is above the step-8 surrogate upper
+    95 % bound of 667.5 Hz; the surrogate predicted 576 Hz for it (14 % low),
+    so near this edge the surrogate is pessimistic. Before it, the best FE
+    value was 616.6 Hz (verify-004). Targets of about 800 Hz are not
     reachable.
   - f1 at any mass: the best FE value is 886.8 Hz (base_thickness 8 mm); the
     upper bound is 1006 Hz.

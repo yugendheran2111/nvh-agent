@@ -1,10 +1,21 @@
 """Shared fixtures: CAD and mesh artifacts built once per test session."""
 
+import os
 from pathlib import Path
 
 import pytest
 
 MESH_SIZE = 3.0  # mm, demo default
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip tests marked ``live`` (they call the Claude API) unless NVH_LIVE=1."""
+    if os.environ.get("NVH_LIVE") == "1":
+        return
+    skip = pytest.mark.skip(reason="live API test; set NVH_LIVE=1 to run (costs money)")
+    for item in items:
+        if "live" in item.keywords:
+            item.add_marker(skip)
 
 
 @pytest.fixture(scope="session")

@@ -5,3 +5,5 @@ nav:
   - Home: index.md
   - Mode comparison (MAC): mac.md
   - Engineering insights: insights.md
+  - Surrogate: surrogate.md
+  - Agent harness: agent.md

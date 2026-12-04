@@ -328,6 +328,33 @@ jacobian` without it.
   benchmark witnesses, never trained on). `data/exports` was re-exported
   with them.
 
+**Agent harness (step 9, 2026-12-04):** see `docs/agent.md`.
+
+- **SDK and CLI.** claude-agent-sdk 0.2.189 starts its bundled CLI
+  (`claude_agent_sdk\_bundled\claude.exe`, 2.1.332), not the global
+  `claude` install. Check the login with that exe (`auth status`); it
+  reports claude.ai / Pro on this machine.
+- **Auth.** `--auth login` is the default. The SDK builds the child env as
+  `os.environ` + `options.env`, so `options.env` cannot remove variables.
+  `config.scrubbed_environ` pops every `ANTHROPIC_*` variable plus the
+  Bedrock / Vertex / Foundry / apiKeyHelper switches from `os.environ` for
+  the session and restores them afterwards. No fallback to an API key.
+- **Isolation.** `tools=[]`, `strict_mcp_config=True`, `setting_sources=[]`:
+  the agent sees only the 5 nvh MCP servers plus the internal
+  `StructuredOutput` tool. Side effect: it cannot read MCP *resources*
+  (`nvh://...`), so the skills carry the accuracy numbers themselves.
+- **Server start.** The MCP servers come up "pending" and connect in
+  15-19 s (surrogate warm-up); `harness.wait_for_servers` polls
+  `get_mcp_status()` before sending the prompt.
+- **Registry.** The harness passes `NVH_REGISTRY_BACKEND=duckdb` and
+  `NVH_KEEP_FRD=0` to the servers, so the baseline `modal-0bb46087782c` and
+  the DOE runs are reused and verification reads the same store.
+- **Cost reporting.** The CLI makes one auxiliary claude-haiku-5-5 call per
+  study; `ResultMessage.usage` covers the main model only, while
+  `total_cost_usd` covers all models. Cache writes are 1 h ephemeral.
+- **Plan limits.** A `RateLimitEvent` with status `rejected` or an API
+  error 429 ends the study with an error and no retry.
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
@@ -388,7 +415,7 @@ the command that produced it and the run directory.
    learning, envelope design study and benchmark targets, nvh-surrogate MCP
    server, validation against FE results. (done)
 9. **Agent harness** -- claude-agent-sdk loop: parse the request into targets,
-   plan, call tools, iterate on design, write a Markdown report; skills in `skills/`.
+   plan, call tools, iterate on design, write a Markdown report; skills in `skills/`. (done)
 10. **Benchmarks** -- suite of NVH tasks with pass/fail criteria; measure
     success rate, FE calls, wall time; agent with vs without surrogate.
 11. **Docs, CI and release** -- MkDocs site, GitHub Actions (ruff, pytest
