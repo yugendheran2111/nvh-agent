@@ -34,11 +34,11 @@ sensor k means the same place on every variant:
 
 | surface | plane | along (u) | across (v) | points |
 |---|---|---|---|---|
-| base flange | mid-plane z = t/2 | x from t + r + 2 mm (past the corner fillet) to hole_x - d (one hole radius before the bolt holes) | y = W (j + 0.5)/8 | 6 x 8 = 48 |
-| web | mid-plane x = t/2 | z from t + r + 2 mm to H - t_lip - 2 mm (below the lip) | y = W (j + 0.5)/8 | 6 x 8 = 48 |
+| base flange | mid-plane z = tb/2 | x from tw + r + 2 mm (past the corner fillet) to hole_x - d (one hole radius before the bolt holes) | y = W (j + 0.5)/8 | 6 x 8 = 48 |
+| web | mid-plane x = tw/2 | z from tb + r + 2 mm to H - t_lip - 2 mm (below the lip) | y = W (j + 0.5)/8 | 6 x 8 = 48 |
 
-t = wall thickness, r = fillet radius, d = hole diameter, W = width,
-H = web height, t_lip = t if the design has a lip, else 0.
+tb = base_thickness, tw = web_thickness, r = fillet radius, d = hole diameter,
+W = width, H = web height, t_lip = tw if the design has a lip, else 0.
 
 Choices and their reasons:
 

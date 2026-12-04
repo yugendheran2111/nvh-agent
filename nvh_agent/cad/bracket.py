@@ -70,12 +70,13 @@ class HoleFaceTag:
 
 def _l_profile_points(p: BracketParams) -> list[tuple[float, float]]:
     """Return the closed (x, z) outline of the L section with optional lip."""
-    t, length, h, f = p.wall_thickness, p.base_length, p.web_height, p.flange_width
-    pts = [(0.0, 0.0), (length, 0.0), (length, t), (t, t)]
-    if f > 0:
-        pts += [(t, h - t), (f, h - t), (f, h), (0.0, h)]
+    tb, tw = p.base_thickness, p.web_thickness
+    length, h, f = p.base_length, p.web_height, p.flange_width
+    pts = [(0.0, 0.0), (length, 0.0), (length, tb), (tw, tb)]
+    if f > 0:  # lip has the web thickness
+        pts += [(tw, h - tw), (f, h - tw), (f, h), (0.0, h)]
     else:
-        pts += [(t, h), (0.0, h)]
+        pts += [(tw, h), (0.0, h)]
     return pts
 
 
@@ -87,12 +88,12 @@ def _extrude_xz(points: list[tuple[float, float]], y0: float, depth: float) -> P
 
 
 def _fillet_inner_corner(solid: Part.Shape, p: BracketParams) -> Part.Shape:
-    """Fillet the straight inner edge where web meets base (x = z = t)."""
-    t = p.wall_thickness
+    """Fillet the straight inner edge where web meets base (x = t_web, z = t_base)."""
+    tw, tb = p.web_thickness, p.base_thickness
     edges = [
         e
         for e in solid.Edges
-        if all(abs(v.X - t) < GEOM_TOL and abs(v.Z - t) < GEOM_TOL for v in e.Vertexes)
+        if all(abs(v.X - tw) < GEOM_TOL and abs(v.Z - tb) < GEOM_TOL for v in e.Vertexes)
     ]
     if len(edges) != 1:
         raise RuntimeError(f"expected 1 inner corner edge, found {len(edges)}")
@@ -105,9 +106,9 @@ def _rib(p: BracketParams, y0: float) -> Part.Shape:
     The profile also covers the corner region inside the L so that the
     boolean union overlaps volumes rather than touching faces.
     """
-    t = p.wall_thickness
+    tw, tb = p.web_thickness, p.base_thickness
     lx, lz = rib_legs(p)
-    pts = [(0.0, 0.0), (t + lx, 0.0), (t + lx, t), (t, t + lz), (0.0, t + lz)]
+    pts = [(0.0, 0.0), (tw + lx, 0.0), (tw + lx, tb), (tw, tb + lz), (0.0, tb + lz)]
     return _extrude_xz(pts, y0, p.rib_thickness)
 
 
@@ -132,7 +133,7 @@ def build_bracket(params: BracketParams) -> Part.Solid:
         body = body.fuse(_rib(p, y0))
     r = p.hole_diameter / 2
     for x, y in hole_centers(p):
-        cyl = Part.makeCylinder(r, 3 * p.wall_thickness, Vector(x, y, -p.wall_thickness))
+        cyl = Part.makeCylinder(r, 3 * p.base_thickness, Vector(x, y, -p.base_thickness))
         body = body.cut(cyl)
     body = body.removeSplitter()
     solids = body.Solids

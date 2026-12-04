@@ -14,6 +14,12 @@ The bracket is an L section extruded along y: a horizontal base flange
 vertical web at x = 0. An optional return lip of length ``flange_width``
 runs along the top of the web in +x. ``rib_count`` triangular gussets join
 web and base, evenly spaced across the width.
+
+The base flange is ``base_thickness`` thick (z = 0 .. base_thickness); the
+web and the lip are ``web_thickness`` thick (x = 0 .. web_thickness for the
+web, z = web_height - web_thickness .. web_height for the lip). Until step 7
+one ``wall_thickness`` set both; :func:`params_from_dict` still reads stored
+designs with that key.
 """
 
 from dataclasses import asdict, dataclass, fields
@@ -24,7 +30,8 @@ PARAM_RANGES: dict[str, tuple[float, float]] = {
     "base_length": (30.0, 300.0),
     "base_width": (20.0, 300.0),
     "web_height": (30.0, 300.0),
-    "wall_thickness": (1.0, 15.0),
+    "base_thickness": (1.0, 15.0),
+    "web_thickness": (1.0, 15.0),
     "rib_count": (0, 6),
     "rib_thickness": (1.0, 15.0),
     "rib_height_ratio": (0.1, 0.95),
@@ -50,7 +57,8 @@ class BracketParams:
         base_length: Base flange length along x, measured from the web outer face.
         base_width: Bracket width along y.
         web_height: Web height along z, measured from the base underside.
-        wall_thickness: Thickness of base, web and lip.
+        base_thickness: Thickness of the base flange (along z).
+        web_thickness: Thickness of the web and the lip (along x / z).
         rib_count: Number of triangular stiffening ribs (0 disables ribs).
         rib_thickness: Rib thickness along y.
         rib_height_ratio: Rib leg length as a fraction of the available
@@ -66,7 +74,8 @@ class BracketParams:
     base_length: float = 80.0
     base_width: float = 80.0
     web_height: float = 70.0
-    wall_thickness: float = 4.0
+    base_thickness: float = 4.0
+    web_thickness: float = 4.0
     rib_count: int = 2
     rib_thickness: float = 3.0
     rib_height_ratio: float = 0.6
@@ -105,16 +114,19 @@ def _check_range(name: str, value: object) -> None:
 
 def _check_constraints(p: BracketParams) -> None:
     """Raise ValueError if the parameter combination is infeasible."""
-    t = p.wall_thickness
-    if 3 * t > min(p.base_length, p.web_height, p.base_width):
-        raise ValueError(
-            f"wall_thickness={t} is too thick: must be at most 1/3 of "
-            f"base_length, web_height and base_width"
-        )
-    if p.flange_width != 0 and not t < p.flange_width <= p.base_length:
+    limit = min(p.base_length, p.web_height, p.base_width) / 3
+    for name in ("base_thickness", "web_thickness"):
+        t = getattr(p, name)
+        if t > limit:
+            raise ValueError(
+                f"{name}={t} is too thick: must be at most 1/3 of "
+                f"base_length, web_height and base_width (here {limit:.2f})"
+            )
+    tw = p.web_thickness
+    if p.flange_width != 0 and not tw < p.flange_width <= p.base_length:
         raise ValueError(
             f"flange_width={p.flange_width} must be 0 (no lip) or in "
-            f"(wall_thickness={t}, base_length={p.base_length}]"
+            f"(web_thickness={tw}, base_length={p.base_length}]"
         )
     pitch = p.base_width / p.hole_count
     if pitch < HOLE_PITCH_FACTOR * p.hole_diameter:
@@ -158,7 +170,7 @@ def rib_x_available(p: BracketParams) -> float:
     Measured from the web inner face to a keep-out of one hole radius beyond
     the bolt-hole edge.
     """
-    return hole_x(p) - p.hole_diameter - p.wall_thickness
+    return hole_x(p) - p.hole_diameter - p.web_thickness
 
 
 def rib_z_available(p: BracketParams) -> float:
@@ -166,8 +178,8 @@ def rib_z_available(p: BracketParams) -> float:
 
     Measured from the base top face to the underside of the lip (if any).
     """
-    lip = p.wall_thickness if p.flange_width > 0 else 0.0
-    return p.web_height - p.wall_thickness - lip
+    lip = p.web_thickness if p.flange_width > 0 else 0.0
+    return p.web_height - p.base_thickness - lip
 
 
 def rib_legs(p: BracketParams) -> tuple[float, float]:
@@ -190,11 +202,36 @@ def fillet_cylinders(p: BracketParams) -> list[dict[str, Any]]:
     Returns:
         An empty list if ``fillet_radius`` is 0, else one dict with
         ``axis_origin`` (mm), unit ``axis`` and ``radius`` (mm). The fillet
-        axis runs along y through (t + r, 0, t + r).
+        axis runs along y through (web_thickness + r, 0, base_thickness + r).
 
     """
     r = p.fillet_radius
     if r == 0:
         return []
-    t = p.wall_thickness
-    return [{"axis_origin": (t + r, 0.0, t + r), "axis": (0.0, 1.0, 0.0), "radius": r}]
+    tw, tb = p.web_thickness, p.base_thickness
+    return [{"axis_origin": (tw + r, 0.0, tb + r), "axis": (0.0, 1.0, 0.0), "radius": r}]
+
+
+LEGACY_KEYS = {"wall_thickness": ("base_thickness", "web_thickness")}
+
+
+def params_from_dict(design: dict[str, Any]) -> BracketParams:
+    """Build parameters from a stored design dict, mapping legacy keys.
+
+    Designs written before step 7 carry ``wall_thickness`` (one thickness for
+    base, web and lip); it maps to equal ``base_thickness`` and ``web_thickness``.
+
+    Args:
+        design: Parameter dict as stored in run / deck meta (mm).
+
+    Returns:
+        Validated parameters.
+
+    """
+    d = dict(design)
+    for old, new in LEGACY_KEYS.items():
+        if old in d:
+            value = d.pop(old)
+            for key in new:
+                d.setdefault(key, value)
+    return BracketParams(**d)

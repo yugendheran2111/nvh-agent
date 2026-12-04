@@ -25,6 +25,10 @@ dependencies:
   - vtk-base
   - matplotlib-base
   - jinja2  # HTML report templates (step 5)
+  # notebooks (headless execution of notebooks/*.ipynb, step 7)
+  - nbformat
+  - nbconvert-core  # without pandoc
+  - ipykernel
   # surrogate models
   - scikit-learn
   - pytorch=*=cpu*  # CPU-only: small MLP surrogate, CUDA build adds several GB

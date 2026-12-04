@@ -1,6 +1,7 @@
 """Geometry tests for the FreeCAD bracket (skipped without FreeCAD)."""
 
 import json
+import math
 from dataclasses import replace
 
 import pytest
@@ -23,12 +24,12 @@ pytestmark = pytest.mark.freecad
 DEFAULT = BracketParams()
 
 SMALL = BracketParams(
-    base_length=30.0, base_width=20.0, web_height=30.0, wall_thickness=1.0,
+    base_length=30.0, base_width=20.0, web_height=30.0, base_thickness=1.0, web_thickness=1.0,
     rib_count=0, rib_thickness=1.0, rib_height_ratio=0.1, flange_width=0.0,
     hole_diameter=3.0, hole_count=2, fillet_radius=0.0,
 )  # fmt: skip
 LARGE = BracketParams(
-    base_length=300.0, base_width=300.0, web_height=300.0, wall_thickness=15.0,
+    base_length=300.0, base_width=300.0, web_height=300.0, base_thickness=15.0, web_thickness=15.0,
     rib_count=6, rib_thickness=15.0, rib_height_ratio=0.95, flange_width=100.0,
     hole_diameter=25.0, hole_count=4, fillet_radius=20.0,
 )  # fmt: skip
@@ -55,14 +56,26 @@ def test_valid_single_solid(name: str) -> None:
     assert shape.Volume > 0
 
 
-def test_mass_increases_with_wall_thickness() -> None:
+@pytest.mark.parametrize("name", ["base_thickness", "web_thickness"])
+def test_mass_increases_with_each_thickness(name: str) -> None:
     masses = [
-        compute_mass_properties(
-            build_bracket(replace(DEFAULT, wall_thickness=t)), STEEL.density
-        ).mass
+        compute_mass_properties(build_bracket(replace(DEFAULT, **{name: t})), STEEL.density).mass
         for t in (2.0, 4.0, 6.0)
     ]
     assert masses[0] < masses[1] < masses[2]
+
+
+def test_unequal_thicknesses_give_the_analytic_volume() -> None:
+    """No ribs / fillet: base L x tb, web tw x (h - tb), lip (f - tw) x tw, minus holes."""
+    p = replace(DEFAULT, base_thickness=6.0, web_thickness=3.0, rib_count=0, fillet_radius=0.0)
+    section = (
+        p.base_length * p.base_thickness
+        + p.web_thickness * (p.web_height - p.base_thickness)
+        + (p.flange_width - p.web_thickness) * p.web_thickness
+    )
+    holes = p.hole_count * math.pi * (p.hole_diameter / 2) ** 2 * p.base_thickness
+    vol = build_bracket(p).Volume
+    assert vol == pytest.approx(section * p.base_width - holes, rel=1e-9)
 
 
 def test_mass_is_volume_times_density() -> None:

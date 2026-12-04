@@ -27,7 +27,7 @@ def get_parameter_schema() -> dict[str, Any]:
         Lengths in mm; rib_count and hole_count are integers; rib_height_ratio
         is a fraction (-).
       constraints: cross-parameter feasibility rules checked by build_design
-        (e.g. wall_thickness <= min(base_length, web_height, base_width) / 3).
+        (e.g. base_thickness <= min(base_length, web_height, base_width) / 3).
       frame: coordinate convention (x along base flange, y across width, z up the web).
       material: steel, E = 210000 MPa, nu = 0.3, rho = 7.85e-9 t/mm^3.
     """
@@ -39,7 +39,7 @@ def build_design(params: dict[str, Any] | None = None, name: str | None = None) 
 
     Args:
         params: Any subset of the parameters from get_parameter_schema, e.g.
-            {"wall_thickness": 5.0, "rib_count": 4}. Missing names take the
+            {"base_thickness": 5.0, "rib_count": 4}. Missing names take the
             defaults (the default bracket: 80 x 80 mm base, 70 mm web, 4 mm wall,
             2 ribs, 15 mm lip, 2 x M8 holes (8.5 mm), 4 mm fillet; 0.4216 kg).
             Unknown names, out-of-range values and infeasible combinations

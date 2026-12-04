@@ -12,7 +12,7 @@ DESIGN = P.to_dict()
 
 def _bracket_cloud(step: float = 2.0) -> np.ndarray:
     """Points filling base, web and lip boxes of the default bracket (no ribs)."""
-    t = P.wall_thickness
+    t = P.base_thickness  # = web_thickness for the default
     boxes = [
         ((0, P.base_length), (0, t)),  # base: x range, z range
         ((0, t), (t, P.web_height)),  # web
@@ -36,7 +36,7 @@ def test_members_partition_the_nodes() -> None:
     total = sum(mask.astype(int) for mask in m.values())
     assert np.all(total == 1)
     assert m["lip"].any() and m["base"].any() and m["web"].any()
-    assert np.all(COORDS[m["lip"], 2] >= P.web_height - P.wall_thickness - 1e-9)
+    assert np.all(COORDS[m["lip"], 2] >= P.web_height - P.web_thickness - 1e-9)
 
 
 def test_members_without_lip_or_ribs_are_empty() -> None:
@@ -70,14 +70,14 @@ def _base_bending() -> np.ndarray:
     """Base flange bends (z), web moves almost rigidly with the corner."""
     u = np.zeros_like(COORDS)
     x = COORDS[:, 0]
-    u[:, 2] = np.where(COORDS[:, 2] <= P.wall_thickness, np.sin(np.pi * x / P.base_length), 0)
+    u[:, 2] = np.where(COORDS[:, 2] <= P.base_thickness, np.sin(np.pi * x / P.base_length), 0)
     return u
 
 
 def _twist_about_z() -> np.ndarray:
     """Web top rotates about z, growing with height; base at rest."""
     u = np.zeros_like(COORDS)
-    h = np.clip((COORDS[:, 2] - P.wall_thickness) / P.web_height, 0, None)
+    h = np.clip((COORDS[:, 2] - P.base_thickness) / P.web_height, 0, None)
     yc = COORDS[:, 1] - P.base_width / 2
     u[:, 0] = -h * yc  # ends of the top move opposite in x
     return u

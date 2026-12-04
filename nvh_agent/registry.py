@@ -1,13 +1,16 @@
 """Artifact registry: designs, meshes, modal runs and reports, plus an audit trail.
 
 The MCP servers and :mod:`nvh_agent.pipeline` talk only to the abstract
-:class:`Registry`. :func:`open_registry` picks the backend: today a JSON
-index (:class:`JsonRegistry`); step 7 can add a DuckDB backend and select it
-with ``NVH_REGISTRY_BACKEND=duckdb`` without changing server code.
+:class:`Registry`. :func:`open_registry` picks the backend: a JSON index
+(:class:`JsonRegistry`, default, used by most tests) or DuckDB
+(:class:`nvh_agent.data.duckdb_registry.DuckDbRegistry`, typed analysis
+tables), selected with ``NVH_REGISTRY_BACKEND=duckdb`` without changing
+server code.
 
 IDs are content hashes: ``design-<12 hex>`` (normalised parameters),
 ``mesh-<12 hex>`` (design id + mesh settings), ``modal-<12 hex>`` (the step-4
-run id) and ``report-<12 hex>`` (run ids + targets). Registering an existing
+run id) and ``report-<12 hex>`` (run ids + targets). DOE samples are
+``doe_point`` records (``<set>-<index>``). Registering an existing
 id again is idempotent: the record is updated, not duplicated.
 
 Every MCP tool call is appended to the audit trail with tool name, arguments,
@@ -31,8 +34,8 @@ from typing import Any, Literal
 
 from nvh_agent.filelock import FileLock
 
-KINDS = ("design", "mesh", "run", "report")
-Kind = Literal["design", "mesh", "run", "report"]
+KINDS = ("design", "mesh", "run", "report", "doe_point")
+Kind = Literal["design", "mesh", "run", "report", "doe_point"]
 ROOT_ENV_VAR = "NVH_RUNS_ROOT"
 BACKEND_ENV_VAR = "NVH_REGISTRY_BACKEND"
 LOCK_TIMEOUT_S = 30.0
@@ -73,7 +76,7 @@ class Registry(ABC):
         """Store or update a record (idempotent per id).
 
         Args:
-            kind: ``design``, ``mesh``, ``run`` or ``report``.
+            kind: ``design``, ``mesh``, ``run``, ``report`` or ``doe_point``.
             artifact_id: Content-hash id.
             record: JSON-serialisable fields; merged over an existing record.
 
@@ -216,7 +219,8 @@ def open_registry(root: str | Path | None = None, backend: str | None = None) ->
 
     Args:
         root: Workspace root (default :func:`default_root`).
-        backend: ``"json"`` (default, or ``$NVH_REGISTRY_BACKEND``).
+        backend: ``"json"`` or ``"duckdb"`` (default ``$NVH_REGISTRY_BACKEND``,
+            else ``"json"``).
 
     Returns:
         The registry.
@@ -228,4 +232,8 @@ def open_registry(root: str | Path | None = None, backend: str | None = None) ->
     name = (backend or os.environ.get(BACKEND_ENV_VAR) or "json").lower()
     if name == "json":
         return JsonRegistry(root or default_root())
-    raise ValueError(f"unknown registry backend {name!r}; available: ['json']")
+    if name == "duckdb":
+        from nvh_agent.data.duckdb_registry import DuckDbRegistry
+
+        return DuckDbRegistry(root or default_root())
+    raise ValueError(f"unknown registry backend {name!r}; available: ['json', 'duckdb']")

@@ -141,7 +141,7 @@ for _fn in (evaluate_design, evaluate_targets, compare_runs, generate_report):
     "nvh://notes/parameter_sensitivity",
     name="parameter_sensitivity",
     mime_type="text/markdown",
-    description="Which bracket parameters move which mode families (qualitative, 4 variants).",
+    description="Which parameters move which modes and their mass cost (measured, 300-design DOE).",
 )
 def parameter_sensitivity() -> str:
     """Parameter sensitivity note."""

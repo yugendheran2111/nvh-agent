@@ -35,7 +35,7 @@ COARSE = 6.0  # mm, fast meshes for the end-to-end chain
 TARGETS = {"f1_min_hz": 300, "mass_increase_max_pct": 30}
 
 
-def _params(name: str, root: Path) -> StdioServerParameters:
+def _params(name: str, root: Path, backend: str = "json") -> StdioServerParameters:
     cfg = CONFIG[name]
     command = cfg["command"]
     if not Path(command).is_file():  # e.g. CI without the E: env: same interpreter
@@ -43,7 +43,7 @@ def _params(name: str, root: Path) -> StdioServerParameters:
     return StdioServerParameters(
         command=command,
         args=cfg["args"],
-        env={**cfg.get("env", {}), "NVH_RUNS_ROOT": str(root)},
+        env={**cfg.get("env", {}), "NVH_RUNS_ROOT": str(root), "NVH_REGISTRY_BACKEND": backend},
         cwd=str(root),
     )
 
@@ -58,11 +58,17 @@ def _payload(result: Any) -> Any:
     return data
 
 
-def session(name: str, root: Path, calls: list[tuple[str, dict]], read: tuple = ()) -> dict:
+def session(
+    name: str,
+    root: Path,
+    calls: list[tuple[str, dict]],
+    read: tuple = (),
+    backend: str = "json",
+) -> dict:
     """Start a server, list tools/resources, run calls in order, read resources."""
 
     async def go() -> dict:
-        async with Client(_params(name, root)) as client:
+        async with Client(_params(name, root, backend)) as client:
             tools = (await client.list_tools()).tools
             resources = (await client.list_resources()).resources
             results = []
@@ -90,7 +96,7 @@ def test_all_servers_list_their_tools_and_resources(tmp_path) -> None:
             assert len(tool.description) > 200, f"{tool.name} docstring too short for the agent"
         if name == "nvh-post":
             assert out["resources"] == RESOURCES
-            assert "qualitative" in out["texts"]["nvh://notes/parameter_sensitivity"]
+            assert "measured, DOE step 7" in out["texts"]["nvh://notes/parameter_sensitivity"]
             assert json.loads(out["texts"]["nvh://results/baseline"])["modes"][0]["label"]
             assert json.loads(out["texts"]["nvh://targets/examples"])["examples"]
     assert total == 10
@@ -108,7 +114,7 @@ def test_error_paths_are_actionable(tmp_path) -> None:
     )["results"]
     assert cad[0][0] and "rib_count=7 is out of range [0, 6]" in cad[0][1]
     assert cad[1][0] and "valid names" in cad[1][1]
-    assert not cad[2][0] and len(cad[2][1]["parameters"]) == 11
+    assert not cad[2][0] and len(cad[2][1]["parameters"]) == 12
     mesh = session(
         "nvh-mesh",
         tmp_path,
@@ -145,7 +151,10 @@ def test_cad_and_mesh_tools_over_stdio(tmp_path) -> None:
         tmp_path,
         [
             ("build_design", {"params": {}, "name": "default"}),
-            ("build_design", {"params": {"wall_thickness": 1.0, "rib_thickness": 1.0}}),
+            (
+                "build_design",
+                {"params": {"base_thickness": 1.0, "web_thickness": 1.0, "rib_thickness": 1.0}},
+            ),
             ("build_design", {"params": {}}),
             ("list_designs", {}),
         ],
@@ -182,7 +191,10 @@ def test_every_tool_end_to_end_over_stdio(tmp_path) -> None:
         tmp_path,
         [
             ("build_design", {"params": {}, "name": "default"}),
-            ("build_design", {"params": {"wall_thickness": 5.0}, "name": "wall 5"}),
+            (
+                "build_design",
+                {"params": {"base_thickness": 5.0, "web_thickness": 5.0}, "name": "wall 5"},
+            ),
         ],
     )["results"]
     (_, m1), (_, m2) = session(
@@ -217,7 +229,7 @@ def test_every_tool_end_to_end_over_stdio(tmp_path) -> None:
             (
                 "evaluate_design",
                 {
-                    "params": {"wall_thickness": 5.0},
+                    "params": {"base_thickness": 5.0, "web_thickness": 5.0},
                     "targets": TARGETS,
                     "baseline_run_id": r1["run_id"],
                     "element_size_mm": COARSE,
@@ -269,7 +281,7 @@ def test_parallel_solves_wait_for_the_lock_and_timeouts(tmp_path, monkeypatch) -
     ws = pipeline.open_workspace()
     meshes = []
     for t in (4.0, 4.5, 5.0):
-        d = pipeline.build_design({"wall_thickness": t}, ws=ws)
+        d = pipeline.build_design({"base_thickness": t}, ws=ws)
         meshes.append(pipeline.mesh_design(d["design_id"], COARSE, ws=ws)["mesh_id"])
     # held lock -> "solver busy" after timeout_s
     with FileLock(ws.solver_lock), pytest.raises(pipeline.StageFailedError, match="solver busy"):
@@ -291,3 +303,48 @@ def test_parallel_solves_wait_for_the_lock_and_timeouts(tmp_path, monkeypatch) -
     fine = pipeline.mesh_design(pipeline.build_design({}, ws=ws)["design_id"], 3.0, ws=ws)
     with pytest.raises(pipeline.StageFailedError, match=r"ccx exceeded timeout_s=1.0 s"):
         pipeline.run_modal(fine["mesh_id"], 10, timeout_s=1.0, ws=ws)
+
+
+@pytest.mark.solver
+@pytest.mark.freecad
+@pytest.mark.gmsh
+@pytest.mark.ccx
+def test_unchanged_servers_on_the_duckdb_backend(tmp_path) -> None:
+    from nvh_agent.data.duckdb_registry import DuckDbRegistry
+
+    ((_, design),) = session(
+        "nvh-cad", tmp_path, [("build_design", {"params": {}})], backend="duckdb"
+    )["results"]
+    ((_, mesh),) = session(
+        "nvh-mesh",
+        tmp_path,
+        [("mesh_design", {"design_id": design["design_id"], "element_size_mm": COARSE})],
+        backend="duckdb",
+    )["results"]
+    (_, run), (_, ev), (err, msg) = session(
+        "nvh-solver",
+        tmp_path,
+        [
+            ("run_modal", {"mesh_id": mesh["mesh_id"], "n_modes": 6}),
+            ("estimate_cost", {"mesh_id": mesh["mesh_id"]}),
+            ("run_modal", {"mesh_id": "mesh-nope"}),
+        ],
+        backend="duckdb",
+    )["results"]
+    assert run["frequencies_hz"][0] == pytest.approx(262.24, rel=0.01)  # step-4 value at 6 mm
+    assert "expected_wall_time_s" in ev and err and "unknown mesh id" in msg
+    reg = DuckDbRegistry(tmp_path)
+    row = reg.query("SELECT * FROM runs").iloc[0]
+    assert row["status"] == "ok" and row["label_1"] == "fore_aft_1" and row["f6"] > 0
+    assert row["cad_time_s"] > 0 and row["mesh_time_s"] > 0 and row["total_time_s"] > 0
+    assert len(reg.query("SELECT * FROM run_modes")) == 6
+    calls = reg.calls()
+    assert [c["tool"] for c in calls] == [
+        "build_design",
+        "mesh_design",
+        "run_modal",
+        "estimate_cost",
+        "run_modal",
+    ]
+    assert calls[-1]["status"] == "error"
+    assert not (tmp_path / "registry" / "index.json").exists()

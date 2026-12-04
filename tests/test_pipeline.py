@@ -24,14 +24,14 @@ def test_parameter_schema_covers_every_parameter() -> None:
     names = [p["name"] for p in schema["parameters"]]
     assert names == list(PARAM_RANGES)
     by = {p["name"]: p for p in schema["parameters"]}
-    assert by["wall_thickness"] == {
-        "name": "wall_thickness",
+    assert by["base_thickness"] == {
+        "name": "base_thickness",
         "unit": "mm",
         "type": "number",
         "default": 4.0,
         "min": 1.0,
         "max": 15.0,
-        "description": "Thickness of base, web and lip.",
+        "description": "Thickness of the base flange (along z).",
     }
     assert by["rib_count"]["type"] == "integer" and by["rib_count"]["unit"] == "count"
     assert "bolt-hole keep-out" in by["rib_height_ratio"]["description"]  # continuation line
@@ -45,19 +45,24 @@ def test_out_of_range_parameter_is_actionable() -> None:
 
 
 def test_unknown_parameter_lists_valid_names() -> None:
-    with pytest.raises(InvalidInputError, match=r"unknown parameter.*'thickness'.*wall_thickness"):
+    with pytest.raises(InvalidInputError, match=r"unknown parameter.*'thickness'.*base_thickness"):
         pipeline.make_params({"thickness": 5})
 
 
 def test_infeasible_combination_is_explained() -> None:
-    with pytest.raises(InvalidInputError, match=r"wall_thickness=10.0 is too thick"):
-        pipeline.make_params({"wall_thickness": 10.0, "base_width": 25.0})
+    with pytest.raises(InvalidInputError, match=r"base_thickness=10.0 is too thick"):
+        pipeline.make_params({"base_thickness": 10.0, "base_width": 25.0})
+
+
+def test_legacy_wall_thickness_input_explains_the_split() -> None:
+    with pytest.raises(InvalidInputError, match=r"split into base_thickness.*base_thickness=5"):
+        pipeline.make_params({"wall_thickness": 5})
 
 
 def test_design_id_is_a_stable_content_hash() -> None:
-    a = pipeline.design_id(pipeline.make_params({"wall_thickness": 5, "rib_count": 2.0}))
-    b = pipeline.design_id(pipeline.make_params({"wall_thickness": 5.0}))
-    c = pipeline.design_id(pipeline.make_params({"wall_thickness": 5.5}))
+    a = pipeline.design_id(pipeline.make_params({"base_thickness": 5, "rib_count": 2.0}))
+    b = pipeline.design_id(pipeline.make_params({"base_thickness": 5.0}))
+    c = pipeline.design_id(pipeline.make_params({"base_thickness": 5.5}))
     assert a == b != c and a.startswith("design-") and len(a) == len("design-") + 12
     assert pipeline.mesh_id(a, 3.0) == pipeline.mesh_id(a, 3) != pipeline.mesh_id(a, 2.0)
 
@@ -229,10 +234,10 @@ def test_audited_tool_records_and_translates_errors(ws) -> None:
 
 
 def test_knowledge_resources_exist() -> None:
-    assert "qualitative, based on 4 variants" in knowledge.read_text(knowledge.SENSITIVITY_NOTE)
+    assert "measured, DOE step 7" in knowledge.read_text(knowledge.SENSITIVITY_NOTE)
     assert "f3" in knowledge.read_text(knowledge.INSIGHTS)
     base = knowledge.baseline()
-    assert base["run_id"] == "modal-236c650b057c"
+    assert base["run_id"] == "modal-0bb46087782c"
     assert [m["label"] for m in base["modes"][:4]] == [
         "fore_aft_1",
         "lateral_1",
@@ -249,3 +254,23 @@ def test_env_paths_put_conda_dirs_first() -> None:
     env = env_with_conda_paths({"PATH": r"C:\Windows\system32"})
     parts = env["PATH"].split(";" if ";" in env["PATH"] else ":")
     assert parts[0] == str(dirs[0]) and parts[-1] == r"C:\Windows\system32"
+
+
+def test_bare_interpreter_with_minimal_path_imports_cleanly(tmp_path) -> None:
+    """MCP clients start python.exe without `conda activate`: numpy MKL and ccx must load."""
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PATH", "CONDA_PREFIX")}
+    env["PATH"] = os.environ.get("SystemRoot", r"C:\Windows") + r"\system32"
+    code = (
+        "import nvh_agent, numpy as np, shutil; "
+        "print(round(float(np.linalg.det(np.eye(3) * 2.0)), 6)); "
+        "from nvh_agent.solver.ccx import find_ccx; print(find_ccx())"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120
+    )
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.splitlines()[0] == "8.0"

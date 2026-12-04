@@ -138,9 +138,18 @@ def test_cache_hit_and_invalidation(beam_deck, tmp_path) -> None:
     assert again.cached and again.run_id == first.run_id
     assert again.frequencies == first.frequencies
     assert time.perf_counter() - t0 < 5.0
-    first.frd_path.unlink()  # broken cache -> recomputed
+    first.modes_path.unlink()  # broken cache -> recomputed
     fresh = run_modal(beam_deck, 10, runs_root=tmp_path)
     assert not fresh.cached and fresh.ok
     assert fresh.frequencies == pytest.approx(first.frequencies, rel=1e-9)
     other = run_modal(beam_deck, 4, runs_root=tmp_path)  # different n_modes, new run id
     assert other.run_id != first.run_id and not other.cached
+
+
+def test_drop_frd_keeps_a_usable_cached_run(beam_deck, tmp_path) -> None:
+    r = run_modal(beam_deck, 6, runs_root=tmp_path, keep_frd=False)
+    assert r.ok and not r.frd_path.exists() and r.modes_path.is_file()
+    _node_ids, disp = r.load_modes()
+    assert disp.dtype == np.float32 and disp.shape[0] == 6
+    again = run_modal(beam_deck, 6, runs_root=tmp_path)
+    assert again.cached and again.frequencies == r.frequencies

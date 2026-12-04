@@ -16,7 +16,7 @@ from nvh_agent.solver.modal import (
 )
 
 META = {
-    "design": {"wall_thickness": 4.0, "rib_count": 2},
+    "design": {"base_thickness": 4.0, "rib_count": 2},
     "element_type": "C3D10",
     "element_size_mm": 3.0,
     "refinement": 0.5,
@@ -59,7 +59,7 @@ def test_run_id_is_deterministic_and_input_sensitive() -> None:
     assert rid.startswith("modal-") and len(rid) == len("modal-") + 12
     assert compute_run_id(META, 12) != rid
     assert compute_run_id({**META, "element_size_mm": 2.0}, 10) != rid
-    other_design = {**META, "design": {"wall_thickness": 5.0, "rib_count": 2}}
+    other_design = {**META, "design": {"base_thickness": 5.0, "rib_count": 2}}
     assert compute_run_id(other_design, 10) != rid
 
 

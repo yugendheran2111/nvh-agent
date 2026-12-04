@@ -108,3 +108,75 @@ class FileLock:
     ) -> None:
         """Release the lock."""
         self.release()
+
+
+class SlotLock:
+    """Counting semaphore over ``slots`` lock files (``<stem>.lock``, ``<stem>-1.lock``, ...).
+
+    With ``slots=1`` it behaves exactly like :class:`FileLock` on ``path``.
+    Used to let a fixed number of ccx solves run at once across processes.
+
+    Args:
+        path: Lock file of slot 0; slot ``k`` uses ``<stem>-<k><suffix>``.
+        slots: Number of holders allowed at once (>= 1).
+        timeout_s: Longest wait in s (None waits forever).
+
+    """
+
+    def __init__(self, path: str | Path, slots: int = 1, timeout_s: float | None = None) -> None:
+        """Prepare the slot locks; nothing is acquired yet."""
+        if slots < 1:
+            raise ValueError(f"slots={slots} must be >= 1")
+        p = Path(path)
+        self.paths = [p] + [p.with_name(f"{p.stem}-{k}{p.suffix}") for k in range(1, slots)]
+        self.timeout_s = timeout_s
+        self.wait_s = 0.0
+        self.slot: int | None = None
+        self._held: FileLock | None = None
+
+    def acquire(self) -> float:
+        """Take the first free slot; return the wait time in s.
+
+        Raises:
+            LockTimeoutError: If no slot frees up within ``timeout_s``.
+
+        """
+        t0 = time.perf_counter()
+        while True:
+            for k, path in enumerate(self.paths):
+                lock = FileLock(path)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                fd = os.open(path, os.O_RDWR | os.O_CREAT)
+                if lock._try_lock(fd):
+                    lock._fd = fd
+                    self._held, self.slot = lock, k
+                    self.wait_s = time.perf_counter() - t0
+                    return self.wait_s
+                os.close(fd)
+            waited = time.perf_counter() - t0
+            if self.timeout_s is not None and waited >= self.timeout_s:
+                raise LockTimeoutError(
+                    f"all {len(self.paths)} lock slot(s) {self.paths[0]} still held by other "
+                    f"processes after {waited:.1f} s"
+                )
+            time.sleep(POLL_S)
+
+    def release(self) -> None:
+        """Release the held slot (no-op if none)."""
+        if self._held is not None:
+            self._held.release()
+            self._held, self.slot = None, None
+
+    def __enter__(self) -> "SlotLock":
+        """Acquire a slot."""
+        self.acquire()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        """Release the slot."""
+        self.release()

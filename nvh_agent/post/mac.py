@@ -29,7 +29,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
 
-from nvh_agent.cad.params import BracketParams, hole_x
+from nvh_agent.cad.params import hole_x, params_from_dict
 from nvh_agent.post.run_data import RunModes
 
 GOOD_MAC = 0.7  # pairs below this are "no good match"
@@ -78,17 +78,18 @@ def sensor_grid(design: dict[str, Any], n_u: int = N_U, n_v: int = N_V) -> Senso
         ``2 * n_u * n_v`` points (96 with the defaults).
 
     """
-    p = BracketParams(**design)
-    t, r = p.wall_thickness, p.fillet_radius
+    p = params_from_dict(design)
+    tb, tw, r = p.base_thickness, p.web_thickness, p.fillet_radius
     u = (np.arange(n_u) + 0.5) / n_u
     v = (np.arange(n_v) + 0.5) / n_v
     uu, vv = (a.ravel() for a in np.meshgrid(u, v, indexing="ij"))
-    start = t + r + GRID_MARGIN
+    x_start = tw + r + GRID_MARGIN
+    z_start = tb + r + GRID_MARGIN
     x_end = hole_x(p) - p.hole_diameter
-    z_end = p.web_height - (t if p.flange_width > 0 else 0.0) - GRID_MARGIN
+    z_end = p.web_height - (tw if p.flange_width > 0 else 0.0) - GRID_MARGIN
     y = vv * p.base_width
-    base = np.column_stack([start + uu * (x_end - start), y, np.full_like(y, t / 2)])
-    web = np.column_stack([np.full_like(y, t / 2), y, start + uu * (z_end - start)])
+    base = np.column_stack([x_start + uu * (x_end - x_start), y, np.full_like(y, tb / 2)])
+    web = np.column_stack([np.full_like(y, tw / 2), y, z_start + uu * (z_end - z_start)])
     k = len(uu)
     return SensorGrid(
         points=np.vstack([base, web]),
@@ -311,3 +312,44 @@ def plot_mac_heatmap(
     fig.savefig(path)
     plt.close(fig)
     return path
+
+
+SENSOR_NPZ = "sensor_modes.npz"
+
+
+def run_sensor_shapes(run_dir: str | Path) -> np.ndarray:
+    """Mode shapes of a run at its virtual sensor grid, cached in the run folder.
+
+    The first call loads mesh + mode shapes, interpolates at
+    :func:`sensor_grid` and writes ``sensor_modes.npz`` (points, uv, surface,
+    shapes as float32); later calls only read that file (a few kB).
+
+    Args:
+        run_dir: Run folder from :func:`nvh_agent.solver.modal.run_modal`.
+
+    Returns:
+        ``[m, 96, 3]`` mode shapes at the sensors.
+
+    Raises:
+        ValueError: If a sensor point lies outside the mesh.
+
+    """
+    from nvh_agent.post.run_data import load_run_modes
+
+    path = Path(run_dir) / SENSOR_NPZ
+    if path.is_file():
+        with np.load(path) as z:
+            return z["shapes"].astype(np.float64)
+    modes = load_run_modes(run_dir)
+    grid = sensor_grid(modes.design)
+    shapes, valid = sample_shapes(modes, grid.points)
+    if not valid.all():
+        raise ValueError(f"{run_dir}: {int((~valid).sum())} sensor points fall outside the mesh")
+    np.savez_compressed(
+        path,
+        points=grid.points,
+        uv=grid.uv,
+        surface=grid.surface,
+        shapes=shapes.astype(np.float32),
+    )
+    return shapes

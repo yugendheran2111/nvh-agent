@@ -231,6 +231,67 @@ jacobian` without it.
   which fails: min gamma 0.005, 25 % poor elements, suggestion "reduce
   element_size to about 1.0 mm".
 
+**Data layer and throughput (step 7, 2026-12-04):**
+
+- **numpy MKL crash in an unactivated env:** a bare `python.exe` (Git Bash,
+  MCP clients) exits with 0xC06D007F (delay-load failure) on the first
+  `np.linalg` call, without a traceback. `nvh_agent/__init__.py` calls
+  `nvh_agent.envsetup.ensure_env_on_path()`, which puts the conda dirs at the
+  front of PATH. `env_path_dirs` / `env_with_conda_paths` moved from
+  `solver.ccx` to `envsetup` (still re-exported). There is a regression test
+  with PATH = system32 only.
+- **Core count:** the PowerShell `Get-CimInstance` call cost 2.44 s per
+  process. It is replaced by ctypes `GetLogicalProcessorInformationEx`
+  (0.02 s, same answer: 6).
+- **`.frd` parser:** the fixed-width `-1` records are decoded as one numpy
+  byte matrix per block. On the default bracket, parsing takes 0.43 s
+  instead of 1.17 s, with bit-identical results and a per-line fallback for
+  odd lines.
+- **Mode shapes:** `modes.npz` stores displacements as float32 (3.65 MB vs
+  5.58 MB compressed float64 at 33k nodes). Each run also caches
+  `sensor_modes.npz` (96 MAC sensor points, about 12 kB), and `compare_runs`
+  reads only that file.
+- **`.frd` retention:** `run_modal(keep_frd=False)` and the pipeline env
+  `NVH_KEEP_FRD=0` delete `modal.frd` / `.12d` / `spooles.out` after a
+  clean parse. The run cache no longer needs the `.frd`.
+- **Run folders hard-link `mesh.inp`** from the mesh folder (`os.link`,
+  falling back to a copy). ccx needs the deck in its cwd, and a copy cost
+  2.7-5.5 MB per run. `campaign.disk_usage` counts hard links once.
+- **Folder name:** `meshs/` was renamed to `meshes/`.
+- **Parallel solves:** `NVH_SOLVER_SLOTS=N` turns the solver lock into N
+  slots (`SlotLock`; slot 0 is the old `solver.lock`). The default of 1
+  keeps the MCP behaviour.
+- **DuckDB registry:** `NVH_REGISTRY_BACKEND=duckdb` stores everything in
+  one file: `runs/nvh.duckdb` for the default workspace, `<root>/nvh.duckdb`
+  otherwise, or `$NVH_DUCKDB_PATH`. DuckDB allows one writing process per
+  file, so each operation opens a short connection under
+  `<db>.lock`. Rows carry `git_commit` (with `+dirty` if tracked files
+  changed).
+- **Do not open `runs/nvh.duckdb` from another process while a campaign is
+  writing, not even read-only.** On Windows the reader's file lock makes
+  writer connections fail. Read through the registry (`DuckDbRegistry.query`,
+  which takes the lock) or after the run.
+- **Thickness split (step 7):**
+  - `wall_thickness` became `base_thickness` (base flange) and
+    `web_thickness` (web and lip). `DESIGN_ID_VERSION` is now `design-v2`.
+  - Old run and deck meta still load through
+    `nvh_agent.cad.params.params_from_dict`.
+  - Agent input with `wall_thickness` gets an actionable error.
+  - The default bracket reproduces f1-f6, mass and node count exactly, under
+    a new run id `modal-0bb46087782c` (was `modal-236c650b057c`).
+- **Sampling:** greedy maximin over 3x LHS candidates spreads the points
+  (min normalised distance 0.80 for 300 points) but favours the edges of the
+  feasible region (U-shaped marginals, `docs/img/doe_marginals_*.png`).
+- **Parallel strategy:** 3 jobs x 2 ccx threads was the fastest of 1x5,
+  2x2, 2x3, 3x1 and 3x2 (`scripts/bench_throughput.py`). CAD and mesh of one
+  job overlap the solves of the others.
+- **Notebooks:** `nbformat`, `nbconvert-core` (without pandoc) and
+  `ipykernel` were added to `environment.yml`. Run with
+  `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb`.
+  The notebook reads `data/exports/*.parquet` (committed, about 1 MB), so it
+  runs without the DuckDB file. The zmq "Proactor event loop" warning is
+  harmless.
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.

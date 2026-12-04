@@ -61,7 +61,7 @@ def _run(run_id: str, freqs: list[float], mass_t: float, design: dict) -> RunRes
 @pytest.fixture
 def context(tmp_path) -> dict:
     base = _run("modal-base", [261.5, 479.5, 1297.3], 4.216e-4, BracketParams().to_dict())
-    thick = BracketParams(wall_thickness=6.0, rib_count=4).to_dict()
+    thick = BracketParams(base_thickness=6.0, web_thickness=6.0, rib_count=4).to_dict()
     var = _run("modal-var", [403.8, 743.0, 1988.4], 6.249e-4, thick)
     pairs = [
         ModePair(1, 1, 0.9997, 261.5, 403.8, 54.4, True, False),
@@ -108,7 +108,7 @@ def test_report_renders_all_sections(context) -> None:
         "mode 1 &gt;= 320 Hz",
         "fam_2",
         "BOLT_HOLES",
-        "wall_thickness (changed)",
+        "base_thickness (changed)",
         "no good match",
         "switched",
     ):

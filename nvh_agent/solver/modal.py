@@ -14,6 +14,7 @@ mass ccx integrates matches the CAD mass within ``MASS_TOLERANCE``.
 
 import hashlib
 import json
+import os
 import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -238,6 +239,19 @@ def add_frequency_step(
     return out
 
 
+def _link_or_copy(src: Path, dst: Path) -> None:
+    """Hard-link ``src`` to ``dst`` (no extra disk), or copy across volumes.
+
+    The run folder needs the mesh deck next to the job because ccx resolves
+    ``*INCLUDE`` against its working directory. Decks are never modified
+    after writing, so sharing the file with the mesh folder is safe.
+    """
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copyfile(src, dst)
+
+
 def _paths(run_dir: Path) -> dict[str, Path]:
     """Standard file paths inside a run folder."""
     stem = Path(MODAL_DECK_NAME).stem
@@ -259,7 +273,7 @@ def _load_cached(run_dir: Path, n_modes: int) -> RunResult | None:
         result = RunResult.from_json(json.loads(result_file.read_text()), run_dir)
         if not result.ok or result.n_modes != n_modes:
             return None
-        files = (result.dat_path, result.frd_path, result.sta_path, result.modes_path)
+        files = (result.dat_path, result.sta_path, result.modes_path)  # .frd may be deleted
         if not all(p.is_file() for p in files):
             return None
         dat = parse_dat_modal(result.dat_path)
@@ -299,6 +313,7 @@ def run_modal(
     threads: int | None = None,
     use_cache: bool = True,
     check: bool = True,
+    keep_frd: bool = True,
 ) -> RunResult:
     """Run (or fetch from cache) a modal analysis of a mesh deck.
 
@@ -310,6 +325,9 @@ def run_modal(
         threads: ccx threads (default: physical cores - 1).
         use_cache: Return an existing valid run with the same ``run_id``.
         check: Raise :class:`SolverError` if the run fails.
+        keep_frd: Keep the raw ``.frd`` (and ``.12d`` / ``spooles.out``) after
+            a successful parse. The mode shapes are in ``modes.npz`` either way;
+            False saves most of the disk space of a run.
 
     Returns:
         The run result (``cached=True`` if it came from an existing folder).
@@ -332,7 +350,7 @@ def run_modal(
     if run_dir.exists():
         shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True)
-    shutil.copyfile(deck, run_dir / MESH_DECK_NAME)
+    _link_or_copy(deck, run_dir / MESH_DECK_NAME)
     (run_dir / meta_path(MESH_DECK_NAME).name).write_text(json.dumps(meta, indent=2))
     modal_deck = add_frequency_step(run_dir / MESH_DECK_NAME, n_modes, run_dir / MODAL_DECK_NAME)
 
@@ -367,6 +385,9 @@ def run_modal(
         problems += _parse_and_check(result, meta)
     result.problems = problems
     result.status = "ok" if not problems else "failed"
+    if result.ok and not keep_frd:
+        for name in (result.frd_path.name, "modal.12d", "spooles.out"):
+            (run_dir / name).unlink(missing_ok=True)
     (run_dir / RESULT_JSON).write_text(json.dumps(result.to_json(), indent=2))
     if check and not result.ok:
         raise SolverError(f"modal run {run_id} failed: " + "; ".join(problems))
@@ -403,7 +424,7 @@ def _parse_and_check(result: RunResult, meta: dict[str, Any]) -> list[str]:
     np.savez_compressed(
         result.modes_path,
         node_ids=modes.node_ids,
-        displacements=modes.displacements,
+        displacements=modes.displacements.astype(np.float32),  # 7 digits, as in the .frd
         frequencies=dat.frequencies,
     )
     return problems

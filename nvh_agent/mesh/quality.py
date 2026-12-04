@@ -191,10 +191,15 @@ def suggest_fix(
             f"hole_diameter={d} mm is coarsely resolved by element_size={element_size} mm: "
             f"reduce element_size or enable local refinement near the bolt holes"
         )
-    t = float(params.get("wall_thickness", 0.0))
+    ts = [
+        float(params[k])
+        for k in ("base_thickness", "web_thickness", "wall_thickness")
+        if k in params
+    ]
+    t = min(ts) if ts else 0.0
     if t > 0 and element_size > 2 * t:
         return (
-            f"element_size={element_size} mm is large compared with wall_thickness={t} mm: "
-            f"reduce element_size to about {t} mm"
+            f"element_size={element_size} mm is large compared with the thinnest wall "
+            f"({t} mm, base_thickness / web_thickness): reduce element_size to about {t} mm"
         )
     return f"reduce element_size (now {element_size} mm) or check the geometry for tiny features"

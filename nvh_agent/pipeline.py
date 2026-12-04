@@ -21,6 +21,7 @@ Units: mm, kg (reported; t internally), Hz, s.
 import hashlib
 import inspect
 import json
+import os
 import re
 import subprocess
 import time
@@ -35,10 +36,10 @@ from nvh_agent.cad.params import (
     PARAM_RANGES,
     BracketParams,
 )
-from nvh_agent.filelock import FileLock, LockTimeoutError
+from nvh_agent.filelock import LockTimeoutError, SlotLock
 from nvh_agent.registry import ArtifactNotFoundError, Registry, default_root, open_registry
 
-DESIGN_ID_VERSION = "design-v1"
+DESIGN_ID_VERSION = "design-v2"  # v2: wall_thickness split into base / web
 MESH_ID_VERSION = "mesh-v1"
 REPORT_ID_VERSION = "report-v1"
 DEFAULT_ELEMENT_SIZE = 3.0  # mm, production size (step 4 convergence)
@@ -47,12 +48,15 @@ DEFAULT_REFINEMENT = 0.5
 N_MODES_RANGE = (1, 30)
 DEFAULT_TIMEOUT_S = 300.0
 COMPARE_MODES = 6
+SOLVER_SLOTS_ENV_VAR = "NVH_SOLVER_SLOTS"
+KEEP_FRD_ENV_VAR = "NVH_KEEP_FRD"
+_FOLDERS = {"design": "designs", "mesh": "meshes", "run": "runs", "report": "reports"}
 _UNITS = {"rib_count": "count", "hole_count": "count", "rib_height_ratio": "-"}
 CONSTRAINTS = (
-    "wall_thickness <= min(base_length, web_height, base_width) / 3",
-    "flange_width == 0 (no lip) or wall_thickness < flange_width <= base_length",
+    "base_thickness and web_thickness <= min(base_length, web_height, base_width) / 3",
+    "flange_width == 0 (no lip) or web_thickness < flange_width <= base_length",
     "base_width / hole_count >= 2 * hole_diameter (hole pitch)",
-    "base_length - 2.5 * hole_diameter - wall_thickness > 0 (room between web and holes)",
+    "base_length - 2.5 * hole_diameter - web_thickness > 0 (room between web and holes)",
     "rib_count * rib_thickness <= base_width / 2",
     "fillet_radius <= 0.5 * min(free base length, free web height) (see error text)",
 )
@@ -85,13 +89,23 @@ class Workspace:
 
     def dir(self, kind: str, artifact_id: str = "") -> Path:
         """Folder of one artifact (``designs/<id>`` etc.) or of a kind."""
-        base = self.root / f"{kind}s"
+        base = self.root / _FOLDERS[kind]
         return base / artifact_id if artifact_id else base
 
     @property
     def solver_lock(self) -> Path:
-        """Lock file serialising ccx solves."""
+        """Lock file serialising ccx solves (slot 0 of :attr:`solver_slots`)."""
         return self.root / "locks" / "solver.lock"
+
+    @property
+    def solver_slots(self) -> int:
+        """Concurrent ccx solves allowed: ``$NVH_SOLVER_SLOTS`` (default 1)."""
+        return max(1, int(os.environ.get(SOLVER_SLOTS_ENV_VAR, "1")))
+
+    @property
+    def keep_frd(self) -> bool:
+        """Keep the raw ``.frd`` after parsing: ``$NVH_KEEP_FRD`` (default 1 = keep)."""
+        return os.environ.get(KEEP_FRD_ENV_VAR, "1").strip().lower() not in ("0", "false", "no")
 
 
 def open_workspace(root: str | Path | None = None) -> Workspace:
@@ -164,6 +178,12 @@ def make_params(params: dict[str, Any] | None) -> BracketParams:
 
     """
     params = dict(params or {})
+    if "wall_thickness" in params:
+        raise InvalidInputError(
+            "wall_thickness was split into base_thickness (base flange) and web_thickness "
+            f"(web and lip); for the old meaning set both, e.g. base_thickness="
+            f"{params['wall_thickness']} and web_thickness={params['wall_thickness']}"
+        )
     unknown = sorted(set(params) - set(PARAM_RANGES))
     if unknown:
         raise InvalidInputError(
@@ -428,6 +448,7 @@ def run_modal(
         cached, lock_wait_s, run_dir, log_path.
 
     """
+    from nvh_agent.post.mac import run_sensor_shapes
     from nvh_agent.post.modes import label_run
     from nvh_agent.solver.modal import cached_run
     from nvh_agent.solver.modal import run_modal as _run_modal
@@ -451,10 +472,15 @@ def run_modal(
     cached = result is not None
     if result is None:
         try:
-            with FileLock(ws.solver_lock, timeout_s) as lock:
+            with SlotLock(ws.solver_lock, ws.solver_slots, timeout_s) as lock:
                 wait = lock.wait_s
                 result = _run_modal(
-                    deck, n_modes, timeout=timeout_s, runs_root=runs_root, check=False
+                    deck,
+                    n_modes,
+                    timeout=timeout_s,
+                    runs_root=runs_root,
+                    check=False,
+                    keep_frd=ws.keep_frd,
                 )
                 cached = result.cached
         except LockTimeoutError:
@@ -463,18 +489,30 @@ def run_modal(
                 f"{timeout_s} s; retry later or raise timeout_s"
             ) from None
         except subprocess.TimeoutExpired:
+            _register_failed_run(
+                ws, mesh_id_, mesh, deck, n_modes, "timeout", f"ccx > {timeout_s} s"
+            )
             raise StageFailedError(
                 f"ccx exceeded timeout_s={timeout_s} s on {mesh_id_} ({mesh['n_nodes']} nodes, "
                 f"{n_modes} modes) and was stopped; raise timeout_s, use fewer modes or a "
                 f"larger element_size_mm (run folder: {runs_root})"
             ) from None
     if not result.ok:
+        _register_failed_run(
+            ws, mesh_id_, mesh, deck, n_modes, "ccx", "; ".join(result.problems), result.run_id
+        )
         raise StageFailedError(
             f"ccx failed on {mesh_id_}: {'; '.join(result.problems)}; see log at {result.log_path}"
         )
+    t_post = time.perf_counter()
     if not result.mode_labels:
         label_run(result)
+    run_sensor_shapes(result.run_dir)  # cached in the run folder for compare_runs
+    post_s = time.perf_counter() - t_post
     record = {
+        "status": "ok",
+        "failure_stage": None,
+        "failure_reason": None,
         "mesh_id": mesh_id_,
         "design_id": mesh["design_id"],
         "n_modes": n_modes,
@@ -482,14 +520,52 @@ def run_modal(
         "element_size_mm": mesh["element_size_mm"],
         "frequencies_hz": [float(f) for f in result.frequencies],
         "mode_labels": [lab["label"] for lab in result.mode_labels],
+        "eff_mass_pct": [[float(v) for v in lab["eff_mass_pct"]] for lab in result.mode_labels],
+        "flexing_member": [lab["flexing_member"] for lab in result.mode_labels],
         "mass_kg": 1000.0 * result.mass_ccx_t if result.mass_ccx_t else None,
         "wall_time_s": result.wall_time_s,
         "threads": result.threads,
         "run_dir": str(result.run_dir),
         "log_path": str(result.log_path),
     }
+    if not cached:
+        record["post_time_s"] = post_s  # label + sensor shapes; keep the first measurement
     rec = ws.registry.register("run", result.run_id, record)
     return _run_out(rec, cached=cached, lock_wait_s=wait)
+
+
+def _register_failed_run(
+    ws: Workspace,
+    mesh_id_: str,
+    mesh: dict[str, Any],
+    deck: Path,
+    n_modes: int,
+    stage: str,
+    reason: str,
+    run_id: str | None = None,
+) -> None:
+    """Record a failed solve in the registry (status, stage ``ccx`` / ``timeout``, reason)."""
+    from nvh_agent.solver.modal import compute_run_id, load_deck_meta
+
+    if run_id is None:
+        try:
+            run_id = compute_run_id(load_deck_meta(deck), n_modes)
+        except FileNotFoundError:
+            return
+    ws.registry.register(
+        "run",
+        run_id,
+        {
+            "status": "failed",
+            "failure_stage": stage,
+            "failure_reason": reason[:2000],
+            "mesh_id": mesh_id_,
+            "design_id": mesh["design_id"],
+            "n_modes": n_modes,
+            "n_nodes": mesh.get("n_nodes"),
+            "element_size_mm": mesh.get("element_size_mm"),
+        },
+    )
 
 
 def _run_out(rec: dict[str, Any], cached: bool, lock_wait_s: float = 0.0) -> dict[str, Any]:
@@ -625,25 +701,20 @@ def compare_runs(
         deltas.
 
     """
-    from nvh_agent.post.mac import mac_matrix, sample_shapes, sensor_grid, track_modes
-    from nvh_agent.post.run_data import load_run_modes
+    from nvh_agent.post.mac import mac_matrix, run_sensor_shapes, track_modes
 
     ws = ws or open_workspace()
     _check_range("n_modes", n_modes, 1, N_MODES_RANGE[1])
-    loaded = [load_run_modes(_load(ws, rid)) for rid in (baseline_run_id, run_id)]
-    n = min(int(n_modes), *(len(m.frequencies) for m in loaded))
-    sampled = []
-    for m in loaded:
-        shapes, valid = sample_shapes(m, sensor_grid(m.design).points)
-        if not valid.all():
-            raise StageFailedError(
-                f"{m.result.run_id}: {int((~valid).sum())} sensor points fall outside the mesh"
-            )
-        sampled.append(shapes[:n])
+    runs = [_load(ws, rid) for rid in (baseline_run_id, run_id)]
+    n = min(int(n_modes), *(len(r.frequencies) for r in runs))
+    try:
+        sampled = [run_sensor_shapes(r.run_dir)[:n] for r in runs]
+    except ValueError as exc:
+        raise StageFailedError(str(exc)) from None
     mac = mac_matrix(*sampled)
-    base, var = loaded
+    base, var = runs
     pairs = track_modes(mac, base.frequencies[:n], var.frequencies[:n])
-    label = [[lab["label"] for lab in m.result.mode_labels] for m in loaded]
+    label = [[lab["label"] for lab in r.mode_labels] for r in runs]
     rows = [
         {
             "baseline_mode": p.baseline_mode,
@@ -659,8 +730,8 @@ def compare_runs(
         }
         for p in pairs
     ]
-    m0, m1 = (m.result.mass_ccx_t for m in loaded)
-    d0, d1 = base.design, var.design
+    m0, m1 = (r.mass_ccx_t for r in runs)
+    d0, d1 = base.meta.get("design", {}), var.meta.get("design", {})
     return {
         "baseline_run_id": baseline_run_id,
         "run_id": run_id,

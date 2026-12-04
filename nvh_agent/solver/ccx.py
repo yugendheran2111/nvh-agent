@@ -35,6 +35,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from nvh_agent.envsetup import env_path_dirs, env_with_conda_paths
+
 CCX_ENV_VAR = "NVH_CCX"
 THREADS_ENV_VAR = "NVH_CCX_THREADS"
 CCX_CANDIDATES = ("ccx", "ccx_static", "ccx_2.24", "ccx_2.23", "ccx_2.22")
@@ -84,38 +86,6 @@ class CcxRun:
         return self.job_dir / f"{self.job_name}{suffix}"
 
 
-def env_path_dirs(prefix: str | Path | None = None) -> list[Path]:
-    """Directories ``conda activate`` would put on PATH for an environment.
-
-    Args:
-        prefix: Environment root (default: ``sys.prefix`` of this interpreter).
-
-    Returns:
-        The existing directories, in activation order.
-
-    """
-    root = Path(prefix or sys.prefix)
-    cands = [
-        root,
-        root / "Library" / "mingw-w64" / "bin",
-        root / "Library" / "usr" / "bin",
-        root / "Library" / "bin",
-        root / "Scripts",
-        root / "bin",
-    ]
-    return [d for d in cands if d.is_dir()]
-
-
-def env_with_conda_paths(base: dict[str, str] | None = None) -> dict[str, str]:
-    """Return a copy of ``base`` (default ``os.environ``) with env dirs first on PATH."""
-    env = dict(os.environ if base is None else base)
-    current = env.get("PATH", "").split(os.pathsep)
-    norm = {os.path.normcase(os.path.abspath(p)) for p in current if p}
-    extra = [str(d) for d in env_path_dirs() if os.path.normcase(str(d)) not in norm]
-    env["PATH"] = os.pathsep.join([*extra, *[p for p in current if p]])
-    return env
-
-
 def find_ccx() -> Path:
     """Return the ccx executable: ``$NVH_CCX`` if set, else the first on PATH.
 
@@ -144,26 +114,44 @@ def find_ccx() -> Path:
     )
 
 
+def _windows_physical_cores() -> int:
+    """Physical cores from GetLogicalProcessorInformationEx (RelationProcessorCore).
+
+    Replaces a PowerShell ``Get-CimInstance`` call that cost about 2.4 s per
+    process (measured 2026-12-04).
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    fn = kernel32.GetLogicalProcessorInformationEx
+    fn.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD)]
+    fn.restype = wintypes.BOOL
+    relation_processor_core = 0
+    size = wintypes.DWORD(0)
+    fn(relation_processor_core, None, ctypes.byref(size))
+    buf = ctypes.create_string_buffer(size.value)
+    if not fn(relation_processor_core, buf, ctypes.byref(size)):
+        raise OSError(ctypes.get_last_error(), "GetLogicalProcessorInformationEx failed")
+    count, offset = 0, 0
+    while offset < size.value:  # records: DWORD Relationship, DWORD Size, ...
+        rec_size = int.from_bytes(buf.raw[offset + 4 : offset + 8], "little")
+        if rec_size <= 0:
+            break
+        count += 1
+        offset += rec_size
+    if count == 0:
+        raise OSError("no processor core records")
+    return count
+
+
 @functools.cache
 def physical_core_count() -> int:
     """Return the number of physical CPU cores (logical // 2 if unknown)."""
     logical = os.cpu_count() or 1
     try:
         if sys.platform == "win32":
-            out = subprocess.run(
-                [
-                    "powershell",
-                    "-NoProfile",
-                    "-Command",
-                    "(Get-CimInstance Win32_Processor | "
-                    "Measure-Object -Property NumberOfCores -Sum).Sum",
-                ],
-                capture_output=True,
-                text=True,
-                timeout=30,
-                check=True,
-            ).stdout
-            return max(1, int(out.strip()))
+            return _windows_physical_cores()
         if sys.platform == "darwin":
             out = subprocess.run(
                 ["sysctl", "-n", "hw.physicalcpu"],

@@ -30,7 +30,7 @@ Paste one at a time. The expected times are measured on this machine at
 
 > Using the nvh MCP tools step by step (not evaluate_design): read the
 > parameter schema, build the default bracket and a variant with
-> wall_thickness 1 mm thicker than the default, mesh both at 3 mm, check the
+> web_thickness 1 mm thicker than the default, mesh both at 3 mm, check the
 > estimated solver cost, run the modal analysis on both, and compare them with
 > MAC. Give me a table of f1-f6 with mode labels for both designs, the MAC of
 > each tracked pair, any mode switches, and the mass change in %.

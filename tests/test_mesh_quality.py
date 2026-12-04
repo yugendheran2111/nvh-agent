@@ -11,7 +11,7 @@ from nvh_agent.mesh.quality import (
     summarize_quality,
 )
 
-PARAMS = {"fillet_radius": 2.0, "hole_diameter": 8.5, "wall_thickness": 4.0}
+PARAMS = {"fillet_radius": 2.0, "hole_diameter": 8.5, "base_thickness": 4.0, "web_thickness": 4.0}
 
 
 def _report(sj, gamma, limits=None):

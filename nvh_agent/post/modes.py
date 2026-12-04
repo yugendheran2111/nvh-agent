@@ -32,7 +32,7 @@ from typing import Any
 
 import numpy as np
 
-from nvh_agent.cad.params import BracketParams, rib_y_positions
+from nvh_agent.cad.params import params_from_dict, rib_y_positions
 from nvh_agent.post.run_data import RunModes, load_run_modes, save_run
 from nvh_agent.solver.modal import RunResult
 
@@ -90,19 +90,19 @@ def bracket_members(coords: np.ndarray, design: dict[str, Any]) -> dict[str, np.
         ``lip`` / ``ribs`` masks are empty if the design has none.
 
     """
-    p = BracketParams(**design)
-    t = p.wall_thickness
+    p = params_from_dict(design)
+    tb, tw = p.base_thickness, p.web_thickness
     x, y, z = coords.T
     tol = 1e-6
     if p.flange_width > 0:
-        lip = (z >= p.web_height - t - tol) & (x > t + tol)
+        lip = (z >= p.web_height - tw - tol) & (x > tw + tol)
     else:
         lip = np.zeros_like(x, dtype=bool)
     in_rib = np.zeros_like(x, dtype=bool)
     for y0 in rib_y_positions(p):
         in_rib |= (y >= y0 - tol) & (y <= y0 + p.rib_thickness + tol)
-    ribs = in_rib & (x > t + tol) & (z > t + tol) & ~lip
-    base = (z <= t + tol) & ~ribs
+    ribs = in_rib & (x > tw + tol) & (z > tb + tol) & ~lip
+    base = (z <= tb + tol) & ~ribs
     web = ~(base | ribs | lip)
     return {"base": base, "web": web, "lip": lip, "ribs": ribs}
 
@@ -167,7 +167,7 @@ def classify_modes(
 
     """
     members = {k: v for k, v in bracket_members(coords, design).items() if v.sum() >= 4}
-    p = BracketParams(**design)
+    p = params_from_dict(design)
     top = members["web"].copy()
     top &= coords[:, 2] >= p.web_height * (1.0 - TOP_FRACTION)
     if "lip" in members:

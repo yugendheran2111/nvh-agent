@@ -97,12 +97,12 @@ def test_sensor_grid_is_consistent_across_variants() -> None:
 def test_sensor_grid_avoids_holes_lip_and_fillet(name: str) -> None:
     p: BracketParams = DEMO_VARIANTS[name]
     g = sensor_grid(p.to_dict())
-    t = p.wall_thickness
+    tb, tw = p.base_thickness, p.web_thickness
     base = g.points[g.surface == "base"]
     web = g.points[g.surface == "web"]
-    assert np.allclose(base[:, 2], t / 2) and np.allclose(web[:, 0], t / 2)
-    assert base[:, 0].min() > t + p.fillet_radius and web[:, 2].min() > t + p.fillet_radius
-    top = p.web_height - (t if p.flange_width > 0 else 0.0)
+    assert np.allclose(base[:, 2], tb / 2) and np.allclose(web[:, 0], tw / 2)
+    assert base[:, 0].min() > tw + p.fillet_radius and web[:, 2].min() > tb + p.fillet_radius
+    top = p.web_height - (tw if p.flange_width > 0 else 0.0)
     assert web[:, 2].max() < top
     for cx, cy in hole_centers(p):
         d = np.hypot(base[:, 0] - cx, base[:, 1] - cy)

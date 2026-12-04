@@ -168,6 +168,27 @@ def _frd_values(line: str, n: int) -> list[float]:
     return [float(line[13 + 12 * k : 25 + 12 * k]) for k in range(n)]
 
 
+def _frd_block(lines: list[str], n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Vectorised parse of the ``-1`` records of one block.
+
+    Records are fixed width (3 key + 10 id + 12 per value). When all lines
+    have the same length they are decoded as one byte matrix (about 10x
+    faster than a Python loop); otherwise the line-by-line reader is used.
+
+    Returns:
+        ``(ids [k], values [k, n])``.
+
+    """
+    width = 13 + 12 * n
+    if lines and all(len(ln) == width for ln in lines):
+        chars = np.frombuffer("".join(lines).encode("ascii"), dtype="S1").reshape(len(lines), width)
+        ids = chars[:, 3:13].copy().view("S10").ravel().astype(np.int64)
+        vals = chars[:, 13:].copy().view("S12").reshape(len(lines), n).astype(np.float64)
+        return ids, vals
+    ids = np.array([int(ln[3:13]) for ln in lines], dtype=np.int64)
+    return ids, np.array([_frd_values(ln, n) for ln in lines]).reshape(len(lines), n)
+
+
 def parse_frd_modes(path: str | Path) -> FrdModes:
     """Parse all DISP blocks of a ``.frd`` file into numpy arrays.
 
@@ -187,24 +208,22 @@ def parse_frd_modes(path: str | Path) -> FrdModes:
     freqs: list[float] = []
     blocks: list[tuple[np.ndarray, np.ndarray]] = []
     current_freq = None
-    ids: list[int] = []
-    vals: list[list[float]] = []
+    records: list[str] = []
     in_disp = False
     with Path(path).open() as fh:
         for line in fh:
-            if line.startswith("  100CL"):
+            if in_disp and line.startswith(" -1"):
+                records.append(line.rstrip("\n"))
+            elif line.startswith("  100CL"):
                 current_freq = float(line.split()[2])
                 in_disp = False
             elif line.startswith(" -4"):
                 in_disp = line.split()[1] == "DISP"
-                ids, vals = [], []
-            elif in_disp and line.startswith(" -1"):
-                ids.append(int(line[3:13]))
-                vals.append(_frd_values(line, 3))
+                records = []
             elif in_disp and line.startswith(" -3"):
                 if current_freq is None:
                     raise ResultParseError(f"{path}: DISP block without a 100CL header")
-                blocks.append((np.array(ids, dtype=np.int64), np.array(vals)))
+                blocks.append(_frd_block(records, 3))
                 freqs.append(current_freq)
                 in_disp = False
     if not blocks:
