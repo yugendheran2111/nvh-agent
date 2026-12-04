@@ -196,4 +196,12 @@ the command that produced it and the run directory.
 Only measured numbers. Format:
 `YYYY-MM-DD | commit | command | run dir | quantity = value [unit]`
 
-_No results recorded yet._
+Steel, rho = 7.85e-9 t/mm^3. Command: `python scripts/demo_cad.py`, run dir `runs/cad_demo`.
+
+```
+2026-12-04 | be8818b | python -m pytest | - | tests = 63 passed, 0 skipped
+2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | default volume = 53706.2 [mm^3], mass = 0.4216 [kg], cog = (20.95, 40.00, 21.09) [mm], hole faces = 2
+2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | thick_wall_4_ribs volume = 79601.1 [mm^3], mass = 0.6249 [kg], cog = (21.84, 40.00, 21.20) [mm], hole faces = 2
+2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | no_ribs_no_lip volume = 46266.0 [mm^3], mass = 0.3632 [kg], cog = (22.39, 40.00, 17.98) [mm], hole faces = 2
+2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | tall_4_holes volume = 95506.0 [mm^3], mass = 0.7497 [kg], cog = (16.90, 50.00, 41.20) [mm], hole faces = 4
+```
