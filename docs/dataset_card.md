@@ -142,6 +142,20 @@ meshing.
   with base_thickness 4.7 and 5.0 mm). Filter on `doe_points` to get the DOE
   only.
 
+## Sets added by the surrogate step (step 8)
+
+Same runner and settings (C3D10 at 3 mm, 10 modes, 3 jobs x 2 threads,
+`.frd` deleted), different purpose. See `docs/surrogate.md`.
+
+| set | points | purpose | used for training |
+|---|---|---|---|
+| `al` | 45 (`al-000` .. `al-044`), 3 rounds of 15 | active learning: highest predicted uncertainty inside the packaging envelope | yes (surrogate-v2) |
+| `verify` | `verify-000` .. | FE check of the surrogate's envelope Pareto fronts and the band-avoid design; witnesses of the benchmark targets | no |
+
+The `test` set stays the untouched hold-out set: it was used once per model
+(`surrogate-v1`, `surrogate-v2`) for the final accuracy numbers and never for
+model selection.
+
 ## Raw `.frd` files kept
 
 The raw `.frd` was deleted after parsing for every run except these 11.

@@ -292,6 +292,42 @@ jacobian` without it.
   runs without the DuckDB file. The zmq "Proactor event loop" warning is
   harmless.
 
+**Surrogate (step 8, 2026-12-04):** see `docs/surrogate.md`.
+
+- **No new packages.** scikit-learn, torch and joblib were already in the
+  env. pymoo is *not* installed, so Pareto fronts use dense LHS candidates
+  and a non-dominated sort (`nvh_agent.surrogate.search`).
+- **matplotlib crash without `nvh_agent`.** Any script that plots but does
+  not import `nvh_agent` crashes in a bare `python.exe` (exit 127, stack
+  overflow in matplotlib transforms; same PATH / MKL cause as the numpy
+  note). Importing torch first hides it. Fix: `import nvh_agent` first, as
+  `scripts/evaluate_holdout.py --plot-only` does.
+- **Training cost.** 5-fold CV of all families plus the final fit takes
+  about 10 min for 300-345 points; the GP (12 outputs, 2 restarts) is about
+  60 % of it. Do not run it next to an FE campaign.
+- **Hold-out guard.** `scripts/evaluate_holdout.py` refuses a model that
+  already has hold-out metrics in its meta. `--force` is recorded, so never
+  use it to tune. Use `--plot-only` to redraw the figures.
+- **Models are committed.** `models/surrogate-v1` (3.5 MB) and
+  `models/surrogate-v2` (5.0 MB) are in git; `models/current.json` selects
+  the model the MCP server serves; `NVH_MODELS_DIR` overrides the directory.
+  The active-learning intermediates live in `runs/surrogate/models/`.
+- **nvh-surrogate start-up takes 12.8 s.** Before serving, it loads the
+  model and predicts the envelope candidates (`service.warm_up`), so every
+  tool call answers in under 2 s. A background warm-up thread was tried
+  first, but the first call then waited 6.9 s. `claude mcp list` still shows
+  the server as Connected.
+- **Feature scaling.** Positive continuous parameters are scaled on a log
+  axis. Changing the CAD parameter set changes the feature schema, and old
+  models are then refused on load (retrain).
+- **ARD length scales are not sensitivities.** They rank non-linearity
+  (rib_count has the shortest scale for f1). Use the surrogate elasticities
+  (`nvh_agent.surrogate.analysis`), which reproduce the step-7 OLS ranking.
+- **New DOE sets** in DuckDB: `al` (45 active-learning runs, used for
+  training v2) and `verify` (15 runs, 13 distinct designs, envelope check and
+  benchmark witnesses, never trained on). `data/exports` was re-exported
+  with them.
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
@@ -344,15 +380,15 @@ the command that produced it and the run directory.
 5. **Post-processing and NVH targets** -- mode table, effective modal mass,
    MAC, mode-shape plots (PyVista), target evaluation (frequency bounds,
    mass budget, mode separation).
-6. **Run store** -- DuckDB/Parquet schema for runs (parameters, mesh stats,
-   frequencies, mass, timings); query helpers.
-7. **MCP servers** -- FastMCP servers for cad, mesh, solver, post with tests
-   exercising each tool end to end.
-8. **Agent harness** -- claude-agent-sdk loop: parse the request into targets,
+6. **MCP servers** -- FastMCP servers for cad, mesh, solver, post with tests
+   exercising each tool end to end. (done)
+7. **Run store and DOE** -- DuckDB/Parquet schema for runs (parameters, mesh
+   stats, frequencies, mass, timings); query helpers; DOE campaign; EDA. (done)
+8. **Surrogate** -- GP (scikit-learn) and MLP (PyTorch) surrogates, active
+   learning, envelope design study and benchmark targets, nvh-surrogate MCP
+   server, validation against FE results. (done)
+9. **Agent harness** -- claude-agent-sdk loop: parse the request into targets,
    plan, call tools, iterate on design, write a Markdown report; skills in `skills/`.
-9. **Surrogate** -- design of experiments over CAD parameters, GP
-   (scikit-learn) and MLP (PyTorch) surrogates, surrogate MCP server,
-   validation against FE results.
 10. **Benchmarks** -- suite of NVH tasks with pass/fail criteria; measure
     success rate, FE calls, wall time; agent with vs without surrogate.
 11. **Docs, CI and release** -- MkDocs site, GitHub Actions (ruff, pytest

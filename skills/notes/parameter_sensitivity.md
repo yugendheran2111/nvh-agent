@@ -8,7 +8,9 @@
 > The sensitivities are global log-log fits over the whole design space.
 > R^2 is 0.96 for mass and for f1, 0.93 for lateral_1 and 0.75 for the web
 > mode. They give the direction and rough size of an effect, not an exact
-> local answer. Always confirm with `evaluate_design`.
+> local answer. Always confirm with `evaluate_design`. The last section
+> ("Inside the packaging envelope") comes from the step-8 surrogate study
+> with 13 FE-checked designs.
 
 ## Which mode is which
 
@@ -67,3 +69,49 @@ Discrete parameters, as the change of ln(output) per unit (about % / 100):
   geometry outside thicknesses, ribs, lip and holes.
 - **After any change, check mode switches.** Use the labels and
   `compare_runs` (MAC) before reasoning about "f3" or a band target.
+
+## Inside the packaging envelope (measured, step 8)
+
+Envelope: base_length 80, base_width 80, web_height 70 mm and the bolt
+pattern (2 x 8.5 mm) fixed. The free parameters stay within the DOE ranges:
+base_thickness 2-8, web_thickness 2-7, rib_count 0-6, rib_thickness 2-6,
+rib_height_ratio 0.3-0.9, flange_width 0 or 8-30, fillet_radius 1-8. Source:
+`docs/surrogate.md` (surrogate Pareto front, 13 designs checked with FE).
+
+**The default bracket is far from optimal.** FE-verified mass vs f1 front:
+
+| design | base t | web t | ribs | lip | mass vs default | f1 (FE) |
+|---|---|---|---|---|---|---|
+| default | 4 | 4 | 2 | 15 mm | 0 % | 261.5 Hz |
+| verify-002 | 4.21 | 2.36 | 1 | none | -25.8 % | 343.2 Hz |
+| verify-003 | 5.05 | 2.03 | 1 | none | -14.9 % | 498.1 Hz |
+| verify-004 | 5.93 | 2.20 | 1 | none | -1.0 % | 616.6 Hz |
+| verify-005 | 7.16 | 2.17 | 2 | none | +11.6 % | 772.6 Hz |
+| verify-007 | 7.96 | 2.18 | 3 | none | +36.1 % | 886.8 Hz |
+
+- **Recipe for f1 or lateral_1 under a mass budget:**
+  - take the web to about 2 mm;
+  - drop the lip;
+  - put the saved mass into base_thickness;
+  - keep 1-3 ribs.
+
+  At equal mass this more than doubles f1: 261.5 -> 616.6 Hz.
+- **The same moves lower the web mode.** A thin web drops it (default 1297 Hz
+  -> 1164 Hz at verify-004, 387 Hz at the lightest design). If the task also
+  has a web-mode or band target, check it with FE.
+- **Upper limits inside the envelope:**
+  - f1 at <= 0 % mass: the best FE value is 616.6 Hz, and the highest
+    surrogate upper 95 % bound is 667.5 Hz. Targets of about 800 Hz are not
+    reachable.
+  - f1 at any mass: the best FE value is 886.8 Hz (base_thickness 8 mm); the
+    upper bound is 1006 Hz.
+
+  Say so instead of iterating if a target is beyond these.
+- **Band around the default f3 (1168-1427 Hz, modes 1-6):** reachable without
+  added mass while keeping f1 >= 260 Hz. Example: verify-013, base 3.5 mm,
+  web 2 mm, 1 rib, no lip: f1-f6 = 288, 531, 706, 862, 2118, 2592 Hz at
+  -36 % mass.
+- **Before FE, screen with nvh-surrogate.** `suggest_designs` takes the
+  envelope as `fixed_params`. Its f1 is good to about 3 % in the envelope (it
+  is conservative on the front). Its web_mode is off by 15-40 % for thin
+  webs, so never decide a web-mode target on the surrogate alone.

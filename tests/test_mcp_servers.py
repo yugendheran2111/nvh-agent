@@ -24,6 +24,7 @@ EXPECTED_TOOLS = {
     "nvh-mesh": {"mesh_design"},
     "nvh-solver": {"run_modal", "estimate_cost"},
     "nvh-post": {"evaluate_design", "evaluate_targets", "compare_runs", "generate_report"},
+    "nvh-surrogate": {"model_info", "predict", "suggest_designs", "pareto_front", "exact_mass"},
 }
 RESOURCES = {
     "nvh://notes/parameter_sensitivity",
@@ -99,7 +100,7 @@ def test_all_servers_list_their_tools_and_resources(tmp_path) -> None:
             assert "measured, DOE step 7" in out["texts"]["nvh://notes/parameter_sensitivity"]
             assert json.loads(out["texts"]["nvh://results/baseline"])["modes"][0]["label"]
             assert json.loads(out["texts"]["nvh://targets/examples"])["examples"]
-    assert total == 10
+    assert total == 15
 
 
 def test_error_paths_are_actionable(tmp_path) -> None:
