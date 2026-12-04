@@ -18,13 +18,17 @@ class TetMesh:
         element_ids: ``[m]`` positive element ids.
         connectivity: ``[m, 4]`` (C3D4) or ``[m, 10]`` (C3D10) node ids in
             CalculiX order.
-        hole_node_sets: Hole index -> node ids on that hole's surfaces.
+        hole_node_sets: Group index -> node ids of one fixed group (for a
+            bracket: the nodes on one bolt hole's surfaces).
         hole_surfaces: Hole index -> matched geometry surface ids.
         fillet_surfaces: Matched fillet surface ids.
         element_size: Global target element size in mm.
         refinement: Local size factor near holes / fillets (None = off).
         quality: Quality report, if computed.
-        source: Provenance (STEP / tag paths, CAD parameters, timings).
+        source: Provenance (STEP / tag paths, CAD parameters, CAD volume,
+            timings).
+        fixed_set_name: CalculiX NSET holding all fixed nodes.
+        group_set_prefix: Prefix of the per-group NSETs (``<prefix>_<k>``).
 
     """
 
@@ -39,6 +43,8 @@ class TetMesh:
     refinement: float | None
     quality: QualityReport | None = None
     source: dict[str, Any] = field(default_factory=dict)
+    fixed_set_name: str = "BOLT_HOLES"
+    group_set_prefix: str = "BOLT_HOLE"
 
     @property
     def order(self) -> int:
@@ -52,7 +58,7 @@ class TetMesh:
 
     @property
     def fixed_node_ids(self) -> np.ndarray:
-        """Sorted unique node ids on all bolt-hole surfaces."""
+        """Sorted unique node ids of all fixed groups."""
         if not self.hole_node_sets:
             return np.array([], dtype=int)
         return np.unique(np.concatenate(list(self.hole_node_sets.values())))

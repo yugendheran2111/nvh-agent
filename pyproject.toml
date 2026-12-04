@@ -32,6 +32,7 @@ markers = [
     "freecad: requires the FreeCAD Python modules",
     "gmsh: requires the Gmsh Python API",
     "ccx: requires the CalculiX ccx executable",
+    "solver: runs CalculiX analyses end to end (needs Gmsh and ccx)",
 ]
 
 [tool.ruff]

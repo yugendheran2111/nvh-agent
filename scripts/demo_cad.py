@@ -28,7 +28,7 @@ def main() -> None:
         shape = build_bracket(params)
         step = export_step(shape, out / f"{name}.step")
         tags = find_bolt_hole_faces(shape, params)
-        write_face_tags(tags, params, step)
+        write_face_tags(tags, params, step, volume=shape.Volume)
         render_preview(shape, out / f"{name}.png", title=name)
         mp = compute_mass_properties(shape, STEEL.density)
         cog = ", ".join(f"{c:.2f}" for c in mp.center_of_gravity)

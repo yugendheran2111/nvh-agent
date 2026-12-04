@@ -1,0 +1,101 @@
+
+                        S T E P       1
+
+
+     E I G E N V A L U E   O U T P U T
+
+ MODE NO    EIGENVALUE                       FREQUENCY   
+                                     REAL PART            IMAGINARY PART
+                           (RAD/TIME)      (CYCLES/TIME     (RAD/TIME)
+
+      1   0.1681435E+12   0.4100531E+06   0.6526197E+05   0.0000000E+00
+      2   0.1681435E+12   0.4100531E+06   0.6526197E+05   0.0000000E+00
+      3   0.3086722E+12   0.5555828E+06   0.8842374E+05   0.0000000E+00
+
+     P A R T I C I P A T I O N   F A C T O R S
+
+MODE NO.   X-COMPONENT     Y-COMPONENT     Z-COMPONENT     X-ROTATION      Y-ROTATION      Z-ROTATION
+
+      1   0.1313701E-03  -0.1557940E-02  -0.5421011E-19   0.1676153E-01   0.1413382E-02  -0.8446549E-02
+      2  -0.1557940E-02  -0.1313701E-03   0.4336809E-18   0.1413382E-02  -0.1676153E-01   0.7132848E-02
+      3   0.7589415E-18   0.2168404E-18  -0.2602955E-18  -0.4336809E-17   0.8673617E-17  -0.6603871E-02
+
+     E F F E C T I V E   M O D A L   M A S S
+
+MODE NO.   X-COMPONENT     Y-COMPONENT     Z-COMPONENT     X-ROTATION      Y-ROTATION      Z-ROTATION
+
+      1   0.1725810E-07   0.2427176E-05   0.2938736E-38   0.2809489E-03   0.1997649E-05   0.7134419E-04
+      2   0.2427176E-05   0.1725810E-07   0.1880791E-36   0.1997649E-05   0.2809489E-03   0.5087752E-04
+      3   0.5759922E-36   0.4701977E-37   0.6775374E-37   0.1880791E-34   0.7523164E-34   0.4361111E-04
+TOTAL     0.2444434E-05   0.2444434E-05   0.2587716E-36   0.2829466E-03   0.2829466E-03   0.1658328E-03
+
+     T O T A L   E F F E C T I V E   M A S S
+
+           X-COMPONENT     Y-COMPONENT     Z-COMPONENT     X-ROTATION      Y-ROTATION      Z-ROTATION
+
+          0.2616667E-05   0.2616667E-05   0.2616667E-05   0.3488889E-03   0.3488889E-03   0.1744444E-03
+
+
+     F R A C T I O N   O F   T O T A L S
+
+           X-COMPONENT     Y-COMPONENT     Z-COMPONENT     X-ROTATION      Y-ROTATION      Z-ROTATION
+
+          0.9341787E+00   0.9341787E+00   0.9889359E-31   0.8109934E+00   0.8109934E+00   0.9506340E+00
+
+
+                    E I G E N V A L U E    N U M B E R     1
+
+
+ total mass for set BRACKET and time  0.1000000E+01
+
+        7.850000E-06
+
+ total mass moment of inertia (xx,yy,zz,xy,xz,yz) for set BRACKET and time  0.1000000E+01
+
+        2.616667E-04  2.616667E-04  2.616667E-04  1.962500E-04  1.962500E-04  1.962500E-04
+
+ center of gravity for set BRACKET and time  0.1000000E+01
+
+        5.000000E+00  5.000000E+00  5.000000E+00
+
+ total mass moment of inertia about the center ofgravity (xx,yy,zz,xy,xz,yz) for set BRACKET and time  0.1000000E+01
+
+        6.541667E-05  6.541667E-05  6.541667E-05 -2.710505E-20 -5.421011E-20 -2.710505E-20
+
+                    E I G E N V A L U E    N U M B E R     2
+
+
+ total mass for set BRACKET and time  0.1000000E+01
+
+        7.850000E-06
+
+ total mass moment of inertia (xx,yy,zz,xy,xz,yz) for set BRACKET and time  0.1000000E+01
+
+        2.616667E-04  2.616667E-04  2.616667E-04  1.962500E-04  1.962500E-04  1.962500E-04
+
+ center of gravity for set BRACKET and time  0.1000000E+01
+
+        5.000000E+00  5.000000E+00  5.000000E+00
+
+ total mass moment of inertia about the center ofgravity (xx,yy,zz,xy,xz,yz) for set BRACKET and time  0.1000000E+01
+
+        6.541667E-05  6.541667E-05  6.541667E-05 -2.710505E-20 -5.421011E-20 -2.710505E-20
+
+                    E I G E N V A L U E    N U M B E R     3
+
+
+ total mass for set BRACKET and time  0.1000000E+01
+
+        7.850000E-06
+
+ total mass moment of inertia (xx,yy,zz,xy,xz,yz) for set BRACKET and time  0.1000000E+01
+
+        2.616667E-04  2.616667E-04  2.616667E-04  1.962500E-04  1.962500E-04  1.962500E-04
+
+ center of gravity for set BRACKET and time  0.1000000E+01
+
+        5.000000E+00  5.000000E+00  5.000000E+00
+
+ total mass moment of inertia about the center ofgravity (xx,yy,zz,xy,xz,yz) for set BRACKET and time  0.1000000E+01
+
+        6.541667E-05  6.541667E-05  6.541667E-05 -2.710505E-20 -5.421011E-20 -2.710505E-20

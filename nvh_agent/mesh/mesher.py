@@ -183,6 +183,62 @@ def _near_fraction(centroids: np.ndarray, cylinders: Sequence[Cylinder], reach: 
     return float(near.mean())
 
 
+def assemble_mesh(
+    data: dict[str, Any],
+    groups: dict[int, np.ndarray],
+    element_size: float,
+    refinement: float | None,
+    limits: QualityLimits,
+    hole_surfaces: dict[int, list[int]] | None = None,
+    fillet_surfaces: list[int] | None = None,
+) -> TetMesh:
+    """Build a :class:`TetMesh` from extracted Gmsh data and evaluate quality.
+
+    Flips any negatively oriented element, integrates element volumes
+    (curved for C3D10) and records ``elements_flipped`` in ``source``.
+
+    Args:
+        data: Output of the Gmsh extraction (nodes, connectivity, qualities).
+        groups: Fixed node groups (group index -> node ids).
+        element_size: Global element size in mm.
+        refinement: Local refinement factor or None.
+        limits: Quality limits stored with the report.
+        hole_surfaces: Matched bolt-hole surface ids, if any.
+        fillet_surfaces: Matched fillet surface ids, if any.
+
+    Returns:
+        The mesh with its quality report.
+
+    """
+    n_elem = len(data["connectivity"])
+    mesh = TetMesh(
+        node_ids=data["node_ids"],
+        coords=data["coords"],
+        element_ids=np.arange(1, n_elem + 1, dtype=np.int64),
+        connectivity=data["connectivity"],
+        hole_node_sets=groups,
+        hole_surfaces=hole_surfaces or {},
+        fillet_surfaces=fillet_surfaces or [],
+        element_size=float(element_size),
+        refinement=refinement,
+    )
+    elem_xyz = mesh.element_coords()
+    mesh.connectivity, n_flipped = fix_orientation(mesh.connectivity, elem_xyz)
+    if n_flipped:
+        elem_xyz = mesh.element_coords()
+    volumes = tet10_volumes(elem_xyz) if mesh.order == 2 else corner_signed_volumes(elem_xyz)
+    mesh.quality = summarize_quality(
+        data["scaled_jacobian"],
+        data["gamma"],
+        edge_length_ratio(elem_xyz),
+        volumes,
+        n_nodes=len(mesh.node_ids),
+        limits=limits,
+    )
+    mesh.source = {"elements_flipped": n_flipped}
+    return mesh
+
+
 def mesh_step(
     step_path: str | Path,
     tags_path: str | Path,
@@ -237,37 +293,23 @@ def mesh_step(
         data = _extract(order)
         hole_nodes = {k: _surface_nodes(v) for k, v in hole_surfs.items()}
 
-    n_elem = len(data["connectivity"])
-    mesh = TetMesh(
-        node_ids=data["node_ids"],
-        coords=data["coords"],
-        element_ids=np.arange(1, n_elem + 1, dtype=np.int64),
-        connectivity=data["connectivity"],
-        hole_node_sets=hole_nodes,
+    mesh = assemble_mesh(
+        data,
+        hole_nodes,
+        element_size,
+        refinement,
+        lim,
         hole_surfaces=hole_surfs,
         fillet_surfaces=fillet_surfs,
-        element_size=float(element_size),
-        refinement=refinement,
     )
     elem_xyz = mesh.element_coords()
-    mesh.connectivity, n_flipped = fix_orientation(mesh.connectivity, elem_xyz)
-    if n_flipped:
-        elem_xyz = mesh.element_coords()
-    volumes = tet10_volumes(elem_xyz) if order == 2 else corner_signed_volumes(elem_xyz)
-    mesh.quality = summarize_quality(
-        data["scaled_jacobian"],
-        data["gamma"],
-        edge_length_ratio(elem_xyz),
-        volumes,
-        n_nodes=len(mesh.node_ids),
-        limits=lim,
-    )
     mesh.source = {
         "step_file": str(step_path),
         "tags_file": str(tags_path),
         "params": tags.params,
+        "cad_volume_mm3": tags.cad_volume,
         "mesh_time_s": mesh_time,
-        "elements_flipped": n_flipped,
+        "elements_flipped": mesh.source["elements_flipped"],
     }
     if check:
         problems = quality_problems(mesh.quality)

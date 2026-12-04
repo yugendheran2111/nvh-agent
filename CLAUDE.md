@@ -143,6 +143,29 @@ writes `.dat` / `.frd` (smoke test, 2026-12-04).
 - `conda run` rejects arguments containing newlines (`python -c "<multi-line>"`
   asserts); put multi-line snippets in a script file.
 
+**ccx modal facts (step 4, ccx 2.24, tested 2026-12-04):**
+
+- `*EL PRINT, ELSET=<part>, TOTALS=ONLY` + `EMAS` works inside a
+  `*FREQUENCY` step and prints `total mass for set ...` (in t), once per
+  mode; `run_modal` checks it against the CAD mass (tolerance 0.5%). The
+  "TOTAL EFFECTIVE MASS" table is NOT the part mass: it excludes the mass
+  lumped at fixed nodes (0.4213e-3 vs 0.4216e-3 t on the default bracket).
+- Participation factors and effective modal mass are written to `.dat`
+  automatically for frequency steps.
+- The `.sta` of a frequency step holds only its header; success is judged
+  from exit code, `*ERROR` lines and the presence + clean parse of
+  `.dat`/`.frd`/`.sta`, never from "Job finished".
+- `.frd` `-1` records are fixed width (3 + 10 + 12 per value) and negative
+  values touch (`5-1.58889E+01-5.89818E+02`): never split on whitespace.
+- ccx normalises mode shapes to unit modal mass (mm per sqrt(t)).
+- Threads: `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` (spooles) are
+  honoured ("Using up to 5 cpu(s)" in the log). Default is physical cores - 1
+  = 5 on this 6-core / 12-thread machine; override with `NVH_CCX_THREADS`.
+  No psutil in the env: physical cores come from `Get-CimInstance
+  Win32_Processor` on Windows.
+- `.frd` size: ~20 MB for 33k nodes x 10 modes; mode shapes are also saved
+  compressed to `modes.npz` in each run folder.
+
 **Gmsh settings that matter (step 3):** second-order curving needs
 `Mesh.HighOrderOptimize = 2` + `optimize("HighOrder")` (min scaled Jacobian
 -0.23 -> +0.11 without refinement on the default bracket), and

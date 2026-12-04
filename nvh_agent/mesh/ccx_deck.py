@@ -5,8 +5,10 @@ section); analysis steps are written separately and pull the mesh in with
 ``*INCLUDE``. Units: mm, t, s, N, MPa (see CLAUDE.md).
 """
 
+import json
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -16,6 +18,7 @@ from nvh_agent.units import STEEL, IsotropicMaterial
 PART_ELSET = "BRACKET"
 FIXED_NSET = "BOLT_HOLES"
 ENTRIES_PER_LINE = 16  # CalculiX limit for set data lines
+META_SCHEMA_VERSION = 1
 
 
 def _id_lines(ids: Iterable[int]) -> list[str]:
@@ -27,9 +30,9 @@ def _id_lines(ids: Iterable[int]) -> list[str]:
     ]
 
 
-def hole_nset_name(hole_index: int) -> str:
-    """Return the NSET name for one bolt hole."""
-    return f"BOLT_HOLE_{hole_index}"
+def hole_nset_name(hole_index: int, prefix: str = "BOLT_HOLE") -> str:
+    """Return the NSET name for one fixed group (default: one bolt hole)."""
+    return f"{prefix}_{hole_index}"
 
 
 def ccx_mesh_lines(mesh: TetMesh, material: IsotropicMaterial = STEEL) -> list[str]:
@@ -48,7 +51,9 @@ def ccx_mesh_lines(mesh: TetMesh, material: IsotropicMaterial = STEEL) -> list[s
     """
     fixed = mesh.fixed_node_ids
     if len(fixed) == 0:
-        raise ValueError("mesh has no bolt-hole nodes; cannot write the fixed node set")
+        raise ValueError(
+            f"mesh has no fixed (bolt-hole) nodes; cannot write NSET {mesh.fixed_set_name}"
+        )
     src = mesh.source
     lines = [
         "** NVH-Agent mesh deck. Units: mm, t, s, N, MPa.",
@@ -67,10 +72,10 @@ def ccx_mesh_lines(mesh: TetMesh, material: IsotropicMaterial = STEEL) -> list[s
         f"{e}, " + ", ".join(str(int(n)) for n in row)
         for e, row in zip(mesh.element_ids, mesh.connectivity, strict=True)
     ]
-    lines.append(f"*NSET, NSET={FIXED_NSET}")
+    lines.append(f"*NSET, NSET={mesh.fixed_set_name}")
     lines += _id_lines(fixed)
     for k in sorted(mesh.hole_node_sets):
-        lines.append(f"*NSET, NSET={hole_nset_name(k)}")
+        lines.append(f"*NSET, NSET={hole_nset_name(k, mesh.group_set_prefix)}")
         lines += _id_lines(mesh.hole_node_sets[k])
     lines += [
         f"*MATERIAL, NAME={material.name.upper()}",
@@ -83,8 +88,54 @@ def ccx_mesh_lines(mesh: TetMesh, material: IsotropicMaterial = STEEL) -> list[s
     return lines
 
 
+def deck_meta(mesh: TetMesh, deck_name: str, material: IsotropicMaterial = STEEL) -> dict[str, Any]:
+    """Describe a written deck for downstream solver steps.
+
+    Args:
+        mesh: The mesh the deck was written from.
+        deck_name: File name of the deck.
+        material: The deck's material (project units).
+
+    Returns:
+        A JSON-serialisable dict: design parameters, mesh settings and sizes,
+        set names, material and the expected mass (t) from the CAD volume.
+
+    """
+    cad_volume = mesh.source.get("cad_volume_mm3")
+    return {
+        "schema_version": META_SCHEMA_VERSION,
+        "deck": deck_name,
+        "units": {"length": "mm", "mass": "t", "time": "s", "force": "N", "stress": "MPa"},
+        "design": mesh.source.get("params", {}),
+        "element_type": mesh.element_type,
+        "element_size_mm": mesh.element_size,
+        "refinement": mesh.refinement,
+        "n_nodes": len(mesh.node_ids),
+        "n_elements": len(mesh.element_ids),
+        "fixed_nset": mesh.fixed_set_name,
+        "part_elset": PART_ELSET,
+        "material": {
+            "name": material.name.upper(),
+            "youngs_modulus_mpa": material.youngs_modulus,
+            "poisson_ratio": material.poisson_ratio,
+            "density_t_mm3": material.density,
+        },
+        "cad_volume_mm3": cad_volume,
+        "mesh_volume_mm3": mesh.quality.mesh_volume if mesh.quality else None,
+        "expected_mass_t": cad_volume * material.density if cad_volume else None,
+    }
+
+
+def meta_path(deck: str | Path) -> Path:
+    """Return the ``<deck stem>.meta.json`` path that belongs to a deck."""
+    deck = Path(deck)
+    return deck.with_name(f"{deck.stem}.meta.json")
+
+
 def write_ccx_deck(mesh: TetMesh, path: str | Path, material: IsotropicMaterial = STEEL) -> Path:
     """Write the CalculiX model deck for ``mesh`` and return its path.
+
+    Also writes ``<stem>.meta.json`` (see :func:`deck_meta`) next to it.
 
     Args:
         mesh: Mesh in CalculiX node order.
@@ -98,6 +149,7 @@ def write_ccx_deck(mesh: TetMesh, path: str | Path, material: IsotropicMaterial 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(ccx_mesh_lines(mesh, material)) + "\n")
+    meta_path(path).write_text(json.dumps(deck_meta(mesh, path.name, material), indent=2))
     return path
 
 
@@ -125,7 +177,7 @@ def static_check_lines(mesh: TetMesh, mesh_deck_name: str, load: float = 10.0) -
         "*STEP",
         "*STATIC",
         "*BOUNDARY",
-        f"{FIXED_NSET}, 1, 3",
+        f"{mesh.fixed_set_name}, 1, 3",
         "*CLOAD",
         f"LOAD_NODE, 1, {load:.10g}",
         "*NODE PRINT, NSET=LOAD_NODE",

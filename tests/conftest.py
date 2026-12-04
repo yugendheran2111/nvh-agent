@@ -29,7 +29,9 @@ def cad_variants(tmp_path_factory: pytest.TempPathFactory) -> dict[str, dict]:
     for name, params in DEMO_VARIANTS.items():
         shape = build_bracket(params)
         step = export_step(shape, out / f"{name}.step")
-        tags = write_face_tags(find_bolt_hole_faces(shape, params), params, step)
+        tags = write_face_tags(
+            find_bolt_hole_faces(shape, params), params, step, volume=shape.Volume
+        )
         result[name] = {"step": step, "tags": tags, "volume": shape.Volume}
     return result
 

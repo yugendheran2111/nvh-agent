@@ -25,6 +25,8 @@ site/
 # Solver / mesher scratch outside runs/
 *.frd
 *.sta
+# ...except the small solver fixtures the parser tests read
+!tests/fixtures/**/*.frd
 *.cvg
 spooles.out
 *.msh

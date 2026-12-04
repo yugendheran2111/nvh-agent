@@ -8,17 +8,28 @@ Path handling (measured on Windows, ccx 2.24, see CLAUDE.md):
 - A job name containing a space is split by ccx: ``.frd`` uses the full name
   but ``.dat`` / ``.sta`` use the part before the space. Such names are
   rejected. Spaces in the directory path are fine.
+
+"Job finished" in the solver output is not proof of success (see the
+job-name case above): a run is ``ok`` only if the exit code is 0, there are
+no ``*ERROR`` lines and every expected output file exists and is non-empty.
+
+Threads: ``OMP_NUM_THREADS`` and ``CCX_NPROC_EQUATION_SOLVER`` are set for
+each run; the default is physical cores - 1 (override with ``NVH_CCX_THREADS``).
 """
 
+import functools
 import os
 import re
 import shutil
 import subprocess
+import sys
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 CCX_ENV_VAR = "NVH_CCX"
+THREADS_ENV_VAR = "NVH_CCX_THREADS"
 CCX_CANDIDATES = ("ccx", "ccx_static", "ccx_2.24", "ccx_2.23", "ccx_2.22")
 _ERROR_RE = re.compile(r"\*ERROR.*", re.IGNORECASE)
 
@@ -39,6 +50,8 @@ class CcxRun:
         errors: ``*ERROR`` lines from the solver output.
         stdout: Combined stdout and stderr.
         finished: True if ccx reported ``Job finished``.
+        threads: Thread count the run was given.
+        missing_outputs: Expected output files that are absent or empty.
 
     """
 
@@ -49,11 +62,15 @@ class CcxRun:
     errors: list[str] = field(default_factory=list)
     stdout: str = ""
     finished: bool = False
+    threads: int = 1
+    missing_outputs: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
-        """True if the job finished with exit code 0 and no ``*ERROR`` lines."""
-        return self.returncode == 0 and self.finished and not self.errors
+        """True if exit code 0, ``Job finished``, no errors, all outputs present."""
+        return (
+            self.returncode == 0 and self.finished and not self.errors and not self.missing_outputs
+        )
 
     def output(self, suffix: str) -> Path:
         """Return the path of a result file, e.g. ``output(".dat")``."""
@@ -83,8 +100,63 @@ def find_ccx() -> Path:
     )
 
 
+@functools.cache
+def physical_core_count() -> int:
+    """Return the number of physical CPU cores (logical // 2 if unknown)."""
+    logical = os.cpu_count() or 1
+    try:
+        if sys.platform == "win32":
+            out = subprocess.run(
+                [
+                    "powershell",
+                    "-NoProfile",
+                    "-Command",
+                    "(Get-CimInstance Win32_Processor | "
+                    "Measure-Object -Property NumberOfCores -Sum).Sum",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=True,
+            ).stdout
+            return max(1, int(out.strip()))
+        if sys.platform == "darwin":
+            out = subprocess.run(
+                ["sysctl", "-n", "hw.physicalcpu"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=True,
+            ).stdout
+            return max(1, int(out.strip()))
+        cores = set()
+        phys = None
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.startswith("physical id"):
+                phys = line.split(":")[1].strip()
+            elif line.startswith("core id"):
+                cores.add((phys, line.split(":")[1].strip()))
+        if cores:
+            return len(cores)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return max(1, logical // 2)
+
+
+def default_threads() -> int:
+    """Return the ccx thread count: ``$NVH_CCX_THREADS`` or physical cores - 1 (>= 1)."""
+    override = os.environ.get(THREADS_ENV_VAR)
+    if override:
+        return max(1, int(override))
+    return max(1, physical_core_count() - 1)
+
+
 def run_ccx(
-    inp_path: str | Path, timeout_s: float = 3600.0, threads: int = 1, check: bool = True
+    inp_path: str | Path,
+    timeout_s: float = 3600.0,
+    threads: int | None = None,
+    check: bool = True,
+    expected_outputs: Sequence[str] = (".dat", ".sta"),
 ) -> CcxRun:
     """Run ccx on a deck, in the deck's own directory.
 
@@ -92,8 +164,11 @@ def run_ccx(
         inp_path: Path to the ``.inp`` deck. Its directory may contain spaces;
             its file name may not.
         timeout_s: Time limit in s.
-        threads: Value for ``OMP_NUM_THREADS`` / ``CCX_NPROC_EQUATION_SOLVER``.
+        threads: Value for ``OMP_NUM_THREADS`` / ``CCX_NPROC_EQUATION_SOLVER``
+            (default: :func:`default_threads`).
         check: Raise :class:`CcxError` if the run is not ``ok``.
+        expected_outputs: Suffixes of result files that must exist and be
+            non-empty for the run to count as ``ok``.
 
     Returns:
         The run result.
@@ -114,7 +189,10 @@ def run_ccx(
         )
     if not inp.is_file():
         raise FileNotFoundError(inp)
-    env = dict(os.environ, OMP_NUM_THREADS=str(threads), CCX_NPROC_EQUATION_SOLVER=str(threads))
+    n_threads = threads if threads is not None else default_threads()
+    env = dict(os.environ, OMP_NUM_THREADS=str(n_threads), CCX_NPROC_EQUATION_SOLVER=str(n_threads))
+    for suffix in expected_outputs:  # never mistake a stale file for a new result
+        inp.with_suffix(suffix).unlink(missing_ok=True)
     t0 = time.perf_counter()
     proc = subprocess.run(
         [str(find_ccx()), "-i", inp.stem],
@@ -134,9 +212,19 @@ def run_ccx(
         errors=[m.group(0).strip() for m in _ERROR_RE.finditer(out)],
         stdout=out,
         finished="job finished" in out.lower(),
+        threads=n_threads,
     )
+    run.missing_outputs = [
+        s
+        for s in expected_outputs
+        if not run.output(s).is_file() or run.output(s).stat().st_size == 0
+    ]
     if check and not run.ok:
-        detail = "; ".join(run.errors) or (out.strip().splitlines() or ["no output"])[-1]
+        detail = (
+            "; ".join(run.errors)
+            or (f"missing outputs {run.missing_outputs}" if run.missing_outputs else "")
+            or (out.strip().splitlines() or ["no output"])[-1]
+        )
         raise CcxError(f"ccx failed on {inp.name} (exit {run.returncode}): {detail}")
     return run
 

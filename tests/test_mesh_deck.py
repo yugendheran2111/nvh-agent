@@ -92,7 +92,7 @@ def test_fixed_set_is_union_and_respects_line_limit() -> None:
 def test_empty_fixed_set_raises() -> None:
     mesh = _two_tet10_mesh()
     mesh.hole_node_sets = {}
-    with pytest.raises(ValueError, match="no bolt-hole nodes"):
+    with pytest.raises(ValueError, match=r"no fixed \(bolt-hole\) nodes"):
         ccx_mesh_lines(mesh)
 
 

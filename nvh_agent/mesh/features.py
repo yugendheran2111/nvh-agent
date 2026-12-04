@@ -61,6 +61,7 @@ class FeatureTags:
         hole_face_count: Number of CAD faces that make up the bolt holes.
         fillets: Fillet cylinders (may be empty).
         params: CAD parameters the geometry was built from.
+        cad_volume: CAD solid volume in mm^3, if the tag file records it.
 
     """
 
@@ -68,6 +69,7 @@ class FeatureTags:
     hole_face_count: int
     fillets: tuple[Cylinder, ...]
     params: dict[str, Any]
+    cad_volume: float | None = None
 
 
 def load_feature_tags(path: str | Path) -> FeatureTags:
@@ -104,6 +106,7 @@ def load_feature_tags(path: str | Path) -> FeatureTags:
         hole_face_count=len(faces),
         fillets=fillets,
         params=data.get("params", {}),
+        cad_volume=data.get("cad_volume_mm3"),
     )
 
 

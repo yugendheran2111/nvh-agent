@@ -208,7 +208,12 @@ def find_bolt_hole_faces(shape: Part.Shape, params: BracketParams) -> list[HoleF
 TAGS_SCHEMA_VERSION = 2
 
 
-def write_face_tags(tags: list[HoleFaceTag], params: BracketParams, step_path: str | Path) -> Path:
+def write_face_tags(
+    tags: list[HoleFaceTag],
+    params: BracketParams,
+    step_path: str | Path,
+    volume: float | None = None,
+) -> Path:
     """Write face tags and parameters to ``<step stem>.tags.json``.
 
     The file holds the bolt-hole faces and the inner-corner fillet as
@@ -219,6 +224,8 @@ def write_face_tags(tags: list[HoleFaceTag], params: BracketParams, step_path: s
         tags: Bolt-hole faces from :func:`find_bolt_hole_faces`.
         params: Parameters the shape was built from.
         step_path: Path of the exported STEP file.
+        volume: CAD solid volume in mm^3, stored as ``cad_volume_mm3`` so that
+            later steps can check mesh and solver mass against it.
 
     Returns:
         Path of the written JSON file.
@@ -233,6 +240,7 @@ def write_face_tags(tags: list[HoleFaceTag], params: BracketParams, step_path: s
         "params": params.to_dict(),
         "bolt_holes": [asdict(t) for t in tags],
         "fillets": fillet_cylinders(params),
+        "cad_volume_mm3": volume,
     }
     out.write_text(json.dumps(payload, indent=2))
     return out
