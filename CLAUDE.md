@@ -233,3 +233,20 @@ Steel, rho = 7.85e-9 t/mm^3. Command: `python scripts/demo_cad.py`, run dir `run
 2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | no_ribs_no_lip volume = 46266.0 [mm^3], mass = 0.3632 [kg], cog = (22.39, 40.00, 17.98) [mm], hole faces = 2
 2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | tall_4_holes volume = 95506.0 [mm^3], mass = 0.7497 [kg], cog = (16.90, 50.00, 41.20) [mm], hole faces = 4
 ```
+
+Step 3 meshing: C3D10, element_size = 3.0 mm, refinement = 0.5 near bolt holes
+and fillets. Command: `python scripts/demo_mesh.py` (after `demo_cad.py`), run
+dir `runs/mesh_demo`. SJ = scaled Jacobian; poor = SJ < 0.3 or gamma < 0.15.
+
+```
+2026-12-04 | bcfe2be | python -m pytest | - | tests = 124 passed, 0 skipped
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | default elements = 17667, nodes = 33329, fixed nodes = 522, min SJ = 0.608, mean SJ = 0.992, min gamma = 0.190, max edge ratio = 3.84, poor = 0.00 [%], mesh volume = 53706.2 [mm^3], mesh time = 1.90 [s]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | thick_wall_4_ribs elements = 24188, nodes = 42719, fixed nodes = 816, min SJ = 0.506, mean SJ = 0.993, min gamma = 0.247, max edge ratio = 3.81, poor = 0.00 [%], mesh volume = 79601.1 [mm^3], mesh time = 2.78 [s]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | no_ribs_no_lip elements = 12263, nodes = 23841, fixed nodes = 522, min SJ = 0.561, mean SJ = 0.995, min gamma = 0.303, max edge ratio = 3.30, poor = 0.00 [%], mesh volume = 46266.0 [mm^3], mesh time = 1.24 [s]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | tall_4_holes elements = 29582, nodes = 56174, fixed nodes = 1044, min SJ = 0.534, mean SJ = 0.993, min gamma = 0.197, max edge ratio = 4.95, poor = 0.00 [%], mesh volume = 95506.0 [mm^3], mesh time = 3.36 [s]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | default ccx static deck check (bolt holes fixed, 10 N +x at top node): ok, 0 errors, ux = 2.562005e-02 [mm], ccx time = 5.98 [s]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 6.0: elements = 5458, nodes = 10525, min SJ = 0.122, min gamma = 0.270, volume = 53706.59 [mm^3]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 4.0: elements = 10488, nodes = 20059, min SJ = 0.378, min gamma = 0.232, volume = 53706.25 [mm^3]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 3.0: elements = 17667, nodes = 33329, min SJ = 0.608, min gamma = 0.190, volume = 53706.21 [mm^3]
+2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 2.0: elements = 47186, nodes = 82950, min SJ = 0.771, min gamma = 0.307, volume = 53706.19 [mm^3]
+```
