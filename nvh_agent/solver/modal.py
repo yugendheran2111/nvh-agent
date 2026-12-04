@@ -273,6 +273,24 @@ def _load_cached(run_dir: Path, n_modes: int) -> RunResult | None:
     return result
 
 
+def cached_run(
+    deck_path: str | Path, n_modes: int = 10, runs_root: str | Path = "runs"
+) -> RunResult | None:
+    """Return the stored ok result for a deck if :func:`run_modal` would reuse it.
+
+    Args:
+        deck_path: Mesh deck with ``.meta.json``.
+        n_modes: Number of modes.
+        runs_root: Parent folder of run folders.
+
+    Returns:
+        The cached result, or None if the run would have to be computed.
+
+    """
+    run_id = compute_run_id(load_deck_meta(deck_path), n_modes)
+    return _load_cached(Path(runs_root) / run_id, n_modes)
+
+
 def run_modal(
     deck_path: str | Path,
     n_modes: int = 10,

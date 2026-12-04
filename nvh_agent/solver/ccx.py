@@ -15,6 +15,13 @@ no ``*ERROR`` lines and every expected output file exists and is non-empty.
 
 Threads: ``OMP_NUM_THREADS`` and ``CCX_NPROC_EQUATION_SOLVER`` are set for
 each run; the default is physical cores - 1 (override with ``NVH_CCX_THREADS``).
+
+Unactivated environments: a process started with the env's ``python.exe``
+directly (no ``conda activate``, e.g. an MCP server launched by Claude Code)
+has no env directories on PATH. ccx is then not found, and when started by
+full path it fails to load ``libarpack.dll`` (exit 0xC0000135). ``find_ccx``
+therefore falls back to the env's own ``Library/bin`` and ``run_ccx`` puts the
+env's DLL directories (:func:`env_path_dirs`) in front of the child's PATH.
 """
 
 import functools
@@ -77,6 +84,38 @@ class CcxRun:
         return self.job_dir / f"{self.job_name}{suffix}"
 
 
+def env_path_dirs(prefix: str | Path | None = None) -> list[Path]:
+    """Directories ``conda activate`` would put on PATH for an environment.
+
+    Args:
+        prefix: Environment root (default: ``sys.prefix`` of this interpreter).
+
+    Returns:
+        The existing directories, in activation order.
+
+    """
+    root = Path(prefix or sys.prefix)
+    cands = [
+        root,
+        root / "Library" / "mingw-w64" / "bin",
+        root / "Library" / "usr" / "bin",
+        root / "Library" / "bin",
+        root / "Scripts",
+        root / "bin",
+    ]
+    return [d for d in cands if d.is_dir()]
+
+
+def env_with_conda_paths(base: dict[str, str] | None = None) -> dict[str, str]:
+    """Return a copy of ``base`` (default ``os.environ``) with env dirs first on PATH."""
+    env = dict(os.environ if base is None else base)
+    current = env.get("PATH", "").split(os.pathsep)
+    norm = {os.path.normcase(os.path.abspath(p)) for p in current if p}
+    extra = [str(d) for d in env_path_dirs() if os.path.normcase(str(d)) not in norm]
+    env["PATH"] = os.pathsep.join([*extra, *[p for p in current if p]])
+    return env
+
+
 def find_ccx() -> Path:
     """Return the ccx executable: ``$NVH_CCX`` if set, else the first on PATH.
 
@@ -92,6 +131,11 @@ def find_ccx() -> Path:
         return path
     for name in CCX_CANDIDATES:
         found = shutil.which(name)
+        if found:
+            return Path(found)
+    search = os.pathsep.join(str(d) for d in env_path_dirs())
+    for name in CCX_CANDIDATES:
+        found = shutil.which(name, path=search)
         if found:
             return Path(found)
     raise CcxError(
@@ -190,7 +234,8 @@ def run_ccx(
     if not inp.is_file():
         raise FileNotFoundError(inp)
     n_threads = threads if threads is not None else default_threads()
-    env = dict(os.environ, OMP_NUM_THREADS=str(n_threads), CCX_NPROC_EQUATION_SOLVER=str(n_threads))
+    env = env_with_conda_paths()
+    env.update(OMP_NUM_THREADS=str(n_threads), CCX_NPROC_EQUATION_SOLVER=str(n_threads))
     for suffix in expected_outputs:  # never mistake a stale file for a new result
         inp.with_suffix(suffix).unlink(missing_ok=True)
     t0 = time.perf_counter()

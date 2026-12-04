@@ -1,0 +1,133 @@
+{
+  "description": "default bracket (BracketParams defaults), C3D10 3.0 mm, steel, bolt holes fixed; measured, see CLAUDE.md Results log",
+  "run_id": "modal-236c650b057c",
+  "exported_at_commit": "303e51a",
+  "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "wall_thickness": 4.0,
+    "rib_count": 2,
+    "rib_thickness": 3.0,
+    "rib_height_ratio": 0.6,
+    "flange_width": 15.0,
+    "hole_diameter": 8.5,
+    "hole_count": 2,
+    "fillet_radius": 4.0
+  },
+  "mass_kg": 0.42159,
+  "n_nodes": 33329,
+  "modes": [
+    {
+      "mode": 1,
+      "frequency_hz": 261.54,
+      "label": "fore_aft_1",
+      "eff_mass_pct_xyz": [
+        16.6,
+        0.0,
+        42.5
+      ],
+      "flexing_member": "base"
+    },
+    {
+      "mode": 2,
+      "frequency_hz": 479.47,
+      "label": "lateral_1",
+      "eff_mass_pct_xyz": [
+        0.0,
+        28.5,
+        0.0
+      ],
+      "flexing_member": "base"
+    },
+    {
+      "mode": 3,
+      "frequency_hz": 1297.32,
+      "label": "fore_aft_2",
+      "eff_mass_pct_xyz": [
+        14.9,
+        0.0,
+        35.9
+      ],
+      "flexing_member": "web"
+    },
+    {
+      "mode": 4,
+      "frequency_hz": 1574.43,
+      "label": "torsion_z_1",
+      "eff_mass_pct_xyz": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "flexing_member": "web"
+    },
+    {
+      "mode": 5,
+      "frequency_hz": 3472.9,
+      "label": "fore_aft_3",
+      "eff_mass_pct_xyz": [
+        7.0,
+        0.0,
+        5.2
+      ],
+      "flexing_member": "web"
+    },
+    {
+      "mode": 6,
+      "frequency_hz": 4323.93,
+      "label": "lateral_2",
+      "eff_mass_pct_xyz": [
+        0.0,
+        42.1,
+        0.0
+      ],
+      "flexing_member": "web"
+    },
+    {
+      "mode": 7,
+      "frequency_hz": 4718.78,
+      "label": "torsion_z_2",
+      "eff_mass_pct_xyz": [
+        0.0,
+        1.9,
+        0.0
+      ],
+      "flexing_member": "web"
+    },
+    {
+      "mode": 8,
+      "frequency_hz": 6428.81,
+      "label": "local_base_1",
+      "eff_mass_pct_xyz": [
+        1.3,
+        0.0,
+        1.7
+      ],
+      "flexing_member": "base"
+    },
+    {
+      "mode": 9,
+      "frequency_hz": 6744.54,
+      "label": "local_web_1",
+      "eff_mass_pct_xyz": [
+        0.1,
+        0.0,
+        0.0
+      ],
+      "flexing_member": "web"
+    },
+    {
+      "mode": 10,
+      "frequency_hz": 6869.61,
+      "label": "local_base_2",
+      "eff_mass_pct_xyz": [
+        0.0,
+        2.8,
+        0.0
+      ],
+      "flexing_member": "base"
+    }
+  ],
+  "note": "run evaluate_design with {} (default params) to get this run_id into the registry as a baseline_run_id (it is cached by content hash)"
+}

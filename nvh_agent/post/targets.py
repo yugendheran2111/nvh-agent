@@ -194,6 +194,57 @@ def _band(run: RunResult, band: Sequence[float], up_to: int | None) -> Criterion
     )
 
 
+SUPPORTED_TARGETS = (
+    "f<n>_min_hz",
+    "f<n>_max_hz",
+    "f_min_hz",
+    "f_max_hz",
+    "band_avoid_hz",
+    "up_to_mode",
+    "mass_increase_max_pct",
+    "mass_max_kg",
+)
+
+
+def validate_targets(targets: dict[str, Any]) -> None:
+    """Check target keys and value shapes without a run (cheap, before solving).
+
+    Args:
+        targets: Target dict, see the module docstring.
+
+    Raises:
+        ValueError: Naming the offending key and the supported keys.
+
+    """
+    if not isinstance(targets, dict):
+        raise ValueError(f"targets must be a dict, got {type(targets).__name__}")
+    for key, val in targets.items():
+        where = f"target {key!r}"
+        if _MODE_KEY.match(key) or key in ("mass_increase_max_pct", "mass_max_kg"):
+            if isinstance(val, bool) or not isinstance(val, int | float):
+                raise ValueError(f"{where} needs a number, got {val!r}")
+            if _MODE_KEY.match(key) and int(_MODE_KEY.match(key).group(1)) < 1:
+                raise ValueError(f"{where}: mode numbers start at 1")
+        elif key in ("f_min_hz", "f_max_hz"):
+            items = val if isinstance(val, list) else [val]
+            for item in items:
+                if not isinstance(item, dict) or not {"mode", "hz"} <= set(item):
+                    raise ValueError(
+                        f'{where} needs {{"mode": <int or label>, "hz": <number>}} '
+                        f"or a list of those, got {item!r}"
+                    )
+        elif key == "band_avoid_hz":
+            if not (isinstance(val, list | tuple) and len(val) == 2) or not val[0] < val[1]:
+                raise ValueError(f"{where} needs [lo, hi] in Hz with lo < hi, got {val!r}")
+        elif key == "up_to_mode":
+            if "band_avoid_hz" not in targets:
+                raise ValueError("up_to_mode is only valid together with band_avoid_hz")
+            if not isinstance(val, int) or val < 1:
+                raise ValueError(f"{where} needs a mode number >= 1, got {val!r}")
+        else:
+            raise ValueError(f"unknown target {key!r}; supported: {list(SUPPORTED_TARGETS)}")
+
+
 def evaluate_targets(
     run: RunResult, targets: dict[str, Any], baseline: RunResult | None = None
 ) -> TargetEvaluation:
@@ -235,7 +286,7 @@ def evaluate_targets(
         elif key == "mass_increase_max_pct":
             out.append(_mass_increase(run, baseline, float(val)))
         else:
-            raise ValueError(f"unknown target {key!r}")
+            raise ValueError(f"unknown target {key!r}; supported: {list(SUPPORTED_TARGETS)}")
     return TargetEvaluation(
         run_id=run.run_id, baseline_run_id=baseline.run_id if baseline else None, criteria=out
     )
