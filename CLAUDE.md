@@ -564,3 +564,45 @@ including envelope changes. With the envelope fixed, the step-5 target is
 easy, measured by FE. The harder levels still need a check at fixed envelope
 (surrogate in step 9). Figures: `docs/img/eda_*.png`,
 `docs/img/doe_marginals_*.png`. Dataset card: `docs/dataset_card.md`.
+
+Step 8 surrogate. Code: commit f8da746. The models, the active-learning runs
+and the verification runs were produced on the working tree that became that
+commit (`git_commit = 4f511bb+dirty` in the model meta and the DuckDB rows).
+Later edits touched only the search cache, the ordering of thinned Pareto
+fronts (`pareto_front` with `n_points`; the study used the full front), the
+server warm-up, plots, tests and docs. Setup: features = 12 parameters +
+lip_present scaled to [0, 1] (log axis for positive lengths); 5-fold CV
+(seed 0), chosen per output by CV MAPE; 95 % intervals calibrated on the CV
+predictions. Hold-out = the 60 `test` designs, evaluated once per model.
+MAPE in %, "in 95 %" = share of FE truths inside the predicted interval.
+
+```
+2026-12-04 | f8da746 | python -m pytest | - | tests = 308 passed, 0 skipped
+2026-12-04 | f8da746 | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | label presence (train, n = 300): fore_aft_1 / fore_aft_2 / lateral_1 1.00, lateral_2 0.96, web_mode 0.96 (predicted); torsion_z_1 0.90, fore_aft_3 0.8967, local_web_1 0.7233 (skipped, < 0.95)
+2026-12-04 | f8da746 | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | CV MAPE gp / mlp / hgb / mean: f1 4.34 / 6.09 / 14.23 / 63.27, f2 4.61 / 6.06 / 13.97 / 51.83, web_mode 22.36 / 23.93 / 31.51 / 73.40, lateral_2 30.39 / 29.35 / 30.35 / 40.09, mass 1.03 / 2.96 / 11.12 / 36.47 [%]; chosen: gp for f1-f5, fore_aft_1/2, web_mode, mass; mlp for f6, lateral_1, lateral_2; interval scale factors 0.65-1.50; CV fit time gp 340.7, mlp 39.2, hgb 131.4 [s], total run 618.9 [s]
+2026-12-04 | f8da746 | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | sensitivity: surrogate elasticity ranking vs step-7 OLS (Spearman of |elasticities|) f1 1.000, lateral_1 0.983, web_mode 0.967, mass 1.000; GP 1/length-scale ranking vs step 7: 0.617, 0.750, 0.745, 0.283 (length scales rank non-linearity: shortest for f1 = rib_count 1.91)
+2026-12-04 | f8da746 | python scripts/evaluate_holdout.py --name surrogate-v1 | runs/surrogate/surrogate-v1_holdout.json | hold-out (n = 60) MAPE / in 95 %: f1 2.73 / 100, f2 3.33 / 100, f3 6.76 / 97, f6 8.46 / 87, lateral_1 4.48 / 100, lateral_2 36.12 / 90, web_mode 23.34 / 100, mass 0.73 / 98 [%]; R^2 f1 0.995, mass 0.999, web_mode 0.704
+2026-12-04 | f8da746 | python scripts/active_learning.py --rounds 3 --batch 15 --jobs 3 --threads 2 | runs/surrogate/active_learning.json | 45/45 FE runs ok (set al; rounds 114, 106, 142 s FE); new-batch error before retraining f1 / f2 / web / mass MAPE: round 1 4.89 / 5.54 / 19.86 / 1.46, round 2 9.32 / 10.14 / 30.08 / 2.33, round 3 2.99 / 4.68 / 16.43 / 0.98 [%]
+2026-12-04 | f8da746 | python scripts/active_learning.py --rounds 3 --batch 15 --jobs 3 --threads 2 | runs/surrogate/active_learning.json | CV MAPE after each round (f1 / f2 / web / mass): 300 pts 4.34 / 4.61 / 22.36 / 1.03, 315 pts 3.84 / 4.52 / 22.22 / 0.99, 330 pts 4.16 / 4.87 / 21.59 / 1.08, 345 pts (surrogate-v2) 4.04 / 4.41 / 22.45 / 1.01 [%]
+2026-12-04 | f8da746 | python scripts/evaluate_holdout.py --name surrogate-v2 | runs/surrogate/surrogate-v2_holdout.json | hold-out (n = 60) MAPE / in 95 %: f1 2.34 / 100, f2 2.95 / 97, f3 5.85 / 97, f6 6.91 / 92, lateral_1 5.12 / 98, lateral_2 36.83 / 90, web_mode 24.07 / 100, mass 0.68 / 100 [%] (before AL, v1: f1 2.73, f2 3.33, web_mode 23.34, mass 0.73)
+2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | envelope (base_length 80, base_width 80, web_height 70, 2 x 8.5 mm holes fixed): 27416 valid of 40000 LHS candidates; predicted f1 front 38 points, web_mode front 33 points; 15 FE runs = 13 distinct designs (set verify), 15/15 ok
+2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | verified f1 front (FE f1 [Hz] at mass vs default [%], surrogate-v2 error [%]): 136.7 at -52.25 (+2.90), 240.9 at -39.58 (-1.74), 343.2 at -25.81 (+1.45), 498.1 at -14.93 (-3.61), 616.6 at -1.04 (-4.04), 772.6 at +11.56 (-7.52), 801.1 at +22.67 (-2.90), 886.8 at +36.10 (-1.57)
+2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | surrogate-v2 vs FE on the 13 distinct envelope designs, MAPE / in 95 %: f1 3.28 / 100, f2 3.81 / 85, f3 8.11 / 77, lateral_1 3.92 / 100, web_mode 22.66 / 100, mass 0.68 / 100 [%]; same designs with surrogate-v1 (before AL): f1 3.22 / 100, f2 4.98 / 85, f3 8.92 / 92, lateral_1 7.53 / 92, web_mode 26.67 / 92, mass 1.48 / 85 [%]
+2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | benchmark targets (baseline default bracket 0.42159 kg, f1 261.54 Hz; envelope, DOE ranges enforced): easy {"f1_min_hz": 350, "mass_increase_max_pct": 15} 3 FE witnesses; medium {"f1_min_hz": 450, "mass_increase_max_pct": 0} 2 (verify-003 498.08 Hz at -14.93 %); hard {"f1_min_hz": 590, "mass_increase_max_pct": 0} 1 (verify-004 616.57 Hz at -1.04 %); band avoid {"band_avoid_hz": [1168, 1427], "up_to_mode": 6, "f1_min_hz": 260, "mass_increase_max_pct": 0} 4 (verify-013 f1-f6 = 288.0, 531.0, 705.8, 861.6, 2117.5, 2591.6 Hz at -36.19 %)
+2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | infeasible targets: {"f1_min_hz": 800, "mass_increase_max_pct": 0} (best FE within 0 %: 616.57 Hz; max upper-95 f1 of 5399 candidates with mass lo95 <= default: 667.5 Hz, target +19.8 %); {"f1_min_hz": 1200, "mass_increase_max_pct": 100} (best FE 886.8 Hz; max upper-95 f1 of 27416 candidates: 1006.3 Hz, target +19.3 %)
+2026-12-04 | f8da746 | python scripts/bench_surrogate_mcp.py | runs/surrogate/bench_mcp.json | nvh-surrogate over stdio: start + list_tools 12.81 [s] (warm-up included); predict 0.17, suggest_designs envelope 0.16-0.17, suggest_designs whole space (new candidate set) 1.65, pareto_front 0.01, model_info 0.01 [s]; claude mcp list: nvh-surrogate Connected
+```
+
+Verdict:
+- **Trust f1, f2, lateral_1 and mass** (v2 hold-out MAPE <= 5.2 %, R^2 >= 0.98).
+- **Use f3-f6 and fore_aft_2 for direction only** (5-7 %).
+- **Do not use web_mode or lateral_2** (23-37 %). These label-defined
+  outputs jump between mode families from design to design; any target on
+  them needs FE.
+- **Active learning** improved the envelope accuracy of lateral_1 and mass
+  (errors halved, mass coverage 85 -> 100 %). It left f1 unchanged
+  (3.2-3.3 %) and moved the global hold-out numbers only slightly.
+- **The default bracket is far inside the envelope front:** about 2.4 x f1
+  at equal mass (616.6 vs 261.5 Hz, thin web + thick base).
+- Details and figures: `docs/surrogate.md`, `docs/img/surrogate_*.png`,
+  `docs/img/envelope_pareto_*.png`.
