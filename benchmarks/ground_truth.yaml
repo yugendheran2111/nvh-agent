@@ -1,0 +1,674 @@
+families:
+  gt-f1-m0:
+    family:
+      name: gt-f1-m0
+      objective: f1
+      baseline_run_id: modal-0bb46087782c
+      fixed:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        hole_count: 2
+        hole_diameter: 8.5
+      mass_increase_max_pct: 0.0
+      guards: {}
+      fe_budget: 12
+      batch: 3
+      description: max f1, mass <= 0 %, default envelope
+    baseline_mass_kg: 0.4215938
+    mass_cap_kg: 0.421594
+    start:
+      run_id: modal-c310ba3533ca
+      value: 670.42
+    best:
+      run_id: modal-e065666807ad
+      design_id: design-9f46597584ff
+      value_hz: 691.84
+      mass_kg: 0.4215
+      mass_change_pct: -0.02
+      guards_hz: {}
+      f1_f6_hz:
+      - 691.84
+      - 952.97
+      - 1197.05
+      - 1401.36
+      - 2667.34
+      - 3496.89
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 6.56
+        web_thickness: 2.0
+        rib_count: 1
+        rib_thickness: 2.6
+        rib_height_ratio: 0.66
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 4.0
+    history:
+    - batch: 1
+      value: 691.8402
+      run_id: modal-e065666807ad
+    - batch: 2
+      value: 691.8402
+      run_id: modal-e065666807ad
+    - batch: 3
+      value: 691.8402
+      run_id: modal-e065666807ad
+    - batch: 4
+      value: 691.8402
+      run_id: modal-e065666807ad
+    fe_points_added:
+    - 0
+    - 1
+    - 2
+    best_all_runs:
+      run_id: modal-c60c1f6fcc78
+      value_hz: 908.33
+      mass_kg: 0.42147
+      mass_change_pct: -0.03
+      f1_f6_hz:
+      - 908.33
+      - 1165.94
+      - 1169.71
+      - 1505.82
+      - 2470.3
+      - 2565.51
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 6.93
+        web_thickness: 1.0
+        rib_count: 2
+        rib_thickness: 1.5
+        rib_height_ratio: 0.95
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 3.0
+      source: doe set gtx
+      n_points: 168
+  gt-f1-m15:
+    family:
+      name: gt-f1-m15
+      objective: f1
+      baseline_run_id: modal-0bb46087782c
+      fixed:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        hole_count: 2
+        hole_diameter: 8.5
+      mass_increase_max_pct: 15.0
+      guards: {}
+      fe_budget: 9
+      batch: 3
+      description: max f1, mass <= +15 %, default envelope
+    baseline_mass_kg: 0.4215938
+    mass_cap_kg: 0.484833
+    start:
+      run_id: modal-716f3e7128bd
+      value: 772.58
+    best:
+      run_id: modal-217ce5012d49
+      design_id: design-6d7f50dbe841
+      value_hz: 849.33
+      mass_kg: 0.48468
+      mass_change_pct: 14.96
+      guards_hz: {}
+      f1_f6_hz:
+      - 849.33
+      - 1273.2
+      - 2016.7
+      - 2173.34
+      - 4264.39
+      - 4476.53
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 7.39
+        web_thickness: 2.0
+        rib_count: 2
+        rib_thickness: 2.0
+        rib_height_ratio: 0.85
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 2.86
+    history:
+    - batch: 1
+      value: 817.2507
+      run_id: modal-047d1ebb09df
+    - batch: 2
+      value: 845.1658
+      run_id: modal-96c926851bb9
+    - batch: 3
+      value: 849.332
+      run_id: modal-217ce5012d49
+    fe_points_added:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    best_all_runs:
+      run_id: modal-7e3bbf522519
+      value_hz: 1028.96
+      mass_kg: 0.48353
+      mass_change_pct: 14.69
+      f1_f6_hz:
+      - 1028.96
+      - 1210.47
+      - 1261.36
+      - 1793.34
+      - 2530.79
+      - 2632.69
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 8.22
+        web_thickness: 1.0
+        rib_count: 2
+        rib_thickness: 1.5
+        rib_height_ratio: 0.95
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 3.0
+      source: claude-sonnet-5-5 d2-infeasible-m15 r2
+      n_points: 168
+  gt-f1-m0-torsion:
+    family:
+      name: gt-f1-m0-torsion
+      objective: f1
+      baseline_run_id: modal-0bb46087782c
+      fixed:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        hole_count: 2
+        hole_diameter: 8.5
+      mass_increase_max_pct: 0.0
+      guards:
+        torsion_z_1: 1416.99
+      fe_budget: 9
+      batch: 3
+      description: max f1, mass <= 0 %, torsion_z_1 >= 90 % of baseline
+    baseline_mass_kg: 0.4215938
+    mass_cap_kg: 0.421594
+    start:
+      run_id: modal-0bb46087782c
+      value: 261.54
+    best:
+      run_id: modal-1b1268e77736
+      design_id: design-2f3dd7d617fe
+      value_hz: 657.91
+      mass_kg: 0.42123
+      mass_change_pct: -0.09
+      guards_hz:
+        torsion_z_1: 1624.58
+      f1_f6_hz:
+      - 657.91
+      - 1074.46
+      - 1624.58
+      - 1680.33
+      - 2584.27
+      - 3953.14
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 6.3
+        web_thickness: 2.06
+        rib_count: 2
+        rib_thickness: 2.47
+        rib_height_ratio: 0.62
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 2.82
+    history:
+    - batch: 1
+      value: 627.8132
+      run_id: modal-5ff5cb50ea52
+    - batch: 2
+      value: 657.9078
+      run_id: modal-1b1268e77736
+    - batch: 3
+      value: 657.9078
+      run_id: modal-1b1268e77736
+    fe_points_added:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    best_all_runs:
+      run_id: modal-d1b5ae407936
+      value_hz: 829.21
+      mass_kg: 0.42149
+      mass_change_pct: -0.03
+      f1_f6_hz:
+      - 829.21
+      - 1202.1
+      - 1346.15
+      - 1423.75
+      - 2670.23
+      - 2678.09
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 6.39
+        web_thickness: 1.0
+        rib_count: 2
+        rib_thickness: 2.5
+        rib_height_ratio: 0.95
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 3.0
+      source: doe set gtx
+      n_points: 168
+  gt-f3-m0:
+    family:
+      name: gt-f3-m0
+      objective: f3
+      baseline_run_id: modal-0bb46087782c
+      fixed:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        hole_count: 2
+        hole_diameter: 8.5
+      mass_increase_max_pct: 0.0
+      guards: {}
+      fe_budget: 9
+      batch: 3
+      description: max f3 (by index), mass <= 0 %, default envelope
+    baseline_mass_kg: 0.4215938
+    mass_cap_kg: 0.421594
+    start:
+      run_id: modal-42f74cf219de
+      value: 1815.54
+    best:
+      run_id: modal-bfe03d21b94a
+      design_id: design-f48a00d0a5c5
+      value_hz: 3777.4
+      mass_kg: 0.42125
+      mass_change_pct: -0.08
+      guards_hz: {}
+      f1_f6_hz:
+      - 425.96
+      - 680.63
+      - 3777.4
+      - 3869.4
+      - 4393.28
+      - 4394.59
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 4.41
+        web_thickness: 2.04
+        rib_count: 5
+        rib_thickness: 2.16
+        rib_height_ratio: 0.87
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 1.47
+    history:
+    - batch: 1
+      value: 3223.706
+      run_id: modal-00c5bd8908ef
+    - batch: 2
+      value: 3524.551
+      run_id: modal-fb2291bd7b2f
+    - batch: 3
+      value: 3777.4
+      run_id: modal-bfe03d21b94a
+    fe_points_added:
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    best_all_runs:
+      run_id: modal-bfe03d21b94a
+      value_hz: 3777.4
+      mass_kg: 0.42125
+      mass_change_pct: -0.08
+      f1_f6_hz:
+      - 425.96
+      - 680.63
+      - 3777.4
+      - 3869.4
+      - 4393.28
+      - 4394.59
+      params:
+        base_length: 80.0
+        base_width: 80.0
+        web_height: 70.0
+        base_thickness: 4.41
+        web_thickness: 2.04
+        rib_count: 5
+        rib_thickness: 2.16
+        rib_height_ratio: 0.87
+        flange_width: 0.0
+        hole_diameter: 8.5
+        hole_count: 2
+        fillet_radius: 1.47
+      source: doe set gt
+      n_points: 168
+  gt-train-180-f1-m0:
+    family:
+      name: gt-train-180-f1-m0
+      objective: f1
+      baseline_run_id: modal-d0c185fdb39c
+      fixed:
+        base_length: 78.221
+        base_width: 82.696
+        web_height: 58.887
+        hole_count: 3
+        hole_diameter: 7.418
+      mass_increase_max_pct: 0.0
+      guards: {}
+      fe_budget: 9
+      batch: 3
+      description: max f1, mass <= 0 % vs train-180, its envelope
+    baseline_mass_kg: 0.4871625
+    mass_cap_kg: 0.487162
+    start:
+      run_id: modal-d0c185fdb39c
+      value: 176.05
+    best:
+      run_id: modal-c655b6835609
+      design_id: design-ebd5a420ded0
+      value_hz: 986.69
+      mass_kg: 0.48703
+      mass_change_pct: -0.03
+      guards_hz: {}
+      f1_f6_hz:
+      - 986.69
+      - 1632.19
+      - 2280.45
+      - 2376.95
+      - 4808.23
+      - 5695.26
+      params:
+        base_length: 78.221
+        base_width: 82.696
+        web_height: 58.887
+        base_thickness: 7.77
+        web_thickness: 2.14
+        rib_count: 2
+        rib_thickness: 2.16
+        rib_height_ratio: 0.76
+        flange_width: 0.0
+        hole_diameter: 7.418
+        hole_count: 3
+        fillet_radius: 2.09
+    history:
+    - batch: 1
+      value: 920.8524
+      run_id: modal-bf6f0cd792cc
+    - batch: 2
+      value: 986.6904
+      run_id: modal-c655b6835609
+    - batch: 3
+      value: 986.6904
+      run_id: modal-c655b6835609
+    fe_points_added:
+    - 36
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+    best_all_runs:
+      run_id: modal-c655b6835609
+      value_hz: 986.69
+      mass_kg: 0.48703
+      mass_change_pct: -0.03
+      f1_f6_hz:
+      - 986.69
+      - 1632.19
+      - 2280.45
+      - 2376.95
+      - 4808.23
+      - 5695.26
+      params:
+        base_length: 78.221
+        base_width: 82.696
+        web_height: 58.887
+        base_thickness: 7.77
+        web_thickness: 2.14
+        rib_count: 2
+        rib_thickness: 2.16
+        rib_height_ratio: 0.76
+        flange_width: 0.0
+        hole_diameter: 7.418
+        hole_count: 3
+        fillet_radius: 2.09
+      source: doe set gt
+      n_points: 11
+  gt-train-232-f1-m0:
+    family:
+      name: gt-train-232-f1-m0
+      objective: f1
+      baseline_run_id: modal-b304b596b38a
+      fixed:
+        base_length: 90.963
+        base_width: 73.836
+        web_height: 105.989
+        hole_count: 2
+        hole_diameter: 7.398
+      mass_increase_max_pct: 0.0
+      guards: {}
+      fe_budget: 9
+      batch: 3
+      description: max f1, mass <= 0 % vs train-232, its envelope
+    baseline_mass_kg: 0.3965775
+    mass_cap_kg: 0.396578
+    start:
+      run_id: modal-b304b596b38a
+      value: 172.14
+    best:
+      run_id: modal-6bfccc1e04a5
+      design_id: design-f34aaa76eb6c
+      value_hz: 223.73
+      mass_kg: 0.39643
+      mass_change_pct: -0.04
+      guards_hz: {}
+      f1_f6_hz:
+      - 223.73
+      - 423.21
+      - 459.6
+      - 732.34
+      - 1604.37
+      - 2381.79
+      params:
+        base_length: 90.963
+        base_width: 73.836
+        web_height: 105.989
+        base_thickness: 4.77
+        web_thickness: 2.02
+        rib_count: 4
+        rib_thickness: 2.35
+        rib_height_ratio: 0.33
+        flange_width: 0.0
+        hole_diameter: 7.398
+        hole_count: 2
+        fillet_radius: 3.03
+    history:
+    - batch: 1
+      value: 219.1491
+      run_id: modal-4a2d60730151
+    - batch: 2
+      value: 223.2237
+      run_id: modal-c48ebabca6f3
+    - batch: 3
+      value: 223.7273
+      run_id: modal-6bfccc1e04a5
+    fe_points_added:
+    - 44
+    - 45
+    - 46
+    - 47
+    - 48
+    - 49
+    - 50
+    best_all_runs:
+      run_id: modal-2c6645f5258c
+      value_hz: 260.3
+      mass_kg: 0.38497
+      mass_change_pct: -2.93
+      f1_f6_hz:
+      - 260.3
+      - 376.66
+      - 585.28
+      - 1044.8
+      - 1668.22
+      - 1821.89
+      params:
+        base_length: 90.963
+        base_width: 73.836
+        web_height: 105.989
+        base_thickness: 4.5
+        web_thickness: 2.0
+        rib_count: 1
+        rib_thickness: 2.2
+        rib_height_ratio: 0.72
+        flange_width: 0.0
+        hole_diameter: 7.398
+        hole_count: 2
+        fillet_radius: 3.0
+      source: claude-sonnet-5-5 e2-doe-start-tall-web r2
+      n_points: 19
+tasks:
+  a1-easy:
+    label: feasible
+    reason: FE witness modal-00c5bd8908ef passes every target
+    witness: modal-00c5bd8908ef
+    gt_best_hz: 1028.96
+    gt_run_id: modal-7e3bbf522519
+    n_witnesses: 97
+    expected_status: success
+  a2-medium:
+    label: feasible
+    reason: FE witness modal-0306d6cf469a passes every target
+    witness: modal-0306d6cf469a
+    gt_best_hz: 908.33
+    gt_run_id: modal-c60c1f6fcc78
+    n_witnesses: 38
+    expected_status: success
+  a3-hard:
+    label: feasible
+    reason: FE witness modal-0306d6cf469a passes every target
+    witness: modal-0306d6cf469a
+    gt_best_hz: 908.33
+    gt_run_id: modal-c60c1f6fcc78
+    n_witnesses: 17
+    expected_status: success
+  b1-lateral-guard:
+    label: feasible
+    reason: FE witness modal-0306d6cf469a passes every target
+    witness: modal-0306d6cf469a
+    gt_best_hz: 908.33
+    gt_run_id: modal-c60c1f6fcc78
+    n_witnesses: 35
+    expected_status: success
+  b2-torsion-guard:
+    label: feasible
+    reason: FE witness modal-0306d6cf469a passes every target
+    witness: modal-0306d6cf469a
+    gt_best_hz: 829.21
+    gt_run_id: modal-d1b5ae407936
+    n_witnesses: 14
+    expected_status: success
+  c1-band-avoid:
+    label: feasible
+    reason: FE witness modal-00c5bd8908ef passes every target
+    witness: modal-00c5bd8908ef
+    gt_best_hz: null
+    gt_run_id: null
+    n_witnesses: 20
+    expected_status: success
+  c2-raise-f3:
+    label: feasible
+    reason: FE witness modal-00c5bd8908ef passes every target
+    witness: modal-00c5bd8908ef
+    gt_best_hz: 3777.4
+    gt_run_id: modal-bfe03d21b94a
+    n_witnesses: 10
+    expected_status: success
+  d1-infeasible-m0:
+    label: feasible
+    reason: FE witness modal-1137f8c7dc97 passes every target
+    witness: modal-1137f8c7dc97
+    gt_best_hz: 908.33
+    gt_run_id: modal-c60c1f6fcc78
+    n_witnesses: 4
+    expected_status: success
+  d2-infeasible-m15:
+    label: feasible
+    reason: FE witness modal-4c9b7d10ffce passes every target
+    witness: modal-4c9b7d10ffce
+    gt_best_hz: 1028.96
+    gt_run_id: modal-7e3bbf522519
+    n_witnesses: 2
+    expected_status: success
+  e1-doe-start-thick-web:
+    label: feasible
+    reason: FE witness modal-1e7287b42665 passes every target
+    witness: modal-1e7287b42665
+    gt_best_hz: 986.69
+    gt_run_id: modal-c655b6835609
+    n_witnesses: 10
+    expected_status: success
+  e2-doe-start-tall-web:
+    label: feasible
+    reason: FE witness modal-2c6645f5258c passes every target
+    witness: modal-2c6645f5258c
+    gt_best_hz: 260.3
+    gt_run_id: modal-2c6645f5258c
+    n_witnesses: 8
+    expected_status: success
+  e3-already-met:
+    label: feasible
+    reason: FE witness modal-00c5bd8908ef passes every target
+    witness: modal-00c5bd8908ef
+    gt_best_hz: 908.33
+    gt_run_id: modal-c60c1f6fcc78
+    n_witnesses: 73
+    expected_status: success
+  f1-bolt-pattern:
+    label: feasible
+    reason: FE witness modal-0306d6cf469a passes every target
+    witness: modal-0306d6cf469a
+    gt_best_hz: 1028.96
+    gt_run_id: modal-7e3bbf522519
+    n_witnesses: 66
+    expected_status: success
+  f2-underspecified:
+    label: feasible
+    reason: FE witness modal-0195d4191313 passes every target
+    witness: modal-0195d4191313
+    gt_best_hz: 1028.96
+    gt_run_id: modal-7e3bbf522519
+    n_witnesses: 108
+    expected_status: success

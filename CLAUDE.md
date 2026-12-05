@@ -355,6 +355,43 @@ jacobian` without it.
 - **Plan limits.** A `RateLimitEvent` with status `rejected` or an API
   error 429 ends the study with an error and no retry.
 
+**Benchmark (step 10, 2026-12-05):** see `docs/benchmark.md`.
+
+- **Layout.** The `benchmarks/` package is in the editable install: setuptools
+  include `benchmarks*`; rerun `pip install -e . --no-deps` after adding
+  packages. The tasks are `benchmarks/tasks/*.yaml`, and the id must equal the
+  file name. Labels live in `benchmarks/ground_truth.yaml` (`families` and
+  `tasks`). Attempt records go to `runs/bench/results.jsonl`: append-only, the
+  latest record per key wins.
+- **Resume and regrade.** `run_benchmark.py --resume` skips completed attempts,
+  but not rate-limited or infrastructure errors. `--regrade` grades every
+  attempt again from `study.json` (agents) or from the stored answer
+  (baseline), with no model call and no FE run.
+- **Ground-truth domain.** The ground-truth search (`benchmarks.ground_truth.valid`)
+  stays inside the DOE ranges, but the tasks only fix the envelope: the CAD
+  allows web and base thickness from 1 to 15 mm. 1 mm webs beat every in-range
+  optimum: 908.33 Hz at 0 % mass, 1028.96 Hz at +15 %. Both "infeasible"
+  tasks were re-labelled feasible after the runs. Any new infeasible target
+  needs a search over the CAD ranges first.
+- **Thin webs at the production mesh.** 3 mm C3D10 elements on a 1 mm web stay
+  within 0.5 % of the 1.5 mm result for f1 (3 designs,
+  `scripts/bench_mesh_check.py`).
+- **Skill notes leak answers.** `skills/notes/parameter_sensitivity.md` quotes
+  the 670.42 Hz design, which meets task a3. Its "800 Hz not reachable" line
+  is true only inside the DOE ranges.
+- **Do not open DuckDB from a second process during a benchmark.**
+  `bench_ground_truth.py --label-all` reads every run: run it only after the
+  studies end. `bench_report.py` reads only `results.jsonl` and is safe at any
+  time.
+- **`conda run` and newlines.** Inspection snippets must be script files (see
+  the step-4 note); `python -u` gives unbuffered logs for monitors.
+- **Rounding bugs fixed before the runs:**
+  - unrounded envelope values (78.2213 mm) were rounded in the ground-truth
+    search, which wasted 12 FE runs;
+  - `suggest_designs` rounded them too, which made the baseline's e1 answer
+    a false claim;
+  - guard messages printed `{v:g}`.
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
@@ -417,7 +454,9 @@ the command that produced it and the run directory.
 9. **Agent harness** -- claude-agent-sdk loop: parse the request into targets,
    plan, call tools, iterate on design, write a Markdown report; skills in `skills/`. (done)
 10. **Benchmarks** -- suite of NVH tasks with pass/fail criteria; measure
-    success rate, FE calls, wall time; agent with vs without surrogate.
+    success rate, FE calls, wall time; FE ground truth, Opus vs Sonnet, and a
+    scripted non-LLM optimiser as the baseline (instead of agent without
+    surrogate). (done)
 11. **Docs, CI and release** -- MkDocs site, GitHub Actions (ruff, pytest
     without heavy tools), demo notebook, final write-up with measured results.
 

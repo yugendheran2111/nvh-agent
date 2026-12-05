@@ -1,0 +1,284 @@
+{
+ "modal-4c9b7d10ffce": {
+  "design_id": "design-dc51484adacd",
+  "params": {
+   "base_length": 80.0,
+   "base_width": 80.0,
+   "web_height": 70.0,
+   "base_thickness": 8.1,
+   "web_thickness": 1.0,
+   "rib_count": 2,
+   "rib_thickness": 2.5,
+   "rib_height_ratio": 0.8,
+   "flange_width": 0.0,
+   "hole_diameter": 8.5,
+   "hole_count": 2,
+   "fillet_radius": 3.0
+  },
+  "sizes": {
+   "3": {
+    "run_id": "modal-4c9b7d10ffce",
+    "f1_f6_hz": [
+     1021.99,
+     1248.93,
+     1310.31,
+     1813.81,
+     2483.81,
+     2508.23
+    ],
+    "mass_kg": 0.48464,
+    "nodes": 38820,
+    "elements": 21432,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": true,
+    "ccx_wall_s": 13.49,
+    "wall_s": 3.8
+   },
+   "2": {
+    "run_id": "modal-68baa6856ad8",
+    "f1_f6_hz": [
+     1019.49,
+     1239.97,
+     1303.85,
+     1811.26,
+     2463.58,
+     2489.03
+    ],
+    "mass_kg": 0.48464,
+    "nodes": 91258,
+    "elements": 52397,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": false,
+    "ccx_wall_s": 51.28,
+    "wall_s": 61.8
+   },
+   "1.5": {
+    "run_id": "modal-1df0fd500c9c",
+    "f1_f6_hz": [
+     1018.69,
+     1237.29,
+     1301.82,
+     1810.19,
+     2458.46,
+     2484.23
+    ],
+    "mass_kg": 0.48464,
+    "nodes": 180560,
+    "elements": 107954,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": false,
+    "ccx_wall_s": 151.63,
+    "wall_s": 173.5
+   }
+  }
+ },
+ "modal-7e3bbf522519": {
+  "design_id": "design-4c9764204f90",
+  "params": {
+   "base_length": 80.0,
+   "base_width": 80.0,
+   "web_height": 70.0,
+   "base_thickness": 8.22,
+   "web_thickness": 1.0,
+   "rib_count": 2,
+   "rib_thickness": 1.5,
+   "rib_height_ratio": 0.95,
+   "flange_width": 0.0,
+   "hole_diameter": 8.5,
+   "hole_count": 2,
+   "fillet_radius": 3.0
+  },
+  "sizes": {
+   "3": {
+    "run_id": "modal-7e3bbf522519",
+    "f1_f6_hz": [
+     1028.96,
+     1210.47,
+     1261.36,
+     1793.34,
+     2530.79,
+     2632.69
+    ],
+    "mass_kg": 0.48353,
+    "nodes": 41076,
+    "elements": 22671,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": true,
+    "ccx_wall_s": 13.7,
+    "wall_s": 0.4
+   },
+   "2": {
+    "run_id": "modal-23accf8f9b61",
+    "f1_f6_hz": [
+     1025.71,
+     1203.19,
+     1258.65,
+     1790.15,
+     2517.09,
+     2616.99
+    ],
+    "mass_kg": 0.48353,
+    "nodes": 95987,
+    "elements": 54950,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": false,
+    "ccx_wall_s": 51.26,
+    "wall_s": 62.1
+   },
+   "1.5": {
+    "run_id": "modal-283a3fb21d40",
+    "f1_f6_hz": [
+     1024.41,
+     1200.4,
+     1257.59,
+     1788.94,
+     2511.47,
+     2611.39
+    ],
+    "mass_kg": 0.48353,
+    "nodes": 185191,
+    "elements": 109980,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": false,
+    "ccx_wall_s": 174.53,
+    "wall_s": 196.5
+   }
+  }
+ },
+ "modal-c60c1f6fcc78": {
+  "design_id": "design-f2f532bfe27b",
+  "params": {
+   "base_length": 80.0,
+   "base_width": 80.0,
+   "web_height": 70.0,
+   "base_thickness": 6.93,
+   "web_thickness": 1.0,
+   "rib_count": 2,
+   "rib_thickness": 1.5,
+   "rib_height_ratio": 0.95,
+   "flange_width": 0.0,
+   "hole_diameter": 8.5,
+   "hole_count": 2,
+   "fillet_radius": 3.0
+  },
+  "sizes": {
+   "3": {
+    "run_id": "modal-c60c1f6fcc78",
+    "f1_f6_hz": [
+     908.33,
+     1165.94,
+     1169.71,
+     1505.82,
+     2470.3,
+     2565.51
+    ],
+    "mass_kg": 0.42147,
+    "nodes": 39450,
+    "elements": 21470,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": true,
+    "ccx_wall_s": 20.21,
+    "wall_s": 3.6
+   },
+   "2": {
+    "run_id": "modal-8518a557e20a",
+    "f1_f6_hz": [
+     906.35,
+     1158.44,
+     1164.42,
+     1501.1,
+     2454.15,
+     2547.22
+    ],
+    "mass_kg": 0.42147,
+    "nodes": 90819,
+    "elements": 51241,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": false,
+    "ccx_wall_s": 42.9,
+    "wall_s": 53.2
+   },
+   "1.5": {
+    "run_id": "modal-483f8a80474d",
+    "f1_f6_hz": [
+     905.72,
+     1156.32,
+     1162.88,
+     1499.75,
+     2449.09,
+     2542.42
+    ],
+    "mass_kg": 0.42147,
+    "nodes": 171884,
+    "elements": 100017,
+    "labels_1_6": [
+     "fore_aft_1",
+     "torsion_z_1",
+     "fore_aft_2",
+     "lateral_1",
+     "local_web_1",
+     "torsion_z_2"
+    ],
+    "cached_run": false,
+    "ccx_wall_s": 126.7,
+    "wall_s": 147.3
+   }
+  }
+ }
+}

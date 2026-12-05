@@ -64,8 +64,22 @@ def study_context(
     budget: int,
     approve_above: int | None,
     dry_run: bool,
+    baseline: dict[str, Any] | None = None,
 ) -> str:
-    """The per-study block (goes last in the system prompt)."""
+    """The per-study block (goes last in the system prompt).
+
+    Args:
+        study_id: Study id.
+        request: The engineer's request.
+        targets: Harness targets.
+        fixed: Fixed parameters.
+        budget: Solver budget.
+        approve_above: Approval threshold (None: off).
+        dry_run: Surrogate only.
+        baseline: :func:`nvh_agent.agent.verify.baseline_info` of the start
+            design (default: the default bracket).
+
+    """
     free = [k for k in ("base_thickness", "web_thickness", "rib_count", "rib_thickness",
                         "rib_height_ratio", "flange_width", "fillet_radius", "base_length",
                         "base_width", "web_height", "hole_count", "hole_diameter")
@@ -87,8 +101,7 @@ def study_context(
         lines.append("- Fixed parameters: none (the whole design space is open).")
     lines += [
         f"- Free parameters: {', '.join(free)}",
-        f"- Baseline: run {BASELINE_RUN_ID} (default bracket, 0.42159 kg, f1 261.54 Hz); "
-        "reuse it, do not re-solve it.",
+        *_baseline_lines(baseline),
         f"- Solver budget: {budget} FE calls (evaluate_design and run_modal count one each, "
         "cached or not; enforced).",
     ]
@@ -102,6 +115,26 @@ def study_context(
                      "infeasible or success based on the predictions, and say in the summary "
                      "that nothing is FE-verified.")  # fmt: skip
     return "\n".join(lines)
+
+
+def _baseline_lines(baseline: dict[str, Any] | None) -> list[str]:
+    """Context lines describing the start design."""
+    if not baseline or baseline.get("params") is None:
+        rid = (baseline or {}).get("run_id", BASELINE_RUN_ID)
+        return [f"- Baseline: run {rid} (default bracket, 0.42159 kg, f1 261.54 Hz); "
+                "reuse it, do not re-solve it."]  # fmt: skip
+    f = baseline["frequencies_hz"]
+    return [
+        f"- Baseline: run {baseline['run_id']} ({baseline['name']}, NOT the default bracket): "
+        f"mass {baseline['mass_kg']} kg, f1-f6 {', '.join(f'{x:g}' for x in f)} Hz. Reuse it, "
+        "do not re-solve it. Use this run as baseline_run_id everywhere.",
+        f"- Baseline parameters: {json.dumps(baseline['params'])}. Pass ALL parameters to "
+        "evaluate_design (missing ones take default-bracket values and would change the "
+        "fixed envelope).",
+        f"- Mass changes are relative to this baseline: pass baseline_mass_kg="
+        f"{baseline['mass_kg']} to suggest_designs; pareto_front's mass_increase_pct is "
+        "relative to the default bracket (0.42159 kg), so convert it.",
+    ]
 
 
 def build_system_prompt(context: str, skills_dir: Path = SKILLS_DIR) -> str:

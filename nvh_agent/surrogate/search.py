@@ -278,11 +278,29 @@ def _spread_pick(order: Sequence[int], feats: np.ndarray, n: int, min_dist: floa
     return keep
 
 
-def _design_row(p: Mapping[str, Any], pred: Prediction, i: int, outputs: Sequence[str]) -> dict:
-    """Compact JSON row: parameters + selected predictions with intervals."""
+def _design_row(
+    p: Mapping[str, Any],
+    pred: Prediction,
+    i: int,
+    outputs: Sequence[str],
+    fixed: Mapping[str, Any] | None = None,
+) -> dict:
+    """Compact JSON row: parameters + selected predictions with intervals.
+
+    Free lengths are rounded to 0.01 mm; fixed parameters keep their exact
+    value, so a suggested design stays inside a fixed envelope with unrounded
+    dimensions (e.g. a DOE design used as the start point).
+    """
     row = pred.row(i)
+    fixed = fixed or {}
+
+    def val(k: str, v: Any) -> Any:  # noqa: ANN401
+        if k in DISCRETE:
+            return int(v)
+        return float(fixed[k]) if k in fixed else round(float(v), 2)
+
     return {
-        "params": {k: (int(v) if k in DISCRETE else round(float(v), 2)) for k, v in p.items()},
+        "params": {k: val(k, v) for k, v in p.items()},
         "predicted": {o: row[o] for o in outputs},
     }
 
@@ -329,7 +347,7 @@ def pareto_front(
         sel = np.array(sorted(near, key=lambda i: m[i]), dtype=int)
     points = []
     for i in sel:
-        row = _design_row(cands[i], pred, int(i), [objective, MASS])
+        row = _design_row(cands[i], pred, int(i), [objective, MASS], fixed)
         row["mass_increase_pct"] = round(100 * (m[i] / DEFAULT_MASS_KG - 1), 2)
         points.append(row)
     return {
@@ -397,7 +415,7 @@ def suggest_designs(
     shown += [o for o in surrogate.outputs if o not in shown]
     designs = []
     for i in keep:
-        row = _design_row(cands[i], pred, i, shown)
+        row = _design_row(cands[i], pred, i, shown, fixed)
         row["worst_margin_pct"] = round(100 * float(res["worst"][i]), 2)
         row["meets_with_margin"] = bool(res["safe"][i])
         row["mass_increase_pct"] = round(100 * (mass[i] / baseline_mass_kg - 1), 2)

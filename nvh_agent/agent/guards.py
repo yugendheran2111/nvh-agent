@@ -56,7 +56,7 @@ def envelope_violations(params: Mapping[str, Any] | None, fixed: Mapping[str, fl
             same = False
         if not same:
             src = "given" if k in params else "default"
-            out.append(f"{k}={eff!r} ({src}) but it is fixed at {v:g}")
+            out.append(f"{k}={eff!r} ({src}) but it is fixed at {v!r}")
     return out
 
 
@@ -77,14 +77,14 @@ def search_violations(fixed_arg: Mapping[str, Any] | None, fixed: Mapping[str, f
     out = []
     for k, v in fixed.items():
         if k not in held:
-            out.append(f"{k} would be varied but it is fixed at {v:g}")
+            out.append(f"{k} would be varied but it is fixed at {v!r}")
             continue
         try:
             same = abs(float(held[k]) - float(v)) <= REL_TOL * max(1.0, abs(float(v)))
         except (TypeError, ValueError):
             same = False
         if not same:
-            out.append(f"{k}={held[k]!r} but it is fixed at {v:g}")
+            out.append(f"{k}={held[k]!r} but it is fixed at {v!r}")
     return out
 
 
@@ -168,7 +168,7 @@ class StudyGuard:
             default = self.search_default_fixed if name == "pareto_front" else None
             problems = search_violations(args.get("fixed_params"), self.fixed, default)
         if problems:
-            fixed = ", ".join(f'"{k}": {v:g}' for k, v in self.fixed.items())
+            fixed = ", ".join(f'"{k}": {v!r}' for k, v in self.fixed.items())
             arg = "fixed_params" if name in ("suggest_designs", "pareto_front") else "params"
             return GuardDecision(
                 False,

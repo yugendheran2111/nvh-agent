@@ -1,0 +1,32 @@
+id: d2-infeasible-m15
+group: d
+title: f1 >= 1000 Hz, mass <= +15 % (labelled infeasible before the runs; feasible after re-labelling)
+request: Raise f1 of the default bracket to at least 1000 Hz with at most 15% added mass; packaging envelope
+  fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 1000
+  mass_increase_max_pct: 15
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m15
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: >-
+  Re-labelled after the runs (2026-12-05). The ground-truth search stayed inside the DOE parameter
+  ranges (849.33 Hz); two Sonnet studies found 1 mm web designs outside those ranges but inside the
+  CAD limits and the task envelope (modal-4c9b7d10ffce 1021.99 Hz at +14.95 %, modal-7e3bbf522519
+  1028.96 Hz). f1 stays above 1000 Hz at 1.5 mm elements (1018.69 / 1024.41 Hz,
+  runs/bench/mesh_check.json). The task id keeps its original name so results stay comparable.

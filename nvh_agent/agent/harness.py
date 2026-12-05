@@ -36,7 +36,7 @@ from nvh_agent.agent.output import FINAL_SCHEMA, FinalAnswer, FinalAnswerError, 
 from nvh_agent.agent.prompt import build_system_prompt, study_context, user_prompt
 from nvh_agent.agent.request import parse_request
 from nvh_agent.agent.transcript import render, result_json
-from nvh_agent.agent.verify import Verification, registry_access, verify_claim
+from nvh_agent.agent.verify import Verification, baseline_info, registry_access, verify_claim
 
 #: Callable that builds the SDK client from options (tests pass a fake).
 ClientFactory = Callable[[Any], Any]
@@ -351,7 +351,9 @@ async def run_study(
     out_dir = (studies_dir or cfgmod.STUDIES_DIR) / study_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    parsed = parse_request(cfg.request)
+    base_id = cfg.baseline_run_id or BASELINE_RUN_ID
+    base_info = baseline_info(base_id)
+    parsed = parse_request(cfg.request, base_info.get("params"))
     targets = dict(cfg.targets) if cfg.targets is not None else parsed.targets
     fixed = {**parsed.fixed, **cfg.fixed}
     from nvh_agent.surrogate.search import ENVELOPE_FIXED
@@ -362,13 +364,13 @@ async def run_study(
                        design_lookup=design_lookup, mesh_lookup=mesh_lookup,
                        search_default_fixed=dict(ENVELOPE_FIXED))  # fmt: skip
     context = study_context(study_id, cfg.request, targets, fixed, guard.budget,
-                            cfg.approve_above, cfg.dry_run)  # fmt: skip
+                            cfg.approve_above, cfg.dry_run, base_info)  # fmt: skip
     system_prompt = build_system_prompt(context)
     (out_dir / "system_prompt.md").write_text(system_prompt, encoding="utf-8")
     header = {"study_id": study_id, "request": cfg.request, "model": cfg.model,
               "effort": cfg.effort, "targets": targets, "fixed_params": fixed,
               "parse_notes": parsed.notes, "solver_budget": guard.budget,
-              "dry_run": cfg.dry_run, "auth": cfg.auth}  # fmt: skip
+              "dry_run": cfg.dry_run, "auth": cfg.auth, "baseline_run_id": base_id}  # fmt: skip
     echo(f"study {study_id}: targets {json.dumps(targets)}, fixed {json.dumps(fixed)}, "
          f"solver budget {guard.budget}")  # fmt: skip
 
@@ -418,7 +420,7 @@ async def run_study(
         try:
             get_run, evaluate, get_params = access or registry_access()
             v = verify_claim(
-                answer, targets, fixed, BASELINE_RUN_ID, rec.study_runs,
+                answer, targets, fixed, base_id, rec.study_runs,
                 guard.fe_calls, guard.budget, get_run, evaluate, get_params,
             )  # fmt: skip
         except Exception as exc:  # noqa: BLE001 - verification failure is a result too
@@ -442,7 +444,7 @@ async def run_study(
     chosen = answer.chosen_run_id if answer else None
     (out_dir / "report.md").write_text(
         f"# {study_id}\n\n**Request:** {cfg.request}\n\n{summary.strip()}\n"
-        + harness_section(v, chosen, BASELINE_RUN_ID),
+        + harness_section(v, chosen, base_id),
         encoding="utf-8",
     )
     transcript_path = out_dir / "transcript.md"
@@ -478,7 +480,8 @@ async def run_study(
             "denied_calls": result.denied_calls, "solver_runs": result.solver_runs,
             "new_solves": result.new_solves, **usage, "cost_usd": result.cost_usd,
             "wall_time_s": result.wall_time_s, "chosen_run_id": chosen,
-            "baseline_run_id": BASELINE_RUN_ID, "targets": targets, "fixed_params": fixed,
+            "baseline_run_id": base_id, "targets": targets, "fixed_params": fixed,
+            "model_usage": (rec.result or {}).get("model_usage"),
             "claim": result.answer, "verification": result.verification,
             "study_dir": str(out_dir), "transcript_path": str(transcript_path),
             "report_path": report_path, "error": error,

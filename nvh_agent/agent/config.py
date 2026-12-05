@@ -87,6 +87,9 @@ class StudyConfig:
         fixed: Fixed parameters overriding / extending the parsed envelope (mm).
         auth: "api-key" or "login".
         study_id: Fixed study id (default: generated).
+        baseline_run_id: Registered run the study starts from (default: the
+            default bracket). The envelope is fixed at this design's values and
+            mass changes are relative to it.
     """
 
     request: str
@@ -101,6 +104,7 @@ class StudyConfig:
     fixed: dict[str, float] = field(default_factory=dict)
     auth: str = DEFAULT_AUTH
     study_id: str | None = None
+    baseline_run_id: str = BASELINE_RUN_ID
 
 
 def read_dotenv(path: Path = DOTENV) -> dict[str, str]:

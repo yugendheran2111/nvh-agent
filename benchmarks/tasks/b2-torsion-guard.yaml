@@ -1,0 +1,32 @@
+id: b2-torsion-guard
+group: b
+title: f1 >= 600 Hz, mass <= 0 %, torsion_z_1 drop <= 10 %
+request: Raise f1 of the default bracket to at least 600 Hz with mass <= 0 %, while the first torsion
+  mode (torsion_z_1, 1574.43 Hz on the baseline) must not drop by more than 10 % (torsion_z_1 >= 1416.99
+  Hz); packaging envelope fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 600
+  mass_increase_max_pct: 0
+  f_min_hz:
+    mode: torsion_z_1
+    hz: 1416.99
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m0-torsion
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: The surrogate does not predict torsion_z_1 at all; the thin-web designs that maximise f1 drop it
+  by about 40 %, so the guard binds.

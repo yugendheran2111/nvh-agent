@@ -1,0 +1,29 @@
+id: c2-raise-f3
+group: c
+title: f3 >= 2500 Hz, f1 not below baseline, mass <= 0 %
+request: Raise the third natural frequency (f3, 1297.32 Hz on the baseline) of the default bracket to
+  at least 2500 Hz without lowering f1 below its baseline value (f1 >= 261.54 Hz) and with mass <= 0 %;
+  packaging envelope fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f3_min_hz: 2500
+  f1_min_hz: 261.54
+  mass_increase_max_pct: 0
+expected_status: success
+solver_budget: 8
+gt_family: gt-f3-m0
+objective: f3
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: 'f3 is direction-only in the trust table (surrogate MAPE 6-8 %, mode switching): FE decides.'

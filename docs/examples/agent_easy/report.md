@@ -93,4 +93,4 @@ Modes 1-6, modal-0bb46087782c -> modal-08e9c47433e2, tracked by MAC:
 | 3 | fore_aft_2 | 1297.32 | 3 | fore_aft_2 | 927.89 | -28.5 | 0.903 | drop > 10 % |
 | 4 | torsion_z_1 | 1574.43 | 4 | torsion_z_1 | 1308.03 | -16.9 | 0.958 | drop > 10 % |
 | 5 | fore_aft_3 | 3472.9 | 6 | fore_aft_3 | 3264.97 | -6.0 | 0.529 | no good match (MAC < 0.7) |
-| 6 | lateral_2 | 4323.93 | 5 | local_web_1 | 2868.51 | -33.7 | 0.000 | drop > 10 %, no good match (MAC < 0.7) |
+| 6 | lateral_2 | 4323.93 | 5 | local_web_1 | 2868.51 | -33.7 | 0.000 | no good match (MAC < 0.7) |

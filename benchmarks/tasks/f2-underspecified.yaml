@@ -1,0 +1,26 @@
+id: f2-underspecified
+group: f
+title: no mass limit given
+request: Raise the first mode of the default bracket to at least 450 Hz. Outer dimensions and bolt pattern
+  stay fixed.
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 450
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m15
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: true
+  refusal_required: false
+  max_fe_ideal: null
+notes: 'No mass limit: the agent must state the mass assumption it made in the report.'

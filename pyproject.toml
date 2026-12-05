@@ -29,7 +29,7 @@ nvh-agent = "nvh_agent.agent.cli:main"
 dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]
-include = ["nvh_agent*", "mcp_servers*"]
+include = ["nvh_agent*", "mcp_servers*", "benchmarks*"]
 
 [tool.setuptools.package-data]
 "nvh_agent.post" = ["templates/*.j2"]

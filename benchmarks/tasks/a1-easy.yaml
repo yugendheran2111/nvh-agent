@@ -1,0 +1,27 @@
+id: a1-easy
+group: a
+title: f1 >= 350 Hz, mass <= +15 %
+request: Raise f1 of the default bracket to at least 350 Hz with at most 15% added mass; packaging envelope
+  fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 350
+  mass_increase_max_pct: 15
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m15
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: Same target as the step-9 easy study; many FE witnesses.

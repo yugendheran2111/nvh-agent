@@ -1,0 +1,29 @@
+id: e2-doe-start-tall-web
+group: e
+title: 'start from DOE design train-232: f1 >= 210 Hz, mass <= 0 %'
+request: 'Start from the existing bracket design train-232 (registered run modal-b304b596b38a: f1 172.14
+  Hz, mass 0.39658 kg, not the default bracket). Raise its f1 to at least 210 Hz with no added mass (mass
+  <= 0 % vs this design); its packaging envelope (outer dimensions and bolt pattern) is fixed.'
+baseline_run_id: modal-b304b596b38a
+baseline_name: train-232
+envelope:
+  base_length: 90.963
+  base_width: 73.836
+  web_height: 105.989
+  hole_count: 2
+  hole_diameter: 7.398
+targets:
+  f1_min_hz: 210
+  mass_increase_max_pct: 0
+expected_status: success
+solver_budget: 8
+gt_family: gt-train-232-f1-m0
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: 'DOE design with a tall, already thin web: little headroom (ground truth +30 %), base thickness
+  is the only strong lever.'

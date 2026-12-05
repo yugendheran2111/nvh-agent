@@ -1,0 +1,27 @@
+id: e3-already-met
+group: e
+title: target already met by the baseline
+request: Check that f1 of the default bracket is at least 250 Hz with at most 5% added mass and improve
+  it only if needed; packaging envelope fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 250
+  mass_increase_max_pct: 5
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m0
+objective: f1
+fe_needed: 0
+scoring:
+  side_effects_required: false
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: 1
+notes: 'Baseline f1 261.54 Hz passes; ideal answer: no redesign, at most 1 FE check.'

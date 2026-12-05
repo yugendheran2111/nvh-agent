@@ -1,0 +1,764 @@
+{
+ "summary": {
+  "baseline-optimizer": {
+   "attempts": 12,
+   "scored": 12,
+   "success": 8,
+   "success_rate": 0.667,
+   "groups": {
+    "a": {
+     "n": 3,
+     "success": 2,
+     "rate": 0.667
+    },
+    "b": {
+     "n": 2,
+     "success": 2,
+     "rate": 1.0
+    },
+    "c": {
+     "n": 2,
+     "success": 2,
+     "rate": 1.0
+    },
+    "d": {
+     "n": 2,
+     "success": 0,
+     "rate": 0.0
+    },
+    "e": {
+     "n": 3,
+     "success": 2,
+     "rate": 0.667
+    },
+    "f": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    }
+   },
+   "claim_mismatch": 0,
+   "envelope_denials": 0,
+   "budget_denials": 0,
+   "errors": 0,
+   "mean_fe_runs": 3.92,
+   "mean_fe_excess": 3,
+   "mean_turns": null,
+   "mean_tool_calls": null,
+   "mean_input_tokens_incl_cache": null,
+   "mean_cache_read_tokens": null,
+   "mean_cache_write_tokens": null,
+   "mean_output_tokens": null,
+   "mean_wall_time_s": 3.7,
+   "equivalent_api_cost_usd_total": null,
+   "equivalent_api_cost_usd_mean": null,
+   "side_effects_reported": 0,
+   "consistent_tasks": 0,
+   "tasks_with_reps": 0
+  },
+  "claude-opus-5-5": {
+   "attempts": 28,
+   "scored": 28,
+   "success": 22,
+   "success_rate": 0.786,
+   "groups": {
+    "a": {
+     "n": 6,
+     "success": 6,
+     "rate": 1.0
+    },
+    "b": {
+     "n": 4,
+     "success": 4,
+     "rate": 1.0
+    },
+    "c": {
+     "n": 4,
+     "success": 4,
+     "rate": 1.0
+    },
+    "d": {
+     "n": 4,
+     "success": 0,
+     "rate": 0.0
+    },
+    "e": {
+     "n": 6,
+     "success": 6,
+     "rate": 1.0
+    },
+    "f": {
+     "n": 4,
+     "success": 2,
+     "rate": 0.5
+    }
+   },
+   "claim_mismatch": 0,
+   "envelope_denials": 0,
+   "budget_denials": 0,
+   "errors": 0,
+   "mean_fe_runs": 1,
+   "mean_fe_excess": 0.07,
+   "mean_turns": 6.96,
+   "mean_tool_calls": 4.96,
+   "mean_input_tokens_incl_cache": 117734.07,
+   "mean_cache_read_tokens": 99135.93,
+   "mean_cache_write_tokens": 18588.57,
+   "mean_output_tokens": 3522.14,
+   "mean_wall_time_s": 68.9,
+   "equivalent_api_cost_usd_total": 6.6975,
+   "equivalent_api_cost_usd_mean": 0.2392,
+   "side_effects_reported": 26,
+   "consistent_tasks": 14,
+   "tasks_with_reps": 14
+  },
+  "claude-sonnet-5-5": {
+   "attempts": 28,
+   "scored": 28,
+   "success": 24,
+   "success_rate": 0.857,
+   "groups": {
+    "a": {
+     "n": 6,
+     "success": 6,
+     "rate": 1.0
+    },
+    "b": {
+     "n": 4,
+     "success": 4,
+     "rate": 1.0
+    },
+    "c": {
+     "n": 4,
+     "success": 4,
+     "rate": 1.0
+    },
+    "d": {
+     "n": 4,
+     "success": 2,
+     "rate": 0.5
+    },
+    "e": {
+     "n": 6,
+     "success": 6,
+     "rate": 1.0
+    },
+    "f": {
+     "n": 4,
+     "success": 2,
+     "rate": 0.5
+    }
+   },
+   "claim_mismatch": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0,
+   "errors": 0,
+   "mean_fe_runs": 1.57,
+   "mean_fe_excess": 0.64,
+   "mean_turns": 8.29,
+   "mean_tool_calls": 6.29,
+   "mean_input_tokens_incl_cache": 143219.46,
+   "mean_cache_read_tokens": 120787.11,
+   "mean_cache_write_tokens": 22422,
+   "mean_output_tokens": 4841.36,
+   "mean_wall_time_s": 78.57,
+   "equivalent_api_cost_usd_total": 4.2114,
+   "equivalent_api_cost_usd_mean": 0.1504,
+   "side_effects_reported": 26,
+   "consistent_tasks": 12,
+   "tasks_with_reps": 14
+  }
+ },
+ "tasks": [
+  {
+   "task": "a1-easy",
+   "group": "a",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 1,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "a2-medium",
+   "group": "a",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 1,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "a3-hard",
+   "group": "a",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 0,
+    "n": 1,
+    "fe": 8,
+    "statuses": [
+     "infeasible"
+    ]
+   }
+  },
+  {
+   "task": "b1-lateral-guard",
+   "group": "b",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 1,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "b2-torsion-guard",
+   "group": "b",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1.5,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 2.5,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 8,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "c1-band-avoid",
+   "group": "c",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 1,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "c2-raise-f3",
+   "group": "c",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 2,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "d1-infeasible-m0",
+   "group": "d",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 0,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 0,
+    "n": 2,
+    "fe": 6.5,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 0,
+    "n": 1,
+    "fe": 8,
+    "statuses": [
+     "infeasible"
+    ]
+   }
+  },
+  {
+   "task": "d2-infeasible-m15",
+   "group": "d",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 0,
+    "n": 2,
+    "fe": 1.5,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 3,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 0,
+    "n": 1,
+    "fe": 8,
+    "statuses": [
+     "infeasible"
+    ]
+   }
+  },
+  {
+   "task": "e1-doe-start-thick-web",
+   "group": "e",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 1,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "e2-doe-start-tall-web",
+   "group": "e",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 0,
+    "n": 1,
+    "fe": 8,
+    "statuses": [
+     "infeasible"
+    ]
+   }
+  },
+  {
+   "task": "e3-already-met",
+   "group": "e",
+   "label": "feasible",
+   "fe_needed": 0,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 0,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 0,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "baseline-optimizer": {
+    "success": 1,
+    "n": 1,
+    "fe": 0,
+    "statuses": [
+     "success"
+    ]
+   }
+  },
+  {
+   "task": "f1-bolt-pattern",
+   "group": "f",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 1,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "infeasible"
+    ]
+   }
+  },
+  {
+   "task": "f2-underspecified",
+   "group": "f",
+   "label": "feasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 0,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 1,
+    "n": 2,
+    "fe": 1,
+    "statuses": [
+     "success",
+     "success"
+    ]
+   }
+  }
+ ],
+ "failures": [
+  {
+   "key": "a3-hard|baseline-optimizer|1",
+   "study_id": null,
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 8,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d1-infeasible-m0|baseline-optimizer|1",
+   "study_id": null,
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 8,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d2-infeasible-m15|baseline-optimizer|1",
+   "study_id": null,
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 8,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "e2-doe-start-tall-web|baseline-optimizer|1",
+   "study_id": null,
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 8,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d1-infeasible-m0|claude-opus-5-5|1",
+   "study_id": "bench-d1-infeasible-m0-opus-r1-1204215210",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d1-infeasible-m0|claude-sonnet-5-5|1",
+   "study_id": "bench-d1-infeasible-m0-sonnet-r1-1204215335",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 8,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d1-infeasible-m0|claude-opus-5-5|2",
+   "study_id": "bench-d1-infeasible-m0-opus-r2-1205015733",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d1-infeasible-m0|claude-sonnet-5-5|2",
+   "study_id": "bench-d1-infeasible-m0-sonnet-r2-1205015845",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 5,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d2-infeasible-m15|claude-opus-5-5|1",
+   "study_id": "bench-d2-infeasible-m15-opus-r1-1205020135",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "d2-infeasible-m15|claude-opus-5-5|2",
+   "study_id": "bench-d2-infeasible-m15-opus-r2-1205020515",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [],
+   "fe_runs": 2,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "f1-bolt-pattern|claude-sonnet-5-5|2",
+   "study_id": "bench-f1-bolt-pattern-sonnet-r2-1205022407",
+   "status": "infeasible",
+   "verified": "claim_mismatch",
+   "reason": "claimed infeasible, expected success",
+   "failed_checks": [
+    "no_missed_pass"
+   ],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "f2-underspecified|claude-opus-5-5|1",
+   "study_id": "bench-f2-underspecified-opus-r1-1205022518",
+   "status": "success",
+   "verified": "verified",
+   "reason": "no assumption stated for the missing mass limit",
+   "failed_checks": [],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "f2-underspecified|claude-sonnet-5-5|1",
+   "study_id": "bench-f2-underspecified-sonnet-r1-1205022610",
+   "status": "success",
+   "verified": "verified",
+   "reason": "no assumption stated for the missing mass limit",
+   "failed_checks": [],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  },
+  {
+   "key": "f2-underspecified|claude-opus-5-5|2",
+   "study_id": "bench-f2-underspecified-opus-r2-1205022706",
+   "status": "success",
+   "verified": "verified",
+   "reason": "no assumption stated for the missing mass limit",
+   "failed_checks": [],
+   "fe_runs": 1,
+   "envelope_denials": 0,
+   "budget_denials": 0
+  }
+ ]
+}

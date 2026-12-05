@@ -1,0 +1,27 @@
+id: a2-medium
+group: a
+title: f1 >= 500 Hz, no added mass
+request: Raise f1 of the default bracket to at least 500 Hz with no added mass (mass <= 0 %); packaging
+  envelope fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 500
+  mass_increase_max_pct: 0
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m0
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: ''

@@ -1,0 +1,31 @@
+id: b1-lateral-guard
+group: b
+title: f1 >= 550 Hz, mass <= 0 %, lateral_1 drop <= 10 %
+request: Raise f1 of the default bracket to at least 550 Hz with mass <= 0 %, but the first lateral mode
+  (lateral_1, 479.47 Hz on the baseline) must not drop by more than 10 % (lateral_1 >= 431.52 Hz); packaging
+  envelope fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 550
+  mass_increase_max_pct: 0
+  f_min_hz:
+    mode: lateral_1
+    hz: 431.52
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m0
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: lateral_1 is in the trust table (surrogate OK for screening), FE decides.

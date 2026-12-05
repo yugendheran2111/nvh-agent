@@ -1,0 +1,34 @@
+id: d1-infeasible-m0
+group: d
+title: f1 >= 800 Hz, mass <= 0 % (labelled infeasible before the runs; feasible after re-labelling)
+request: Raise f1 of the default bracket to at least 800 Hz with mass <= 0 %; packaging envelope fixed
+  (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 800
+  mass_increase_max_pct: 0
+expected_status: success
+solver_budget: 8
+gt_family: gt-f1-m0
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: >-
+  Same target as the step-9 infeasible study. Re-labelled after the runs (2026-12-05). The
+  ground-truth search stayed inside the DOE parameter ranges (691.84 Hz; best agent value
+  716.16 Hz, web 2 mm). After the d2 finding, an 8-run probe of 1 mm web designs (CAD minimum,
+  outside the DOE ranges, inside the task envelope; scripts/bench_probe_thin_web.py, DOE set gtx)
+  found modal-c60c1f6fcc78: f1 = 908.33 Hz at -0.03 % mass; 905.72 Hz at 1.5 mm elements
+  (runs/bench/mesh_check.json). No agent study found this region at mass <= 0 %. The task id keeps
+  its original name so results stay comparable.

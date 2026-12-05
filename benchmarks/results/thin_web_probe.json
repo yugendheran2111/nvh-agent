@@ -1,0 +1,203 @@
+{
+ "cap_kg": 0.4215938,
+ "rows": [
+  {
+   "point": "gtx-000",
+   "run_id": "modal-422fc6b44fb6",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 7.44,
+    "web_thickness": 1.0,
+    "rib_count": 1,
+    "rib_thickness": 1.5,
+    "rib_height_ratio": 0.8,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42125,
+   "mass_change_pct": -0.082,
+   "f1_hz": 533.35
+  },
+  {
+   "point": "gtx-001",
+   "run_id": "modal-24c7d7ade913",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 7.33,
+    "web_thickness": 1.0,
+    "rib_count": 1,
+    "rib_thickness": 1.5,
+    "rib_height_ratio": 0.95,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42151,
+   "mass_change_pct": -0.021,
+   "f1_hz": 564.12
+  },
+  {
+   "point": "gtx-002",
+   "run_id": "modal-98033e7b1cf7",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 7.25,
+    "web_thickness": 1.0,
+    "rib_count": 1,
+    "rib_thickness": 2.5,
+    "rib_height_ratio": 0.8,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42112,
+   "mass_change_pct": -0.112,
+   "f1_hz": 618.55
+  },
+  {
+   "point": "gtx-003",
+   "run_id": "modal-5429c7735195",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 7.06,
+    "web_thickness": 1.0,
+    "rib_count": 1,
+    "rib_thickness": 2.5,
+    "rib_height_ratio": 0.95,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.4213,
+   "mass_change_pct": -0.071,
+   "f1_hz": 678.53
+  },
+  {
+   "point": "gtx-004",
+   "run_id": "modal-1137f8c7dc97",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 7.16,
+    "web_thickness": 1.0,
+    "rib_count": 2,
+    "rib_thickness": 1.5,
+    "rib_height_ratio": 0.8,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42132,
+   "mass_change_pct": -0.065,
+   "f1_hz": 897.54
+  },
+  {
+   "point": "gtx-005",
+   "run_id": "modal-c60c1f6fcc78",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 6.93,
+    "web_thickness": 1.0,
+    "rib_count": 2,
+    "rib_thickness": 1.5,
+    "rib_height_ratio": 0.95,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42147,
+   "mass_change_pct": -0.029,
+   "f1_hz": 908.33
+  },
+  {
+   "point": "gtx-006",
+   "run_id": "modal-748716dcf22e",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 6.78,
+    "web_thickness": 1.0,
+    "rib_count": 2,
+    "rib_thickness": 2.5,
+    "rib_height_ratio": 0.8,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42128,
+   "mass_change_pct": -0.074,
+   "f1_hz": 853.17
+  },
+  {
+   "point": "gtx-007",
+   "run_id": "modal-d1b5ae407936",
+   "status": "ok",
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5,
+    "base_thickness": 6.39,
+    "web_thickness": 1.0,
+    "rib_count": 2,
+    "rib_thickness": 2.5,
+    "rib_height_ratio": 0.95,
+    "flange_width": 0.0,
+    "fillet_radius": 3.0
+   },
+   "mass_kg": 0.42149,
+   "mass_change_pct": -0.025,
+   "f1_hz": 829.21
+  }
+ ],
+ "best": {
+  "point": "gtx-005",
+  "run_id": "modal-c60c1f6fcc78",
+  "status": "ok",
+  "params": {
+   "base_length": 80.0,
+   "base_width": 80.0,
+   "web_height": 70.0,
+   "hole_count": 2,
+   "hole_diameter": 8.5,
+   "base_thickness": 6.93,
+   "web_thickness": 1.0,
+   "rib_count": 2,
+   "rib_thickness": 1.5,
+   "rib_height_ratio": 0.95,
+   "flange_width": 0.0,
+   "fillet_radius": 3.0
+  },
+  "mass_kg": 0.42147,
+  "mass_change_pct": -0.029,
+  "f1_hz": 908.33
+ }
+}

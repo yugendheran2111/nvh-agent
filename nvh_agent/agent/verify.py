@@ -18,6 +18,7 @@ check fails) or ``unverifiable`` (no structured answer).
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -80,6 +81,34 @@ def registry_access(ws: Any = None) -> tuple[GetRun, Evaluate, GetParams]:  # no
         return ws.registry.get("design", did).get("params", {})
 
     return get_run, evaluate, get_params
+
+
+#: The default bracket baseline, known without a registry lookup.
+DEFAULT_BASELINE = {"run_id": "modal-0bb46087782c", "mass_kg": 0.42159,
+                    "frequencies_hz": [261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93],
+                    "params": None, "name": "default bracket"}  # fmt: skip
+
+
+def baseline_info(run_id: str, ws: Any = None) -> dict[str, Any]:  # noqa: ANN401 - Workspace
+    """Run id, design name, parameters, mass (kg) and f1..f6 (Hz) of a baseline run.
+
+    The default bracket is answered without the registry (``params`` None =
+    default parameters).
+    """
+    if run_id == DEFAULT_BASELINE["run_id"]:
+        return dict(DEFAULT_BASELINE)
+    ws = ws or open_study_workspace()
+    run = ws.registry.get("run", run_id)
+    design = ws.registry.get("design", run["design_id"])
+    freqs = run["frequencies_hz"]
+    freqs = json.loads(freqs) if isinstance(freqs, str) else freqs
+    return {
+        "run_id": run_id,
+        "mass_kg": round(float(run["mass_kg"]), 5),
+        "frequencies_hz": [round(float(f), 2) for f in freqs[:6]],
+        "params": dict(design["params"]),
+        "name": design.get("name") or run["design_id"],
+    }
 
 
 def _close(a: float, b: float, rel: float) -> bool:

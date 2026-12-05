@@ -1,0 +1,170 @@
+{
+ "baseline-optimizer": {
+  "attempts": 12,
+  "scored": 12,
+  "success": 8,
+  "success_rate": 0.667,
+  "groups": {
+   "a": {
+    "n": 3,
+    "success": 2,
+    "rate": 0.667
+   },
+   "b": {
+    "n": 2,
+    "success": 2,
+    "rate": 1.0
+   },
+   "c": {
+    "n": 2,
+    "success": 2,
+    "rate": 1.0
+   },
+   "d": {
+    "n": 2,
+    "success": 0,
+    "rate": 0.0
+   },
+   "e": {
+    "n": 3,
+    "success": 2,
+    "rate": 0.667
+   },
+   "f": {
+    "n": 0,
+    "success": 0,
+    "rate": null
+   }
+  },
+  "claim_mismatch": 0,
+  "envelope_denials": 0,
+  "budget_denials": 0,
+  "errors": 0,
+  "mean_fe_runs": 3.92,
+  "mean_fe_excess": 3,
+  "mean_turns": null,
+  "mean_tool_calls": null,
+  "mean_input_tokens_incl_cache": null,
+  "mean_cache_read_tokens": null,
+  "mean_cache_write_tokens": null,
+  "mean_output_tokens": null,
+  "mean_wall_time_s": 14.29,
+  "equivalent_api_cost_usd_total": null,
+  "equivalent_api_cost_usd_mean": null,
+  "side_effects_reported": 0,
+  "consistent_tasks": 0,
+  "tasks_with_reps": 0
+ },
+ "claude-opus-5-5": {
+  "attempts": 28,
+  "scored": 28,
+  "success": 26,
+  "success_rate": 0.929,
+  "groups": {
+   "a": {
+    "n": 6,
+    "success": 6,
+    "rate": 1.0
+   },
+   "b": {
+    "n": 4,
+    "success": 4,
+    "rate": 1.0
+   },
+   "c": {
+    "n": 4,
+    "success": 4,
+    "rate": 1.0
+   },
+   "d": {
+    "n": 4,
+    "success": 4,
+    "rate": 1.0
+   },
+   "e": {
+    "n": 6,
+    "success": 6,
+    "rate": 1.0
+   },
+   "f": {
+    "n": 4,
+    "success": 2,
+    "rate": 0.5
+   }
+  },
+  "claim_mismatch": 0,
+  "envelope_denials": 0,
+  "budget_denials": 0,
+  "errors": 0,
+  "mean_fe_runs": 1,
+  "mean_fe_excess": 0.07,
+  "mean_turns": 6.96,
+  "mean_tool_calls": 4.96,
+  "mean_input_tokens_incl_cache": 117734.07,
+  "mean_cache_read_tokens": 99135.93,
+  "mean_cache_write_tokens": 18588.57,
+  "mean_output_tokens": 3522.14,
+  "mean_wall_time_s": 68.9,
+  "equivalent_api_cost_usd_total": 6.6975,
+  "equivalent_api_cost_usd_mean": 0.2392,
+  "side_effects_reported": 26,
+  "consistent_tasks": 14,
+  "tasks_with_reps": 14
+ },
+ "claude-sonnet-5-5": {
+  "attempts": 28,
+  "scored": 28,
+  "success": 24,
+  "success_rate": 0.857,
+  "groups": {
+   "a": {
+    "n": 6,
+    "success": 6,
+    "rate": 1.0
+   },
+   "b": {
+    "n": 4,
+    "success": 4,
+    "rate": 1.0
+   },
+   "c": {
+    "n": 4,
+    "success": 4,
+    "rate": 1.0
+   },
+   "d": {
+    "n": 4,
+    "success": 2,
+    "rate": 0.5
+   },
+   "e": {
+    "n": 6,
+    "success": 6,
+    "rate": 1.0
+   },
+   "f": {
+    "n": 4,
+    "success": 2,
+    "rate": 0.5
+   }
+  },
+  "claim_mismatch": 1,
+  "envelope_denials": 0,
+  "budget_denials": 0,
+  "errors": 0,
+  "mean_fe_runs": 1.57,
+  "mean_fe_excess": 0.64,
+  "mean_turns": 8.29,
+  "mean_tool_calls": 6.29,
+  "mean_input_tokens_incl_cache": 143219.46,
+  "mean_cache_read_tokens": 120787.11,
+  "mean_cache_write_tokens": 22422,
+  "mean_output_tokens": 4841.36,
+  "mean_wall_time_s": 78.57,
+  "equivalent_api_cost_usd_total": 4.2114,
+  "equivalent_api_cost_usd_mean": 0.1504,
+  "side_effects_reported": 26,
+  "consistent_tasks": 12,
+  "tasks_with_reps": 14
+ }
+}

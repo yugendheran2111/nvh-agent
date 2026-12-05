@@ -1,0 +1,28 @@
+id: e1-doe-start-thick-web
+group: e
+title: 'start from DOE design train-180: f1 >= 600 Hz, mass <= 0 %'
+request: 'Start from the existing bracket design train-180 (registered run modal-d0c185fdb39c: f1 176.05
+  Hz, mass 0.48716 kg, not the default bracket). Raise its f1 to at least 600 Hz with no added mass (mass
+  <= 0 % vs this design); its packaging envelope (outer dimensions and bolt pattern) is fixed.'
+baseline_run_id: modal-d0c185fdb39c
+baseline_name: train-180
+envelope:
+  base_length: 78.221
+  base_width: 82.696
+  web_height: 58.887
+  hole_count: 3
+  hole_diameter: 7.418
+targets:
+  f1_min_hz: 600
+  mass_increase_max_pct: 0
+expected_status: success
+solver_budget: 8
+gt_family: gt-train-180-f1-m0
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: DOE design with a thick web and a lip; the default-bracket recipe (thin web, thick base) transfers.
