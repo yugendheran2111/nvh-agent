@@ -21,6 +21,7 @@ from claude_agent_sdk import (
 
 from nvh_agent.agent.config import (
     BASELINE_RUN_ID,
+    REPO_ROOT,
     SERVER_NAMES,
     AuthError,
     StudyConfig,
@@ -148,7 +149,10 @@ def test_verification_run_not_from_study_and_envelope() -> None:
                         PARAMS.get).status == "unverifiable"  # fmt: skip
 
 
-@pytest.mark.skipif(not os.path.isfile("runs/nvh.duckdb"), reason="no run registry")
+@pytest.mark.skipif(
+    not (REPO_ROOT / "runs" / "mcp" / "runs" / BASELINE_RUN_ID / "result.json").is_file(),
+    reason="no baseline run folder (runs/ is not in git)",
+)
 def test_verification_on_the_real_baseline_run() -> None:
     from nvh_agent.agent.verify import registry_access
 

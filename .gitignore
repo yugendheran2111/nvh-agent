@@ -44,3 +44,6 @@ spooles.out
 Thumbs.db
 .vscode/
 .idea/
+
+# Machine-specific MCP config (absolute paths); write with scripts/write_mcp_config.py
+.mcp.json

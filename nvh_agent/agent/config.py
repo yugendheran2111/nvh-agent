@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from collections.abc import Iterator, MutableMapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -155,9 +156,62 @@ def auth_env(mode: str, environ: dict[str, str] | None = None, dotenv: Path = DO
     return {API_KEY_VAR: key}
 
 
+#: Server name -> script in ``mcp_servers/``.
+SERVER_SCRIPTS = {
+    "nvh-cad": "cad_server.py",
+    "nvh-mesh": "mesh_server.py",
+    "nvh-solver": "solver_server.py",
+    "nvh-post": "post_server.py",
+    "nvh-surrogate": "surrogate_server.py",
+}
+
+
+def default_mcp_config(python: str | None = None, repo: Path = REPO_ROOT) -> dict[str, Any]:
+    """The ``.mcp.json`` content for this checkout (absolute paths of this machine).
+
+    Args:
+        python: Interpreter that runs the servers; default the current one.
+        repo: Repository root.
+
+    Returns:
+        ``{"mcpServers": {name: {"type", "command", "args", "env"}}}``.
+
+    """
+    exe = python or sys.executable
+    return {
+        "mcpServers": {
+            name: {
+                "type": "stdio",
+                "command": exe,
+                "args": [str(repo / "mcp_servers" / script)],
+                "env": {},
+            }
+            for name, script in SERVER_SCRIPTS.items()
+        }
+    }
+
+
+def load_mcp_config(path: Path = MCP_CONFIG) -> dict[str, Any]:
+    """The MCP server config: ``.mcp.json`` if present, else :func:`default_mcp_config`.
+
+    ``.mcp.json`` holds machine-specific absolute paths and is not committed;
+    write it with ``python scripts/write_mcp_config.py``.
+
+    Args:
+        path: Config file to read.
+
+    Returns:
+        The parsed config with an ``mcpServers`` mapping.
+
+    """
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return default_mcp_config()
+
+
 def mcp_servers(path: Path = MCP_CONFIG) -> dict[str, dict[str, Any]]:
     """The five nvh stdio servers from .mcp.json, with the study server environment."""
-    cfg = json.loads(path.read_text(encoding="utf-8"))["mcpServers"]
+    cfg = load_mcp_config(path)["mcpServers"]
     missing = [n for n in SERVER_NAMES if n not in cfg]
     if missing:
         raise KeyError(f"{path.name} lacks servers {missing}")

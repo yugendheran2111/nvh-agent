@@ -17,8 +17,10 @@ import pytest
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
+from nvh_agent.agent.config import load_mcp_config
+
 REPO = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((REPO / ".mcp.json").read_text())["mcpServers"]
+CONFIG = load_mcp_config()["mcpServers"]
 EXPECTED_TOOLS = {
     "nvh-cad": {"get_parameter_schema", "build_design", "list_designs"},
     "nvh-mesh": {"mesh_design"},
@@ -103,6 +105,8 @@ def test_all_servers_list_their_tools_and_resources(tmp_path) -> None:
     assert total == 15
 
 
+@pytest.mark.gmsh  # the mesh error path needs Gmsh
+@pytest.mark.freecad
 def test_error_paths_are_actionable(tmp_path) -> None:
     cad = session(
         "nvh-cad",

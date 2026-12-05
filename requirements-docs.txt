@@ -1,0 +1,3 @@
+# Docs site (MkDocs Material); versions follow the conda env.
+mkdocs==1.6.1
+mkdocs-material==9.8.2

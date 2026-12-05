@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "nvh-cad": {
+      "type": "stdio",
+      "command": "/path/to/conda/envs/nvh-agent/bin/python",
+      "args": ["/path/to/nvh-agent/mcp_servers/cad_server.py"],
+      "env": {}
+    },
+    "nvh-mesh": {
+      "type": "stdio",
+      "command": "/path/to/conda/envs/nvh-agent/bin/python",
+      "args": ["/path/to/nvh-agent/mcp_servers/mesh_server.py"],
+      "env": {}
+    },
+    "nvh-solver": {
+      "type": "stdio",
+      "command": "/path/to/conda/envs/nvh-agent/bin/python",
+      "args": ["/path/to/nvh-agent/mcp_servers/solver_server.py"],
+      "env": {}
+    },
+    "nvh-post": {
+      "type": "stdio",
+      "command": "/path/to/conda/envs/nvh-agent/bin/python",
+      "args": ["/path/to/nvh-agent/mcp_servers/post_server.py"],
+      "env": {}
+    },
+    "nvh-surrogate": {
+      "type": "stdio",
+      "command": "/path/to/conda/envs/nvh-agent/bin/python",
+      "args": ["/path/to/nvh-agent/mcp_servers/surrogate_server.py"],
+      "env": {}
+    }
+  }
+}

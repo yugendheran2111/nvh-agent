@@ -22,9 +22,10 @@ async def bench() -> dict:
     from mcp import Client
     from mcp.client.stdio import StdioServerParameters
 
+    from nvh_agent.agent.config import load_mcp_config
     from nvh_agent.surrogate.search import ENVELOPE_FIXED
 
-    cfg = json.loads((REPO / ".mcp.json").read_text())["mcpServers"]["nvh-surrogate"]
+    cfg = load_mcp_config()["mcpServers"]["nvh-surrogate"]
     params = StdioServerParameters(command=cfg["command"], args=cfg["args"], env=cfg["env"])
     targets = {"f1_min_hz": 450, "mass_increase_max_pct": 0}
     calls = [

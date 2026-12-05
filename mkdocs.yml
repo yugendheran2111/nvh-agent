@@ -1,10 +1,41 @@
 site_name: NVH-Agent
+site_description: LLM agent for modal (NVH) design studies with FreeCAD, Gmsh and CalculiX behind MCP servers
+repo_url: https://github.com/OWNER/nvh-agent
+edit_uri: ""
 theme:
   name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: blue grey
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+validation:
+  links:
+    not_found: info        # links into the repository (scripts/, CLAUDE.md) are fine on GitHub
+    unrecognized_links: info
+  omitted_files: info
+exclude_docs: |
+  interview_notes.md
 nav:
-  - Home: index.md
+  - Overview: index.md
+  - Architecture: architecture.md
+  - MCP tool reference: mcp_tools.md
+  - Validation: validation.md
+  - Dataset: dataset_card.md
   - Mode comparison (MAC): mac.md
-  - Engineering insights: insights.md
   - Surrogate: surrogate.md
   - Agent harness: agent.md
   - Agent benchmark: benchmark.md
+  - Engineering insights: insights.md
+  - Limitations: limitations.md

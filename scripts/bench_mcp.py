@@ -18,12 +18,14 @@ from pathlib import Path
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
+from nvh_agent.agent.config import load_mcp_config
+
 REPO = Path(__file__).resolve().parents[1]
 
 
 async def bench(out: Path) -> dict:
     """Run the two calls and return client and server timings."""
-    cfg = json.loads((REPO / ".mcp.json").read_text())["mcpServers"]["nvh-post"]
+    cfg = load_mcp_config()["mcpServers"]["nvh-post"]
     params = StdioServerParameters(
         command=cfg["command"], args=cfg["args"], env={"NVH_RUNS_ROOT": str(out)}, cwd=str(out)
     )

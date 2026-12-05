@@ -415,6 +415,55 @@ jacobian` without it.
     a false claim;
   - guard messages printed `{v:g}`.
 
+**Release prep (step 11, 2026-12-05):**
+
+- **`.mcp.json` is no longer committed.** It holds absolute paths of this
+  machine. `python scripts/write_mcp_config.py` writes it with the running
+  interpreter. Without the file, `config.load_mcp_config()` falls back to
+  `default_mcp_config()` (`sys.executable` + this checkout). Tests and bench
+  scripts use the loader. `.mcp.json.example` shows the layout.
+- **No machine paths in tracked data.** `export_parquet(..., strip_root=REPO)`
+  rewrites absolute paths as repo-relative ones.
+  - DuckDB writes JSON records as the Arrow `json` extension type with
+    escaped backslashes. `relativize_paths` handles both plain strings and
+    the extension storage.
+  - `isinstance(t, pa.ExtensionType)` is False for the built-in `JsonType`;
+    use `pa.BaseExtensionType`.
+  - The transcripts, the benchmark result copies and the notebook output were
+    cleaned the same way.
+  - Git history still holds the old paths and the author email: decide
+    before publishing (fresh orphan history or `git filter-repo`).
+- **CI venv (no conda).** `requirements-ci.txt` pins the conda versions.
+  - Torch CPU comes from the PyTorch CPU index.
+  - Tested in a pip venv at `E:\venvs\nvh-ci` (system Python 3.11.9, pip
+    cache `E:\pip-cache`), in a clean copy of the tracked files without
+    `runs/` (`E:\nvh-ci-check`).
+  - Selection: `-m "not freecad and not gmsh and not ccx and not solver and not live"`.
+- **Test markers added:**
+  - two `test_pipeline` validation tests import the mesher (`gmsh`);
+  - the bare-interpreter PATH test needs the conda layout (`ccx`);
+  - the MCP error-path test needs Gmsh;
+  - the registry verification test now skips without the baseline run folder,
+    because other tests create `runs/nvh.duckdb`, so its existence proves
+    nothing.
+- **PATH test:** split on `os.pathsep`. `C:\...` contains `:`, which breaks a
+  Linux split.
+- **Demo material:**
+  - `scripts/make_showcase.py` (mode 1 side by side, MAC, 1200 x 627 hero)
+    reads the existing run folders, with no FE;
+  - `scripts/make_demo_gif.py` replays a committed transcript as a terminal
+    GIF; asciinema / agg are not installed on this machine;
+  - `scripts/gen_tool_reference.py` writes `docs/mcp_tools.md` from the
+    servers (`mcp.Client(server)` in-process; tool schema attribute is
+    `input_schema` in mcp 2.x).
+- **MkDocs:** `mkdocs build --strict` passes. Mermaid via
+  `pymdownx.superfences` custom fence. Links into the repo outside `docs/`
+  are reported at INFO (`validation:` block). `docs/interview_notes.md` is
+  excluded from the site. Material 9.8.2 prints an end-of-life banner
+  (`NO_MKDOCS_2_WARNING=1` silences it).
+- **No `gh` CLI on this machine.** Creating the GitHub repo and the first push
+  need the user.
+
 ## Unit system
 
 Consistent units everywhere: **mm, tonne (t), s, N, MPa**.
@@ -481,7 +530,8 @@ the command that produced it and the run directory.
     scripted non-LLM optimiser as the baseline (instead of agent without
     surrogate). (done)
 11. **Docs, CI and release** -- MkDocs site, GitHub Actions (ruff, pytest
-    without heavy tools), demo notebook, final write-up with measured results.
+    without heavy tools), demo notebook, final write-up with measured results (done: README, docs site,
+    CI, demo figures, LinkedIn and CV material; v1.0 tag after CI passes on GitHub)
 
 ## Results log
 
@@ -813,3 +863,22 @@ Verdict:
   targets well beyond 10 % of a short search's best.
 - **The a3 leak is fixed for future runs.** The skill notes now give
   limits without design parameters; a3 was not rerun.
+
+Step 11 release prep. Code: the working tree on top of 1b4c92d that became
+the step-11 commit ("docs: readme, demo, docs site, linkedin and cv
+material"). No new FE runs and no model calls: the figures read existing run
+folders and committed transcripts. "CI selection" =
+`-m "not freecad and not gmsh and not ccx and not solver and not live"` in a
+pip venv without FreeCAD, Gmsh, ccx or PyVista, run in a clean copy of the
+tracked files (no `runs/`), on Windows; the Ubuntu run on GitHub is pending.
+
+```
+2026-12-05 | 1b4c92d+step-11 | python -m pytest (conda env) | - | tests = 370 passed, 1 skipped (live), 267.45 [s]
+2026-12-05 | 1b4c92d+step-11 | python -m pytest -m "<CI selection>" (pip venv, clean copy) | E:\nvh-ci-check | tests = 287 passed, 5 skipped, 20 deselected, 107.28 [s]
+2026-12-05 | 1b4c92d+step-11 | mkdocs build --strict | site/ (scratch) | build ok, 0 warnings, 11 nav pages
+2026-12-05 | 1b4c92d+step-11 | python scripts/make_showcase.py | docs/img | default modal-0bb46087782c f1 = 261.54 [Hz], mass = 0.42159 [kg]; best walls >= 2 mm design modal-ae5a61c972e4 (base 6.4, web 2.0, 1 rib x 2.0, rhr 0.95, no lip, fillet 1.0) f1-f6 = 730.43, 931.34, 1125.19, 1578.74, 3365.73, 3611.80 [Hz], mass = 0.42142 [kg] (-0.042 %), labels 1-6 = fore_aft_1, torsion_z_1, lateral_1, fore_aft_2, torsion_z_2, local_web_1
+2026-12-05 | 1b4c92d+step-11 | python scripts/make_showcase.py | docs/img/mac_default_vs_optimised.png | MAC tracking default -> walls >= 2 mm design, modes 1-6: 1->1 (0.990), 2->3 (0.804, switched), 3->4 (0.498, no good match), 4->2 (0.740, switched), 5->6 (0.323, no good match), 6->5 (0.083, no good match)
+2026-12-05 | 1b4c92d+step-11 | python scripts/make_showcase.py; python scripts/make_demo_gif.py | docs/img | hero_linkedin.png 1200 x 627 px; demo_study.gif 22 frames, 0.28 MB (replay of study-20261204-194234-c429); 4 new images 812 KB total
+2026-12-05 | 1b4c92d+step-11 | python scripts/gen_tool_reference.py | docs/mcp_tools.md | 5 servers, 15 tools
+2026-12-05 | 1b4c92d+step-11 | git count-objects -vH | .git | repository objects 17.92 MiB before step 11; largest blobs models/surrogate-v2/model.joblib 5.08 MB, models/surrogate-v1/model.joblib 3.54 MB, 3 example report.html 1.80-1.86 MB each
+```

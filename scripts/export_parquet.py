@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=default_db_path(default_root()))
     parser.add_argument("--out", type=Path, default=REPO / "data" / "exports")
     args = parser.parse_args()
-    counts = export_parquet(args.db, args.out)
+    counts = export_parquet(args.db, args.out, strip_root=REPO)  # no machine paths in git
     print(json.dumps({"db": str(args.db), "out": str(args.out), "rows": counts}, indent=2))
 
 

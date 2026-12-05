@@ -1,0 +1,19 @@
+# Light test environment for CI (no FreeCAD, Gmsh, CalculiX or PyVista).
+# Versions follow the conda environment (environment.yml) on the dev machine.
+# Tests that need the heavy tools are marked (freecad, gmsh, ccx, solver, render)
+# and skipped; see .github/workflows/ci.yml.
+numpy==2.4.6
+scipy==1.17.1
+pandas==3.1.2
+pyarrow==26.0.1
+duckdb==2.0.1
+jinja2==3.1.6
+jsonschema==4.26.0
+pyyaml==6.0.3
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+mcp==2.3.0
+claude-agent-sdk==0.2.189
+pytest==9.2.0
+ruff==0.17.6

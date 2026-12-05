@@ -5,7 +5,7 @@ import pytest
 
 from nvh_agent.cad.params import PARAM_RANGES
 from nvh_agent.data.duckdb_registry import DuckDbRegistry, default_db_path, migrate_json
-from nvh_agent.data.export import export_parquet
+from nvh_agent.data.export import export_parquet, relativize_paths
 from nvh_agent.registry import JsonRegistry
 
 DESIGN = {
@@ -143,3 +143,21 @@ def test_default_db_path(tmp_path, monkeypatch) -> None:
 def test_export_missing_db(tmp_path) -> None:
     with pytest.raises(FileNotFoundError, match="no DuckDB registry"):
         export_parquet(tmp_path / "nope.duckdb", tmp_path)
+
+
+def test_relativize_paths_plain_and_json(tmp_path) -> None:
+    pa = pytest.importorskip("pyarrow")
+    pq = pytest.importorskip("pyarrow.parquet")
+    root = r"X:\some dir\repo"
+    plain = root + r"\runs\mcp\a.inp"
+    record = r'{"step_path": "X:\\some dir\\repo\\runs\\b.step"}'  # JSON-escaped
+    tab = pa.table({"p": [plain, "keep"], "n": [1, 2],
+                    "j": pa.array([record, "{}"], type=pa.json_())})  # fmt: skip
+    f = tmp_path / "t.parquet"
+    pq.write_table(tab, f)
+    assert relativize_paths(f, root) is True
+    out = pq.read_table(f)
+    assert out["p"].to_pylist() == [r"runs\mcp\a.inp", "keep"]
+    assert out["j"].to_pylist()[0] == r'{"step_path": "runs\\b.step"}'
+    assert out["n"].to_pylist() == [1, 2]
+    assert relativize_paths(f, root) is False

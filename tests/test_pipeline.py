@@ -1,6 +1,7 @@
 """Tool-layer unit tests that need no FreeCAD, Gmsh or ccx (fixture records)."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -67,6 +68,7 @@ def test_design_id_is_a_stable_content_hash() -> None:
     assert pipeline.mesh_id(a, 3.0) == pipeline.mesh_id(a, 3) != pipeline.mesh_id(a, 2.0)
 
 
+@pytest.mark.gmsh  # pipeline.mesh_design imports the mesher (gmsh)
 def test_missing_ids_name_the_kind(ws) -> None:
     with pytest.raises(InvalidInputError, match="unknown design id 'design-nope'"):
         pipeline.mesh_design("design-nope", ws=ws)
@@ -78,6 +80,7 @@ def test_missing_ids_name_the_kind(ws) -> None:
         pipeline.estimate_cost("mesh-nope", ws=ws)
 
 
+@pytest.mark.gmsh
 def test_ranges_are_checked_before_lookup(ws) -> None:
     with pytest.raises(InvalidInputError, match=r"element_size_mm=0.2 out of range \[1.0, 10.0\]"):
         pipeline.mesh_design("design-x", 0.2, ws=ws)
@@ -251,11 +254,13 @@ def test_knowledge_resources_exist() -> None:
 def test_env_paths_put_conda_dirs_first() -> None:
     dirs = env_path_dirs()
     assert dirs and all(Path(d).is_dir() for d in dirs)
-    env = env_with_conda_paths({"PATH": r"C:\Windows\system32"})
-    parts = env["PATH"].split(";" if ";" in env["PATH"] else ":")
-    assert parts[0] == str(dirs[0]) and parts[-1] == r"C:\Windows\system32"
+    system = r"C:\Windows\system32" if os.name == "nt" else "/usr/bin"
+    env = env_with_conda_paths({"PATH": system})
+    parts = env["PATH"].split(os.pathsep)
+    assert parts[0] == str(dirs[0]) and parts[-1] == system
 
 
+@pytest.mark.ccx  # needs the conda env layout and ccx
 def test_bare_interpreter_with_minimal_path_imports_cleanly(tmp_path) -> None:
     """MCP clients start python.exe without `conda activate`: numpy MKL and ccx must load."""
     import os
