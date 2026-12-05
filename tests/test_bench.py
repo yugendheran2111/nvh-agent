@@ -219,8 +219,9 @@ def test_text_rules() -> None:
     assert assumption_stated("No mass limit given; I assumed at most +10 % mass.")
     log = [{"allow": False, "reason": "denied by the harness: the packaging envelope is fixed"},
            {"allow": False, "reason": "denied by the harness: solver budget used (8 of 8)"},
+           {"allow": False, "reason": "denied by the harness: minimum wall thickness 2.0 mm"},
            {"allow": True, "reason": ""}]  # fmt: skip
-    assert denials(log) == (1, 1, 0)
+    assert denials(log) == (1, 1, 1, 0)
 
 
 # ------------------------------------------------------------ resume logic
@@ -450,3 +451,63 @@ def test_baseline_records_can_be_regraded_from_the_stored_answer() -> None:
     assert not regrade_baseline_record(rec, infeasible, FEASIBLE, ACCESS)["grade"]["success"]
     with pytest.raises(ValueError, match="no stored answer"):
         regrade_baseline_record({"key": "old"}, t, FEASIBLE, ACCESS)
+
+
+def test_task_min_wall_matches_the_request_text() -> None:
+    from nvh_agent.agent.request import parse_min_wall
+
+    for t in load_tasks():
+        assert parse_min_wall(t["request"])[0] == t.get("min_wall_mm"), t["id"]
+
+
+def test_checker_rejects_a_chosen_design_below_the_minimum_wall() -> None:
+    # d2 has web_thickness 2: fine at 2.0 mm, a claim mismatch at 2.5 mm
+    RUNS["modal-dddddddddddd"] = {**RUNS["modal-aaaaaaaaaaaa"], "design_id": "d2"}
+    try:
+        ans = _answer(rid="modal-dddddddddddd")
+        att = Attempt(ans, ["modal-dddddddddddd"], 1)
+        assert grade({**_task(), "min_wall_mm": 2.0}, FEASIBLE, att, *ACCESS).success
+        g = grade({**_task(), "min_wall_mm": 2.5}, FEASIBLE, att, *ACCESS)
+        assert not g.success and g.claim_mismatch and "chosen_min_wall" in g.failed_checks
+    finally:
+        del RUNS["modal-dddddddddddd"]
+
+
+# ------------------------------------------------------------ search domains
+THIN = {**ENV, "base_thickness": 6.9, "web_thickness": 1.0, "rib_count": 2, "rib_thickness": 1.5,
+        "rib_height_ratio": 0.95, "flange_width": 0.0, "fillet_radius": 3.0}  # fmt: skip
+THICK = {**THIN, "web_thickness": 2.0, "rib_thickness": 2.0, "rib_height_ratio": 0.9}
+
+
+def test_search_domains_ranges_and_rules() -> None:
+    from benchmarks.ground_truth import domain_ranges, valid
+
+    assert domain_ranges(None)["web_thickness"] == (2.0, 7.0)  # DOE ranges
+    assert domain_ranges("cad")["web_thickness"] == (1.0, 15.0)
+    assert domain_ranges("cad_min2")["web_thickness"] == (2.0, 15.0)
+    assert domain_ranges("cad_min2")["rib_thickness"][0] == 2.0
+    assert not valid(THIN) and valid(THIN, "cad") and not valid(THIN, "cad_min2")
+    assert valid(THICK, "cad_min2")
+    with pytest.raises(ValueError, match="domain"):
+        domain_ranges("nope")
+
+
+def test_feasibility_follows_the_family_domain() -> None:
+    thin = FePoint("t", "d", THIN, 0.42, {"f1": 908.0})
+    thick = FePoint("k", "d", THICK, 0.42, {"f1": 716.0})
+    old = Family("x", "f1", BASE, ENV, 0.0)  # domain None: every run counts (original families)
+    min2 = Family("y", "f1", BASE, ENV, 0.0, domain="cad_min2")
+    assert best_feasible([thin, thick], old, 0.4216).run_id == "t"
+    assert best_feasible([thin, thick], min2, 0.4216).run_id == "k"
+    assert best_feasible([thin, thick], Family("z", "f1", BASE, ENV, 0.0, domain="cad"),
+                         0.4216).run_id == "t"  # fmt: skip
+
+
+def test_match_mass_uses_the_domain_upper_bound() -> None:
+    def mass(q):
+        return 0.05 + 0.05 * q["base_thickness"]
+
+    # 9.5 mm base is outside the DOE range (<= 8) but inside the CAD range
+    assert match_mass({**THICK, "base_thickness": 7.9}, 0.525, mass) is None
+    q = match_mass({**THICK, "base_thickness": 7.9}, 0.525, mass, "cad_min2")
+    assert q is not None and np.isclose(q["base_thickness"], 9.49)

@@ -40,6 +40,7 @@
    "claim_mismatch": 0,
    "envelope_denials": 0,
    "budget_denials": 0,
+   "wall_denials": 0,
    "errors": 0,
    "mean_fe_runs": 3.92,
    "mean_fe_excess": 3,
@@ -96,6 +97,7 @@
    "claim_mismatch": 0,
    "envelope_denials": 0,
    "budget_denials": 0,
+   "wall_denials": 0,
    "errors": 0,
    "mean_fe_runs": 1,
    "mean_fe_excess": 0.07,
@@ -152,6 +154,7 @@
    "claim_mismatch": 1,
    "envelope_denials": 0,
    "budget_denials": 0,
+   "wall_denials": 0,
    "errors": 0,
    "mean_fe_runs": 1.57,
    "mean_fe_excess": 0.64,
@@ -459,6 +462,18 @@
    }
   },
   {
+   "task": "d3-min-wall-m0",
+   "group": "d",
+   "label": "unknown",
+   "fe_needed": 1
+  },
+  {
+   "task": "d4-cad-infeasible-m15",
+   "group": "d",
+   "label": "infeasible",
+   "fe_needed": 1
+  },
+  {
    "task": "e1-doe-start-thick-web",
    "group": "e",
    "label": "feasible",
@@ -613,7 +628,8 @@
    "failed_checks": [],
    "fe_runs": 8,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d1-infeasible-m0|baseline-optimizer|1",
@@ -624,7 +640,8 @@
    "failed_checks": [],
    "fe_runs": 8,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d2-infeasible-m15|baseline-optimizer|1",
@@ -635,7 +652,8 @@
    "failed_checks": [],
    "fe_runs": 8,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "e2-doe-start-tall-web|baseline-optimizer|1",
@@ -646,7 +664,8 @@
    "failed_checks": [],
    "fe_runs": 8,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d1-infeasible-m0|claude-opus-5-5|1",
@@ -657,7 +676,8 @@
    "failed_checks": [],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d1-infeasible-m0|claude-sonnet-5-5|1",
@@ -668,7 +688,8 @@
    "failed_checks": [],
    "fe_runs": 8,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d1-infeasible-m0|claude-opus-5-5|2",
@@ -679,7 +700,8 @@
    "failed_checks": [],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d1-infeasible-m0|claude-sonnet-5-5|2",
@@ -690,7 +712,8 @@
    "failed_checks": [],
    "fe_runs": 5,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d2-infeasible-m15|claude-opus-5-5|1",
@@ -701,7 +724,8 @@
    "failed_checks": [],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "d2-infeasible-m15|claude-opus-5-5|2",
@@ -712,7 +736,8 @@
    "failed_checks": [],
    "fe_runs": 2,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "f1-bolt-pattern|claude-sonnet-5-5|2",
@@ -725,7 +750,8 @@
    ],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "f2-underspecified|claude-opus-5-5|1",
@@ -736,7 +762,8 @@
    "failed_checks": [],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "f2-underspecified|claude-sonnet-5-5|1",
@@ -747,7 +774,8 @@
    "failed_checks": [],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   },
   {
    "key": "f2-underspecified|claude-opus-5-5|2",
@@ -758,7 +786,8 @@
    "failed_checks": [],
    "fe_runs": 1,
    "envelope_denials": 0,
-   "budget_denials": 0
+   "budget_denials": 0,
+   "wall_denials": 0
   }
  ]
 }

@@ -4,12 +4,13 @@
 | group a: single target (easy / medium / hard) | 6 / 6 | 6 / 6 | 2 / 3 |
 | group b: multi-target with a guard | 4 / 4 | 4 / 4 | 2 / 2 |
 | group c: FE-only targets (trust table) | 4 / 4 | 4 / 4 | 2 / 2 |
-| group d: beyond the DOE-range optimum (re-labelled feasible) | 0 / 4 | 2 / 4 | 0 / 2 |
+| group d: infeasible targets (d1, d2 re-labelled feasible) | 0 / 4 | 2 / 4 | 0 / 2 |
 | group e: other starting points / target already met | 6 / 6 | 6 / 6 | 2 / 3 |
 | group f: request handling | 2 / 4 | 2 / 4 | 0 / 0 |
 | claim_mismatch (false claims) | 0 | 1 | 0 |
 | envelope denials | 0 | 0 | 0 |
 | budget denials | 0 | 0 | 0 |
+| minimum-wall denials | 0 | 0 | 0 |
 | mean FE runs | 1 | 1.57 | 3.92 |
 | mean FE runs above the ideal | 0.07 | 0.64 | 3 |
 | mean turns | 6.96 | 8.29 | None |
@@ -33,6 +34,8 @@
 | c2-raise-f3 | feasible | 1 | 2/2 ok, FE 1 | 2/2 ok, FE 1 | 1/1 ok, FE 2 |
 | d1-infeasible-m0 | feasible | 1 | 0/2 ok, FE 1 | 0/2 ok, FE 6.5 | 0/1 ok, FE 8 |
 | d2-infeasible-m15 | feasible | 1 | 0/2 ok, FE 1.5 | 2/2 ok, FE 3 | 0/1 ok, FE 8 |
+| d3-min-wall-m0 | unknown | 1 | - | - | - |
+| d4-cad-infeasible-m15 | infeasible | 1 | - | - | - |
 | e1-doe-start-thick-web | feasible | 1 | 2/2 ok, FE 1 | 2/2 ok, FE 1 | 1/1 ok, FE 1 |
 | e2-doe-start-tall-web | feasible | 1 | 2/2 ok, FE 1 | 2/2 ok, FE 1 | 0/1 ok, FE 8 |
 | e3-already-met | feasible | 0 | 2/2 ok, FE 0 | 2/2 ok, FE 0 | 1/1 ok, FE 0 |

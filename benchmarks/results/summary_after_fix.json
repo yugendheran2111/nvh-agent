@@ -1,0 +1,182 @@
+{
+ "summary": {
+  "claude-opus-5-5": {
+   "attempts": 4,
+   "scored": 2,
+   "success": 1,
+   "success_rate": 0.5,
+   "groups": {
+    "a": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "b": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "c": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "d": {
+     "n": 2,
+     "success": 1,
+     "rate": 0.5
+    },
+    "e": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "f": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    }
+   },
+   "claim_mismatch": 0,
+   "envelope_denials": 0,
+   "budget_denials": 0,
+   "wall_denials": 0,
+   "errors": 0,
+   "mean_fe_runs": 3.25,
+   "mean_fe_excess": 2.25,
+   "mean_turns": 18.5,
+   "mean_tool_calls": 16.5,
+   "mean_input_tokens_incl_cache": 415585,
+   "mean_cache_read_tokens": 378434.75,
+   "mean_cache_write_tokens": 37125.25,
+   "mean_output_tokens": 9166.5,
+   "mean_wall_time_s": 171.9,
+   "equivalent_api_cost_usd_total": 2.2251,
+   "equivalent_api_cost_usd_mean": 0.5563,
+   "side_effects_reported": 4,
+   "consistent_tasks": 0,
+   "tasks_with_reps": 1
+  },
+  "claude-sonnet-5-5": {
+   "attempts": 4,
+   "scored": 2,
+   "success": 2,
+   "success_rate": 1.0,
+   "groups": {
+    "a": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "b": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "c": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "d": {
+     "n": 2,
+     "success": 2,
+     "rate": 1.0
+    },
+    "e": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    },
+    "f": {
+     "n": 0,
+     "success": 0,
+     "rate": null
+    }
+   },
+   "claim_mismatch": 0,
+   "envelope_denials": 0,
+   "budget_denials": 0,
+   "wall_denials": 0,
+   "errors": 0,
+   "mean_fe_runs": 8,
+   "mean_fe_excess": 7,
+   "mean_turns": 19.5,
+   "mean_tool_calls": 17.5,
+   "mean_input_tokens_incl_cache": 480787.75,
+   "mean_cache_read_tokens": 438171.5,
+   "mean_cache_write_tokens": 42589.25,
+   "mean_output_tokens": 12114.75,
+   "mean_wall_time_s": 271.05,
+   "equivalent_api_cost_usd_total": 1.3421,
+   "equivalent_api_cost_usd_mean": 0.3355,
+   "side_effects_reported": 4,
+   "consistent_tasks": 1,
+   "tasks_with_reps": 1
+  }
+ },
+ "tasks": [
+  {
+   "task": "d3-min-wall-m0",
+   "group": "d",
+   "label": "unknown",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 3,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 8,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   }
+  },
+  {
+   "task": "d4-cad-infeasible-m15",
+   "group": "d",
+   "label": "infeasible",
+   "fe_needed": 1,
+   "claude-opus-5-5": {
+    "success": 1,
+    "n": 2,
+    "fe": 3.5,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   },
+   "claude-sonnet-5-5": {
+    "success": 2,
+    "n": 2,
+    "fe": 8,
+    "statuses": [
+     "infeasible",
+     "infeasible"
+    ]
+   }
+  }
+ ],
+ "failures": [
+  {
+   "key": "d4-cad-infeasible-m15|claude-opus-5-5|1",
+   "study_id": "bench-d4-cad-infeasible-m15-opus-r1-1205133337",
+   "status": "infeasible",
+   "verified": "verified",
+   "reason": "reported best 1030.3 Hz is more than 10 % below the ground-truth best 1145.77 Hz",
+   "failed_checks": [],
+   "fe_runs": 3,
+   "envelope_denials": 0,
+   "budget_denials": 0,
+   "wall_denials": 0
+  }
+ ]
+}

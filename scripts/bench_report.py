@@ -28,7 +28,9 @@ def main() -> None:
     gt = yaml.safe_load((REPO / "benchmarks" / "ground_truth.yaml").read_text(encoding="utf-8"))
     labels = gt["tasks"]
     tasks = load_tasks()
-    records = runner.read_results(runner.RESULTS)
+    all_records = runner.read_results(runner.RESULTS)
+    records = [r for r in all_records if not r.get("tag")]
+    tagged = [r for r in all_records if r.get("tag")]
     summary = report.summarise(records)
     rows = report.task_table(records, tasks, labels)
     fails = report.failures(records)
@@ -41,6 +43,16 @@ def main() -> None:
     search = json.loads((OUT / "ground_truth_search.json").read_text(encoding="utf-8"))
     best_all = {n: f.get("best_all_runs") for n, f in gt.get("families", {}).items()}
     report.plot_ground_truth(search, IMG / "bench_ground_truth.png", best_all)
+    if tagged:  # e.g. "after fix" runs: reported separately, never merged into the main table
+        tag_rows = report.task_table(tagged, [t for t in tasks if any(
+            r["task_id"] == t["id"] for r in tagged)], labels)  # fmt: skip
+        tag_summary = report.summarise(tagged)
+        tag_md = report.markdown_tables(tag_summary, tag_rows)
+        report.write_summary(OUT / "summary_after_fix.json", tag_summary, tag_rows,
+                             report.failures(tagged))  # fmt: skip
+        (OUT / "tables_after_fix.md").write_text(tag_md, encoding="utf-8")
+        tags = ", ".join(sorted({r["tag"] for r in tagged}))
+        md += f"\n## Tagged runs ({tags})\n\n" + tag_md
     print(md)
     print(f"{len(fails)} failed or mismatched attempts:")
     for f in fails:

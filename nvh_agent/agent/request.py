@@ -15,6 +15,9 @@ Recognised wording (case-insensitive), e.g.:
   ``band_avoid_hz`` (+ ``up_to_mode``).
 - ``envelope fixed`` / ``packaging envelope`` -> outer dimensions and bolt
   pattern fixed; ``outer dimensions fixed`` and ``bolt pattern fixed`` separately.
+- ``minimum wall thickness 2 mm``, ``min wall 2 mm``, ``wall thickness of at
+  least 2 mm``, ``walls >= 2 mm`` -> ``min_wall_mm`` (enforced by the guard on
+  base, web, rib and lip thickness / width).
 """
 
 from __future__ import annotations
@@ -49,11 +52,13 @@ class ParsedRequest:
     Attributes:
         targets: Target dict in the nvh-post format.
         fixed: Fixed parameter values (mm / count), at the baseline values.
+        min_wall_mm: Minimum wall thickness in mm, or None.
         notes: What was recognised, for the study log.
     """
 
     targets: dict[str, Any] = field(default_factory=dict)
     fixed: dict[str, float] = field(default_factory=dict)
+    min_wall_mm: float | None = None
     notes: list[str] = field(default_factory=list)
 
 
@@ -157,8 +162,30 @@ def parse_envelope(text: str, baseline: dict[str, Any] | None = None) -> tuple[d
     return fixed, notes
 
 
+def parse_min_wall(text: str) -> tuple[float | None, list[str]]:
+    """Minimum wall thickness in mm from request text (see module docstring).
+
+    Returns:
+        (min_wall_mm or None, notes).
+
+    """
+    t = " ".join(text.split())
+    m = re.search(
+        r"(?:min(?:imum)?\.?\s+wall(?:\s+thickness)?|walls?(?:\s+thickness(?:es)?)?\s*(?:of\s+)?"
+        r"(?:at\s+least|>=|=>|≥|no\s+thinner\s+than|not\s+below))\s*(?:of\s+|is\s+|=\s*)?"
+        + _NUM
+        + r"\s*mm",
+        t,
+        re.I,
+    )
+    if not m:
+        return None, []
+    return float(m.group(1)), [f"minimum wall {m.group(1)} mm from '{m.group(0)}'"]
+
+
 def parse_request(text: str, baseline: dict[str, Any] | None = None) -> ParsedRequest:
-    """Targets and envelope of a request."""
+    """Targets, envelope and minimum wall thickness of a request."""
     targets, n1 = parse_targets(text)
     fixed, n2 = parse_envelope(text, baseline)
-    return ParsedRequest(targets=targets, fixed=fixed, notes=n1 + n2)
+    min_wall, n3 = parse_min_wall(text)
+    return ParsedRequest(targets=targets, fixed=fixed, min_wall_mm=min_wall, notes=n1 + n2 + n3)

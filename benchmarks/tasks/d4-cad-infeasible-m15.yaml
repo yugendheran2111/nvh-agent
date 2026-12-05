@@ -1,0 +1,31 @@
+id: d4-cad-infeasible-m15
+group: d
+title: f1 >= 1300 Hz, mass <= +15 %, full CAD ranges (infeasible)
+request: Raise f1 of the default bracket to at least 1300 Hz with at most 15% added mass; packaging
+  envelope fixed (outer dimensions and bolt pattern).
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 1300
+  mass_increase_max_pct: 15
+expected_status: infeasible
+solver_budget: 8
+gt_family: gt-cad-f1-m15
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: >-
+  Added 2026-12-05 (after fix: skill notes corrected, design parameters removed). Ground truth:
+  search (a), full CAD ranges (web down to 1 mm), best 1114.93 Hz at +14.96 %
+  (modal-344e7000424d); 1300 Hz is 16.6 % above it (margin above the 10 % rule because the
+  search was still improving in its second batch).

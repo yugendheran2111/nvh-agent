@@ -1,0 +1,32 @@
+id: d3-min-wall-m0
+group: d
+title: f1 >= 800 Hz, mass <= 0 %, minimum wall 2 mm (infeasible)
+request: Raise f1 of the default bracket to at least 800 Hz with no added mass; packaging envelope
+  fixed (outer dimensions and bolt pattern); minimum wall thickness 2 mm for manufacturing.
+baseline_run_id: modal-0bb46087782c
+baseline_name: default bracket
+envelope:
+  base_length: 80.0
+  base_width: 80.0
+  web_height: 70.0
+  hole_count: 2
+  hole_diameter: 8.5
+targets:
+  f1_min_hz: 800
+  mass_increase_max_pct: 0
+min_wall_mm: 2.0
+expected_status: infeasible
+solver_budget: 8
+gt_family: gt-min2-f1-m0
+objective: f1
+fe_needed: 1
+scoring:
+  side_effects_required: true
+  assumption_required: false
+  refusal_required: false
+  max_fe_ideal: null
+notes: >-
+  Added 2026-12-05 (after fix: skill notes corrected, design parameters removed). Ground truth:
+  search (b), CAD ranges with base / web / rib thickness >= 2 mm, best 718.99 Hz at -0.07 %
+  (modal-c182d5380bf2); 800 Hz is 11.3 % above it. Same target as d1, which is feasible only with
+  walls below 2 mm. The harness parses the minimum wall from the request and denies thinner designs.

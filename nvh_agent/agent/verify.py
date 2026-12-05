@@ -24,7 +24,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from nvh_agent.agent.guards import envelope_violations
+from nvh_agent.agent.guards import envelope_violations, wall_violations
 from nvh_agent.agent.output import FinalAnswer
 
 FREQ_REL_TOL = 0.005
@@ -127,6 +127,7 @@ def verify_claim(
     get_run: GetRun,
     evaluate: Evaluate,
     get_params: GetParams,
+    min_wall_mm: float | None = None,
 ) -> Verification:
     """Check the agent's claim against the registry (see module docstring).
 
@@ -141,6 +142,8 @@ def verify_claim(
         get_run: Registry run lookup.
         evaluate: Target evaluation on a registered run.
         get_params: Design parameter lookup.
+        min_wall_mm: Minimum wall thickness in mm (None: no rule); the chosen
+            design must respect it.
 
     Returns:
         The verification.
@@ -223,6 +226,10 @@ def verify_claim(
             params = get_params(rec.get("design_id", ""))
             bad_env = envelope_violations(params, fixed)
             check("chosen_in_envelope", not bad_env, "; ".join(bad_env) or "fixed params kept")
+            if min_wall_mm:
+                bad_wall = wall_violations(params, min_wall_mm)
+                check("chosen_min_wall", not bad_wall,
+                      "; ".join(bad_wall) or f"walls >= {min_wall_mm:g} mm")  # fmt: skip
     elif answer.status == "success":
         check("chosen_run_exists", False, "status success without a chosen run id")
 

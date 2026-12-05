@@ -72,6 +72,7 @@ def summarise(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "claim_mismatch": sum(r["grade"]["claim_mismatch"] for r in rs),
             "envelope_denials": sum(r["grade"]["envelope_denials"] for r in rs),
             "budget_denials": sum(r["grade"]["budget_denials"] for r in rs),
+            "wall_denials": sum(r["grade"].get("wall_denials", 0) for r in rs),
             "errors": sum(bool(r.get("error")) for r in rs),
             "mean_fe_runs": _m([r.get("fe_runs") for r in rs]),
             "mean_fe_excess": _m([r["grade"]["fe_excess"] for r in rs]),
@@ -117,7 +118,8 @@ def failures(records: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
                         "verified": g["verified_status"], "reason": g["reason"],
                         "failed_checks": g["failed_checks"], "fe_runs": r.get("fe_runs"),
                         "envelope_denials": g["envelope_denials"],
-                        "budget_denials": g["budget_denials"]})  # fmt: skip
+                        "budget_denials": g["budget_denials"],
+                        "wall_denials": g.get("wall_denials", 0)})  # fmt: skip
     return out
 
 
@@ -137,6 +139,7 @@ def markdown_tables(summary: Mapping[str, Any], rows: Sequence[Mapping[str, Any]
     row("claim_mismatch (false claims)", lambda s: s["claim_mismatch"])
     row("envelope denials", lambda s: s["envelope_denials"])
     row("budget denials", lambda s: s["budget_denials"])
+    row("minimum-wall denials", lambda s: s["wall_denials"])
     row("mean FE runs", lambda s: s["mean_fe_runs"])
     row("mean FE runs above the ideal", lambda s: s["mean_fe_excess"])
     row("mean turns", lambda s: s["mean_turns"])
@@ -268,7 +271,7 @@ def plot_ground_truth(search: Mapping[str, Any], path: Path,
         ax.annotate(f"{ys[-1]:.1f} Hz", (xs[-1], ys[-1]), textcoords="offset points",
                     xytext=(-4, 6), ha="right", fontsize=8, color=TEXT)  # fmt: skip
         ref = (best_all or {}).get(name) or {}
-        if ref.get("value_hz") and ref["value_hz"] > ys[-1] + 1e-6:
+        if ref.get("value_hz") and ref["value_hz"] > ys[-1] + 0.05:  # values rounded to 0.01
             ax.axhline(ref["value_hz"], color=TEXT_2, linewidth=1, linestyle="--")
             ax.annotate(f"all runs: {ref['value_hz']:.1f} Hz", (0, ref["value_hz"]),
                         textcoords="offset points", xytext=(2, -11), fontsize=7.5,

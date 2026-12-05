@@ -74,6 +74,12 @@ def build_parser() -> argparse.ArgumentParser:
         "is removed from the CLI environment. api-key: ANTHROPIC_API_KEY from env or .env, "
         "billed per token",
     )
+    p.add_argument(
+        "--min-wall",
+        type=float,
+        default=None,
+        help="minimum wall thickness in mm (default: parsed from the request)",
+    )
     p.add_argument("--baseline-run", default=cfgmod.BASELINE_RUN_ID,
                    help="registered run to start from (default: the default bracket); the "
                    "envelope is fixed at its values")  # fmt: skip
@@ -99,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
         approve_above=args.approve_above, dry_run=args.dry_run, targets=targets,
         fixed=dict(args.fix), auth=args.auth, study_id=args.study_id,
         baseline_run_id=args.baseline_run,
+        min_wall_mm=args.min_wall,
     )  # fmt: skip
     try:
         cfgmod.auth_env(cfg.auth)

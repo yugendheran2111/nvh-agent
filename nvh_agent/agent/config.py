@@ -90,6 +90,8 @@ class StudyConfig:
         baseline_run_id: Registered run the study starts from (default: the
             default bracket). The envelope is fixed at this design's values and
             mass changes are relative to it.
+        min_wall_mm: Minimum wall thickness in mm, overriding the one parsed from
+            the request (None: use the parsed value, if any).
     """
 
     request: str
@@ -105,6 +107,7 @@ class StudyConfig:
     auth: str = DEFAULT_AUTH
     study_id: str | None = None
     baseline_run_id: str = BASELINE_RUN_ID
+    min_wall_mm: float | None = None
 
 
 def read_dotenv(path: Path = DOTENV) -> dict[str, str]:

@@ -93,7 +93,8 @@ def study_config(
                        solver_budget=int(task["solver_budget"]), max_cost_usd=max_cost,
                        targets=dict(task["targets"]),
                        fixed={k: float(v) for k, v in task["envelope"].items()},
-                       baseline_run_id=task["baseline_run_id"], study_id=sid)  # fmt: skip
+                       baseline_run_id=task["baseline_run_id"], study_id=sid,
+                       min_wall_mm=task.get("min_wall_mm"))  # fmt: skip
 
 
 def run_agent_attempt(

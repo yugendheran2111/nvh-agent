@@ -15,8 +15,10 @@ relative to a baseline and optional FE-only guards such as
 3. **Candidates.** Local moves of the strongest levers around the best
    feasible FE points (single and paired moves, base thickness offsets, random
    perturbations; steps halve after a batch without improvement) plus the
-   global LHS envelope candidates. Every candidate passes the DOE design rules
-   and ranges.
+   global LHS envelope candidates. Every candidate lies in the family's
+   search domain (:func:`valid`): the DOE ranges and design rules (default),
+   the CAD parameter ranges (``cad``), or the CAD ranges with every wall
+   >= 2 mm (``cad_min2``).
 4. **Selection.** Rank by an upper confidence bound of the corrected
    objective, drop candidates whose predicted guards fail, compute the exact
    CAD mass (FreeCAD, no mesh) of the best ones, keep those under the cap,
@@ -58,6 +60,10 @@ KAPPA = 0.5
 MAX_CAD_EVALS = 60
 MIN_DISTANCE = 0.06  # scaled feature distance between designs of one batch / vs FE data
 MASS_CAP_REL = 1e-4  # match the cap to within 0.01 % from below
+#: Search domains (None = "doe", the original step-10 search).
+DOMAINS = (None, "doe", "cad", "cad_min2")
+#: Minimum wall of the ``cad_min2`` domain, mm (manufacturing constraint).
+MIN2_WALL_MM = 2.0
 
 
 @dataclass
@@ -74,6 +80,10 @@ class Family:
         fe_budget: FE runs this family may add.
         batch: FE runs per batch.
         description: Text for the report.
+        domain: Search domain (:data:`DOMAINS`). With None, candidates follow
+            the DOE ranges and every registered run in the envelope counts as
+            feasible (the original step-10 families); with a named domain only
+            runs inside it count.
     """
 
     name: str
@@ -85,6 +95,7 @@ class Family:
     fe_budget: int = 9
     batch: int = 3
     description: str = ""
+    domain: str | None = None
 
 
 @dataclass
@@ -146,8 +157,27 @@ def mass_cap(base_mass_kg: float, pct: float) -> float:
     return base_mass_kg * (1 + pct / 100.0)
 
 
+def in_domain(params: Mapping[str, Any], domain: str | None) -> bool:
+    """Does a registered design count for a family with this domain?
+
+    None and ``cad``: every registered design (the CAD already enforced its
+    ranges). ``doe``: inside the DOE ranges. ``cad_min2``: every wall >= 2 mm.
+    """
+    if domain in (None, "cad"):
+        return True
+    if domain == "doe":
+        return _in_ranges(params, domain_ranges("doe"))
+    if domain == "cad_min2":
+        from nvh_agent.agent.guards import wall_violations
+
+        return not wall_violations(params, MIN2_WALL_MM)
+    raise ValueError(f"unknown domain {domain!r}")
+
+
 def feasible(p: FePoint, fam: Family, cap_kg: float) -> bool:
-    """Mass under the cap (with the target module's 1e-9 tolerance) and every guard met."""
+    """In the family's domain, mass under the cap (1e-9 tolerance) and every guard met."""
+    if not in_domain(p.params, fam.domain):
+        return False
     if p.mass_kg > cap_kg * (1 + 1e-9):
         return False
     return all(p.values.get(g, -math.inf) >= lim * (1 - 1e-9) for g, lim in fam.guards.items())
@@ -243,16 +273,43 @@ def _round(p: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def valid(p: Mapping[str, Any]) -> bool:
-    """Inside the DOE ranges and levels and free of DOE design-rule problems."""
-    from nvh_agent.data.doe import DISCRETE, DOE_RANGES, doe_problems
+def domain_ranges(domain: str | None) -> dict[str, tuple[float, float]]:
+    """Continuous parameter ranges of a search domain (mm, ratio)."""
+    from nvh_agent.cad.params import PARAM_RANGES
+    from nvh_agent.data.doe import DOE_RANGES
 
-    for k, (lo, hi) in DOE_RANGES.items():
-        if not lo - 1e-9 <= float(p[k]) <= hi + 1e-9:
-            return False
+    if domain in (None, "doe"):
+        return dict(DOE_RANGES)
+    out = {k: PARAM_RANGES[k] for k in DOE_RANGES}
+    if domain == "cad_min2":
+        for k in ("base_thickness", "web_thickness", "rib_thickness"):
+            out[k] = (max(out[k][0], MIN2_WALL_MM), out[k][1])
+    elif domain != "cad":
+        raise ValueError(f"unknown domain {domain!r}")
+    return out
+
+
+def _in_ranges(p: Mapping[str, Any], ranges: Mapping[str, tuple[float, float]]) -> bool:
+    return all(lo - 1e-9 <= float(p[k]) <= hi + 1e-9 for k, (lo, hi) in ranges.items())
+
+
+def valid(p: Mapping[str, Any], domain: str | None = None) -> bool:
+    """Inside the domain's ranges and levels and free of design-rule problems.
+
+    The DOE domain (None / ``doe``) applies every DOE design rule. The CAD
+    domains drop ``fillet_vs_wall`` (fillet <= 2 x thinnest wall): 1 mm webs
+    with 3 mm fillets build, mesh and solve (step-10 studies and probe).
+    """
+    from nvh_agent.data.doe import DISCRETE, doe_problems
+
+    if not _in_ranges(p, domain_ranges(domain)):
+        return False
     if any(p[k] not in levels for k, levels in DISCRETE.items()):
         return False
-    return not doe_problems(dict(p))
+    problems = doe_problems(dict(p))
+    if domain not in (None, "doe"):
+        problems = [x for x in problems if not x.startswith("fillet_vs_wall")]
+    return not problems
 
 
 def _key(p: Mapping[str, Any]) -> str:
@@ -260,7 +317,11 @@ def _key(p: Mapping[str, Any]) -> str:
 
 
 def neighbours(
-    incumbent: Mapping[str, Any], fixed: Mapping[str, float], scale: float, rng: np.random.Generator
+    incumbent: Mapping[str, Any],
+    fixed: Mapping[str, float],
+    scale: float,
+    rng: np.random.Generator,
+    domain: str | None = None,
 ) -> list[dict[str, Any]]:
     """Local moves around one design (valid, rounded, unique)."""
     free_cont = [k for k in STEPS if k not in fixed]
@@ -268,7 +329,7 @@ def neighbours(
 
     def add(p: dict[str, Any]) -> None:
         q = _round(p)
-        if valid(q):
+        if valid(q, domain):
             out.setdefault(_key(q), q)
 
     moves: list[dict[str, Any]] = [dict(incumbent)]
@@ -307,7 +368,10 @@ def cad_mass_kg(params: Mapping[str, Any]) -> float:
 
 
 def match_mass(
-    params: Mapping[str, Any], cap_kg: float, mass_fn: Callable[[Mapping[str, Any]], float]
+    params: Mapping[str, Any],
+    cap_kg: float,
+    mass_fn: Callable[[Mapping[str, Any]], float],
+    domain: str | None = None,
 ) -> dict[str, Any] | None:
     """Raise or lower ``base_thickness`` so the CAD mass just meets the cap.
 
@@ -315,15 +379,14 @@ def match_mass(
     lands on the cap; the result is rounded down to 0.01 mm and checked.
 
     Returns:
-        The matched design, or None if it leaves the DOE range or rules.
+        The matched design, or None if it leaves the domain's ranges or rules.
 
     """
-    from nvh_agent.data.doe import DOE_RANGES
-
     p = dict(params)
     bt0 = float(p["base_thickness"])
     m0 = mass_fn(p)
-    bt1 = bt0 + 0.3 if bt0 + 0.3 <= DOE_RANGES["base_thickness"][1] else bt0 - 0.3
+    bt_hi = domain_ranges(domain)["base_thickness"][1]
+    bt1 = bt0 + 0.3 if bt0 + 0.3 <= bt_hi else bt0 - 0.3
     m1 = mass_fn({**p, "base_thickness": bt1})
     slope = (m1 - m0) / (bt1 - bt0)
     if slope <= 0:
@@ -332,7 +395,7 @@ def match_mass(
     bt = math.floor((bt0 + (goal - m0) / slope) * 100) / 100
     for _ in range(4):
         q = _round({**p, "base_thickness": bt})
-        if not valid(q):
+        if not valid(q, domain):
             return None
         if mass_fn(q) <= cap_kg:
             return q
@@ -340,14 +403,14 @@ def match_mass(
     return None
 
 
-def candidates_for(fixed: Mapping[str, float]) -> list[dict[str, Any]]:
+def candidates_for(fixed: Mapping[str, float], domain: str | None = None) -> list[dict[str, Any]]:
     """The global LHS envelope candidates of nvh-surrogate, rounded and re-checked."""
     from nvh_agent.surrogate.search import candidates
 
     out = {}
     for c in candidates(dict(fixed)):
         q = _round(dict(c))
-        if valid(q):
+        if valid(q, domain):
             out.setdefault(_key(q), q)
     return list(out.values())
 
@@ -396,7 +459,7 @@ def plan_batch(
                 key=lambda p: -p.values[fam.objective])  # fmt: skip
     pool: dict[str, dict[str, Any]] = {}
     for inc in ok[:3]:
-        for q in neighbours(inc.params, fam.fixed, scale, rng):
+        for q in neighbours(inc.params, fam.fixed, scale, rng, fam.domain):
             pool.setdefault(_key(q), q)
     for q in global_candidates:
         pool.setdefault(_key(q), q)
@@ -408,7 +471,8 @@ def plan_batch(
     m_pred = pred.median[:, pred.col("mass")]
     mean, sd = obj.predict(cands)
     score = mean + KAPPA * sd
-    keep = m_pred <= cap_kg * 1.03
+    # the surrogate is trained on the DOE ranges: screen mass loosely outside them
+    keep = m_pred <= cap_kg * (1.03 if fam.domain in (None, "doe") else 1.10)
     for g, lim in fam.guards.items():
         gm, gs = guards[g].predict(cands)
         keep &= gm - 0.5 * gs >= lim
@@ -422,17 +486,21 @@ def plan_batch(
             break
         q = cands[i]
         n_cad += 1
-        if mass_fn(q) > cap_kg:
+        over = mass_fn(q) > cap_kg
+        if over and (fam.domain in (None, "doe") or "base_thickness" in fam.fixed):
             continue
         if "base_thickness" not in fam.fixed:  # use the remaining mass for the base
-            matched = match_mass(q, cap_kg, mass_fn)
+            matched = match_mass(q, cap_kg, mass_fn, fam.domain)
             n_cad += 2
             if matched is not None:
                 mq, _ = obj.predict([matched])
                 ok_guard = all(guards[g].predict([matched])[0][0] >= lim
                                for g, lim in fam.guards.items())  # fmt: skip
-                if mq[0] > mean[i] and ok_guard:
+                # named domains: an over-cap candidate is thinned down to the cap
+                if (mq[0] > mean[i] or over) and ok_guard:
                     q = matched
+            if over and q is cands[i]:
+                continue
         f = encode([q])[0]
         near = [np.linalg.norm(f - x) for x in (*feats_chosen, *feats_seen)]
         if near and min(near) < MIN_DISTANCE:
@@ -473,7 +541,7 @@ def run_family(
     cap = mass_cap(base_mass_kg, fam.mass_increase_max_pct)
     st = state.families.setdefault(fam.name, {"batches": [], "scale": 1.0, "history": []})
     rng = np.random.default_rng(20261206 + sorted(state.families).index(fam.name))
-    glob = candidates_for(fam.fixed)
+    glob = candidates_for(fam.fixed, fam.domain)
     n_batches = fam.fe_budget // fam.batch
     points = envelope_points(registry, fam.fixed)
     # start = best known before this family's first batch (also on a resumed / replayed run)

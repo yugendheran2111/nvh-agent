@@ -502,5 +502,347 @@
   ],
   "n_envelope_points": 8,
   "wall_s": 1.8
+ },
+ "gt-cad-f1-m0": {
+  "family": {
+   "name": "gt-cad-f1-m0",
+   "objective": "f1",
+   "baseline_run_id": "modal-0bb46087782c",
+   "fixed": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5
+   },
+   "mass_increase_max_pct": 0.0,
+   "guards": {},
+   "fe_budget": 9,
+   "batch": 3,
+   "description": "max f1, mass <= +0 %, default envelope, full CAD ranges",
+   "domain": "cad"
+  },
+  "baseline_mass_kg": 0.4215938,
+  "mass_cap_kg": 0.421594,
+  "start": {
+   "run_id": "modal-c60c1f6fcc78",
+   "value": 908.33
+  },
+  "best": {
+   "run_id": "modal-e1830673aee3",
+   "design_id": "design-fc14ecd3e5e0",
+   "value_hz": 909.0,
+   "mass_kg": 0.42155,
+   "mass_change_pct": -0.01,
+   "guards_hz": {},
+   "f1_f6_hz": [
+    909.0,
+    1249.24,
+    1740.39,
+    1751.9,
+    2423.24,
+    2519.86
+   ],
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "base_thickness": 6.73,
+    "web_thickness": 1.0,
+    "rib_count": 3,
+    "rib_thickness": 1.25,
+    "rib_height_ratio": 0.95,
+    "flange_width": 0.0,
+    "hole_diameter": 8.5,
+    "hole_count": 2,
+    "fillet_radius": 3.0
+   }
+  },
+  "history": [
+   {
+    "batch": 1,
+    "value": 908.3261,
+    "run_id": "modal-c60c1f6fcc78"
+   },
+   {
+    "batch": 2,
+    "value": 908.3261,
+    "run_id": "modal-c60c1f6fcc78"
+   },
+   {
+    "batch": 3,
+    "value": 909.0018,
+    "run_id": "modal-e1830673aee3"
+   }
+  ],
+  "fe_points_added": [
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59
+  ],
+  "n_envelope_points": 177,
+  "wall_s": 126.9
+ },
+ "gt-cad-f1-m15": {
+  "family": {
+   "name": "gt-cad-f1-m15",
+   "objective": "f1",
+   "baseline_run_id": "modal-0bb46087782c",
+   "fixed": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5
+   },
+   "mass_increase_max_pct": 15.0,
+   "guards": {},
+   "fe_budget": 9,
+   "batch": 3,
+   "description": "max f1, mass <= +15 %, default envelope, full CAD ranges",
+   "domain": "cad"
+  },
+  "baseline_mass_kg": 0.4215938,
+  "mass_cap_kg": 0.484833,
+  "start": {
+   "run_id": "modal-7e3bbf522519",
+   "value": 1028.96
+  },
+  "best": {
+   "run_id": "modal-344e7000424d",
+   "design_id": "design-78c876ac4366",
+   "value_hz": 1114.93,
+   "mass_kg": 0.48467,
+   "mass_change_pct": 14.96,
+   "guards_hz": {},
+   "f1_f6_hz": [
+    1114.93,
+    1558.14,
+    1761.39,
+    1929.35,
+    2849.12,
+    2906.19
+   ],
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "base_thickness": 8.28,
+    "web_thickness": 1.0,
+    "rib_count": 3,
+    "rib_thickness": 1.25,
+    "rib_height_ratio": 0.83,
+    "flange_width": 0.0,
+    "hole_diameter": 8.5,
+    "hole_count": 2,
+    "fillet_radius": 3.0
+   }
+  },
+  "history": [
+   {
+    "batch": 1,
+    "value": 1103.703,
+    "run_id": "modal-3ac8ba86430d"
+   },
+   {
+    "batch": 2,
+    "value": 1114.932,
+    "run_id": "modal-344e7000424d"
+   },
+   {
+    "batch": 3,
+    "value": 1114.932,
+    "run_id": "modal-344e7000424d"
+   }
+  ],
+  "fe_points_added": [
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68
+  ],
+  "n_envelope_points": 186,
+  "wall_s": 122.5
+ },
+ "gt-min2-f1-m0": {
+  "family": {
+   "name": "gt-min2-f1-m0",
+   "objective": "f1",
+   "baseline_run_id": "modal-0bb46087782c",
+   "fixed": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5
+   },
+   "mass_increase_max_pct": 0.0,
+   "guards": {},
+   "fe_budget": 9,
+   "batch": 3,
+   "description": "max f1, mass <= +0 %, default envelope, CAD ranges, walls >= 2 mm",
+   "domain": "cad_min2"
+  },
+  "baseline_mass_kg": 0.4215938,
+  "mass_cap_kg": 0.421594,
+  "start": {
+   "run_id": "modal-574865df88c1",
+   "value": 716.16
+  },
+  "best": {
+   "run_id": "modal-c182d5380bf2",
+   "design_id": "design-45fe94834f57",
+   "value_hz": 718.99,
+   "mass_kg": 0.42132,
+   "mass_change_pct": -0.07,
+   "guards_hz": {},
+   "f1_f6_hz": [
+    718.99,
+    953.85,
+    1123.65,
+    1611.42,
+    3491.32,
+    3737.07
+   ],
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "base_thickness": 6.36,
+    "web_thickness": 2.03,
+    "rib_count": 1,
+    "rib_thickness": 2.0,
+    "rib_height_ratio": 0.94,
+    "flange_width": 0.0,
+    "hole_diameter": 8.5,
+    "hole_count": 2,
+    "fillet_radius": 3.13
+   }
+  },
+  "history": [
+   {
+    "batch": 1,
+    "value": 716.1615,
+    "run_id": "modal-574865df88c1"
+   },
+   {
+    "batch": 2,
+    "value": 718.9858,
+    "run_id": "modal-c182d5380bf2"
+   },
+   {
+    "batch": 3,
+    "value": 718.9858,
+    "run_id": "modal-c182d5380bf2"
+   }
+  ],
+  "fe_points_added": [
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75
+  ],
+  "n_envelope_points": 193,
+  "wall_s": 99.7
+ },
+ "gt-min2-f1-m15": {
+  "family": {
+   "name": "gt-min2-f1-m15",
+   "objective": "f1",
+   "baseline_run_id": "modal-0bb46087782c",
+   "fixed": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "hole_count": 2,
+    "hole_diameter": 8.5
+   },
+   "mass_increase_max_pct": 15.0,
+   "guards": {},
+   "fe_budget": 9,
+   "batch": 3,
+   "description": "max f1, mass <= +15 %, default envelope, CAD ranges, walls >= 2 mm",
+   "domain": "cad_min2"
+  },
+  "baseline_mass_kg": 0.4215938,
+  "mass_cap_kg": 0.484833,
+  "start": {
+   "run_id": "modal-b37461a03825",
+   "value": 858.07
+  },
+  "best": {
+   "run_id": "modal-8d73fce030b0",
+   "design_id": "design-35362b4fe525",
+   "value_hz": 876.67,
+   "mass_kg": 0.48454,
+   "mass_change_pct": 14.93,
+   "guards_hz": {},
+   "f1_f6_hz": [
+    876.67,
+    1013.23,
+    1444.29,
+    1626.26,
+    3615.73,
+    3674.17
+   ],
+   "params": {
+    "base_length": 80.0,
+    "base_width": 80.0,
+    "web_height": 70.0,
+    "base_thickness": 7.71,
+    "web_thickness": 2.0,
+    "rib_count": 1,
+    "rib_thickness": 2.43,
+    "rib_height_ratio": 0.85,
+    "flange_width": 0.0,
+    "hole_diameter": 8.5,
+    "hole_count": 2,
+    "fillet_radius": 3.35
+   }
+  },
+  "history": [
+   {
+    "batch": 1,
+    "value": 876.6688,
+    "run_id": "modal-8d73fce030b0"
+   },
+   {
+    "batch": 2,
+    "value": 876.6688,
+    "run_id": "modal-8d73fce030b0"
+   },
+   {
+    "batch": 3,
+    "value": 876.6688,
+    "run_id": "modal-8d73fce030b0"
+   }
+  ],
+  "fe_points_added": [
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84
+  ],
+  "n_envelope_points": 202,
+  "wall_s": 108.3
  }
 }

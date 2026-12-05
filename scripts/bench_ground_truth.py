@@ -50,6 +50,14 @@ def families(registry: object) -> list:
         Family("gt-f3-m0", "f3", DEFAULT_RUN, env, 0.0, fe_budget=9,
                description="max f3 (by index), mass <= 0 %, default envelope"),
     ]  # fmt: skip
+    for dom, tag, what in (
+        ("cad", "cad", "full CAD ranges"),
+        ("cad_min2", "min2", "CAD ranges, walls >= 2 mm"),
+    ):
+        for pct in (0.0, 15.0):
+            out.append(Family(f"gt-{tag}-f1-m{pct:g}", "f1", DEFAULT_RUN, env, pct, fe_budget=9,
+                              description=f"max f1, mass <= {pct:+g} %, default envelope, {what}",
+                              domain=dom))  # fmt: skip
     for pid in DOE_STARTS:
         point = registry.get("doe_point", pid)
         out.append(Family(f"gt-{pid}-f1-m0", "f1", point["run_id"],
@@ -116,7 +124,7 @@ def main() -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)  # fmt: skip
     p.add_argument("--jobs", type=int, default=3)
     p.add_argument("--threads", type=int, default=2)
-    p.add_argument("--only", action="append", help="family name(s)")
+    p.add_argument("--only", nargs="+", help="family name(s)")
     p.add_argument("--plan-only", action="store_true")
     p.add_argument("--label", action="store_true", help="label the tasks (no search)")
     p.add_argument("--label-all", action="store_true",
@@ -168,7 +176,7 @@ def main() -> None:
             pts = gt.envelope_points(reg, fam.fixed)
             t0 = time.perf_counter()
             batch = gt.plan_batch(fam, pts, cap, sur, 1.0, np.random.default_rng(0),
-                                  gt.candidates_for(fam.fixed))  # fmt: skip
+                                  gt.candidates_for(fam.fixed, fam.domain))  # fmt: skip
             print(f"{fam.name}: {len(pts)} points, cap {cap:.5f} kg, planned in "
                   f"{time.perf_counter() - t0:.1f} s:")  # fmt: skip
             for q in batch:

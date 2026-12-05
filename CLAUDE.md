@@ -373,12 +373,35 @@ jacobian` without it.
   optimum: 908.33 Hz at 0 % mass, 1028.96 Hz at +15 %. Both "infeasible"
   tasks were re-labelled feasible after the runs. Any new infeasible target
   needs a search over the CAD ranges first.
+- **Minimum wall (after-fix runs).** `parse_request` reads phrases such as
+  "minimum wall thickness 2 mm" into `min_wall_mm` (`StudyConfig.min_wall_mm`
+  and `--min-wall` override it). The PreToolUse guard denies CAD, mesh and FE
+  calls with base, web or rib thickness (with ribs) or flange_width (with a
+  lip) below it. `verify_claim` checks the chosen design
+  (`chosen_min_wall`), and the checker counts `wall_denials`. Task YAML:
+  `min_wall_mm`, which must match the request text (a test enforces this).
+  Witnesses ignore runs below it.
+- **Search domains.** `Family.domain`:
+  - None: the original DOE-range families, where every registered run counts;
+  - `cad`: the CAD parameter ranges;
+  - `cad_min2`: the CAD ranges with walls >= 2 mm.
+
+  The CAD domains drop the DOE `fillet_vs_wall` rule: 1 mm webs with 3 mm
+  fillets build, mesh and solve. Outside the DOE ranges, over-cap candidates
+  are thinned to the cap via the base thickness instead of being dropped;
+  without that, the min2 search planned nothing.
+- **Tags.** `run_benchmark.py --tag after-fix` marks records that ran after a
+  skill or harness change. `bench_report.py` keeps them out of the main
+  tables and writes `summary_after_fix.json` / `tables_after_fix.md`.
 - **Thin webs at the production mesh.** 3 mm C3D10 elements on a 1 mm web stay
   within 0.5 % of the 1.5 mm result for f1 (3 designs,
   `scripts/bench_mesh_check.py`).
-- **Skill notes leak answers.** `skills/notes/parameter_sensitivity.md` quotes
-  the 670.42 Hz design, which meets task a3. Its "800 Hz not reachable" line
-  is true only inside the DOE ranges.
+- **Skill notes leaked answers.** `skills/notes/parameter_sensitivity.md`
+  quoted the 670.42 Hz design, which meets task a3, and claimed "800 Hz not
+  reachable" (true only inside the DOE ranges). Both were fixed on 2026-12-05:
+  the notes now give limit values only, with no design parameters or run ids.
+  Keep it that way: check every new benchmark target against the designs the
+  skills name.
 - **Do not open DuckDB from a second process during a benchmark.**
   `bench_ground_truth.py --label-all` reads every run: run it only after the
   studies end. `bench_report.py` reads only `results.jsonl` and is safe at any

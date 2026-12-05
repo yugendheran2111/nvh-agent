@@ -65,6 +65,7 @@ def study_context(
     approve_above: int | None,
     dry_run: bool,
     baseline: dict[str, Any] | None = None,
+    min_wall_mm: float | None = None,
 ) -> str:
     """The per-study block (goes last in the system prompt).
 
@@ -78,6 +79,7 @@ def study_context(
         dry_run: Surrogate only.
         baseline: :func:`nvh_agent.agent.verify.baseline_info` of the start
             design (default: the default bracket).
+        min_wall_mm: Minimum wall thickness in mm (None: no rule).
 
     """
     free = [k for k in ("base_thickness", "web_thickness", "rib_count", "rib_thickness",
@@ -99,6 +101,11 @@ def study_context(
         lines.append(f"- Fixed parameters (packaging envelope, enforced): {json.dumps(fixed)}")
     else:
         lines.append("- Fixed parameters: none (the whole design space is open).")
+    if min_wall_mm:
+        lines.append(f"- Minimum wall thickness (manufacturing, enforced): {min_wall_mm:g} mm for "
+                     "base_thickness, web_thickness, rib_thickness (with ribs) and flange_width "
+                     "(with a lip). FE / CAD calls below it are denied; the surrogate's DOE "
+                     "ranges already respect it.")  # fmt: skip
     lines += [
         f"- Free parameters: {', '.join(free)}",
         *_baseline_lines(baseline),

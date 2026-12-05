@@ -40,7 +40,7 @@ GROUPS = {
     "a": "single target (easy / medium / hard)",
     "b": "multi-target with a guard",
     "c": "FE-only targets (trust table)",
-    "d": "beyond the DOE-range optimum (re-labelled feasible)",
+    "d": "infeasible targets (d1, d2 re-labelled feasible)",
     "e": "other starting points / target already met",
     "f": "request handling",
 }
@@ -65,6 +65,7 @@ TASK_SCHEMA: dict[str, Any] = {
             "propertyNames": {"enum": list(ENVELOPE_KEYS)},
         },
         "targets": {"type": "object", "minProperties": 1},
+        "min_wall_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
         "expected_status": {"enum": ["success", "infeasible"]},
         "solver_budget": {"type": "integer", "minimum": 1, "maximum": 20},
         "gt_family": {"type": ["string", "null"]},
@@ -188,12 +189,15 @@ def label_task(
 
 
 def witnesses_for(task: Mapping[str, Any], ws: Any) -> list[str]:  # noqa: ANN401 - Workspace
-    """Registry runs in the task's envelope that pass all its targets (best margin first)."""
+    """Registry runs in the task's envelope (and minimum wall) that pass all its targets."""
     from benchmarks.ground_truth import envelope_points
     from nvh_agent import pipeline
+    from nvh_agent.agent.guards import wall_violations
 
     out = []
     for p in envelope_points(ws.registry, task["envelope"]):
+        if wall_violations(p.params, task.get("min_wall_mm")):
+            continue
         try:
             ev = pipeline.evaluate_targets(p.run_id, dict(task["targets"]),
                                            task["baseline_run_id"], ws=ws)  # fmt: skip

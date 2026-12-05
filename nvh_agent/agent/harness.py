@@ -356,21 +356,24 @@ async def run_study(
     parsed = parse_request(cfg.request, base_info.get("params"))
     targets = dict(cfg.targets) if cfg.targets is not None else parsed.targets
     fixed = {**parsed.fixed, **cfg.fixed}
+    min_wall = cfg.min_wall_mm if cfg.min_wall_mm is not None else parsed.min_wall_mm
     from nvh_agent.surrogate.search import ENVELOPE_FIXED
 
     design_lookup, mesh_lookup = lookups or registry_lookups()
     guard = StudyGuard(fixed=fixed, budget=0 if cfg.dry_run else cfg.solver_budget,
                        approve_above=cfg.approve_above, dry_run=cfg.dry_run, approver=approver,
                        design_lookup=design_lookup, mesh_lookup=mesh_lookup,
-                       search_default_fixed=dict(ENVELOPE_FIXED))  # fmt: skip
+                       search_default_fixed=dict(ENVELOPE_FIXED),
+                       min_wall_mm=min_wall)  # fmt: skip
     context = study_context(study_id, cfg.request, targets, fixed, guard.budget,
-                            cfg.approve_above, cfg.dry_run, base_info)  # fmt: skip
+                            cfg.approve_above, cfg.dry_run, base_info, min_wall)  # fmt: skip
     system_prompt = build_system_prompt(context)
     (out_dir / "system_prompt.md").write_text(system_prompt, encoding="utf-8")
     header = {"study_id": study_id, "request": cfg.request, "model": cfg.model,
               "effort": cfg.effort, "targets": targets, "fixed_params": fixed,
               "parse_notes": parsed.notes, "solver_budget": guard.budget,
-              "dry_run": cfg.dry_run, "auth": cfg.auth, "baseline_run_id": base_id}  # fmt: skip
+              "dry_run": cfg.dry_run, "auth": cfg.auth, "baseline_run_id": base_id,
+              "min_wall_mm": min_wall}  # fmt: skip
     echo(f"study {study_id}: targets {json.dumps(targets)}, fixed {json.dumps(fixed)}, "
          f"solver budget {guard.budget}")  # fmt: skip
 
@@ -422,6 +425,7 @@ async def run_study(
             v = verify_claim(
                 answer, targets, fixed, base_id, rec.study_runs,
                 guard.fe_calls, guard.budget, get_run, evaluate, get_params,
+                min_wall_mm=min_wall,
             )  # fmt: skip
         except Exception as exc:  # noqa: BLE001 - verification failure is a result too
             v = Verification(

@@ -2,8 +2,13 @@
 
 import asyncio
 
-from nvh_agent.agent.guards import StudyGuard, envelope_violations, search_violations
-from nvh_agent.agent.request import parse_request
+from nvh_agent.agent.guards import (
+    StudyGuard,
+    envelope_violations,
+    search_violations,
+    wall_violations,
+)
+from nvh_agent.agent.request import parse_min_wall, parse_request
 
 ENV = {"base_length": 80.0, "base_width": 80.0, "web_height": 70.0, "hole_count": 2,
        "hole_diameter": 8.5}  # fmt: skip
@@ -105,3 +110,51 @@ def test_parse_study_requests() -> None:
     e = parse_request("f2 at most 600 Hz, no added mass, outer dimensions fixed")
     assert e.targets == {"f2_max_hz": 600, "mass_increase_max_pct": 0}
     assert set(e.fixed) == {"base_length", "base_width", "web_height"}
+
+
+# ------------------------------------------------------------- minimum wall
+def test_min_wall_is_parsed_from_the_request() -> None:
+    for text, want in [
+        ("Raise f1; minimum wall thickness 2 mm for manufacturing.", 2.0),
+        ("min wall 2.5 mm, envelope fixed", 2.5),
+        ("keep the wall thickness of at least 2 mm", 2.0),
+        ("walls >= 1.5 mm", 1.5),
+        ("Raise f1 to at least 350 Hz with at most 15% added mass", None),
+    ]:
+        assert parse_min_wall(text)[0] == want, text
+    pr = parse_request("f1 >= 900 Hz, no added mass, envelope fixed, minimum wall thickness 2 mm")
+    assert pr.min_wall_mm == 2.0 and pr.targets == {"f1_min_hz": 900, "mass_increase_max_pct": 0}
+
+
+def test_wall_violations_skip_absent_ribs_and_lip() -> None:
+    assert wall_violations({"web_thickness": 1.0}, 2.0) == ["web_thickness=1.0 < 2.0 mm"]
+    assert wall_violations({"rib_count": 0, "rib_thickness": 1.0, "flange_width": 0.0}, 2.0) == []
+    assert wall_violations({"rib_thickness": 1.5}, 2.0) == ["rib_thickness=1.5 < 2.0 mm"]
+    assert wall_violations({"web_thickness": 1.0}, None) == []
+    assert wall_violations({}, 2.0) == []  # the default bracket respects 2 mm
+
+
+def test_min_wall_hook_denies_thin_designs_and_does_not_count_them() -> None:
+    designs = {"d-thin": {**ENV, "web_thickness": 1.0}}
+    meshes = {"m-thin": "d-thin"}
+    guard = StudyGuard(fixed=ENV, budget=8, min_wall_mm=2.0, design_lookup=designs.get,
+                       mesh_lookup=meshes.get)  # fmt: skip
+    d = _hook(guard, EVAL, {"params": {**ENV, "web_thickness": 1.0, "base_thickness": 7.0}})
+    assert d["permissionDecision"] == "deny"
+    assert (
+        "minimum wall thickness 2.0 mm (web_thickness=1.0 < 2.0 mm)"
+        in d["permissionDecisionReason"]
+    )
+    assert _hook(guard, RUN, {"mesh_id": "m-thin"})["permissionDecision"] == "deny"
+    assert (
+        _hook(guard, "mcp__nvh-mesh__mesh_design", {"design_id": "d-thin"})["permissionDecision"]
+        == "deny"
+    )
+    assert guard.fe_calls == 0
+    ok = _hook(guard, EVAL, {"params": {**ENV, "web_thickness": 2.0, "base_thickness": 7.0}})
+    assert ok["permissionDecision"] == "allow" and guard.fe_calls == 1
+    # without the rule the thin design is allowed
+    free = StudyGuard(fixed=ENV, budget=8)
+    assert _hook(free, EVAL, {"params": {**ENV, "web_thickness": 1.0}})["permissionDecision"] == (
+        "allow"
+    )

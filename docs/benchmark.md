@@ -4,6 +4,10 @@ This page shows how well the NVH agent (step 9 harness) solves 14 bracket design
 models were tested, `claude-opus-5-5` and `claude-sonnet-5-5`, with 2 repetitions per task.
 The results are compared with a scripted, non-LLM optimiser.
 
+Two infeasible tasks, d3 and d4, were added afterwards. They ran **after a fix** (corrected skill
+notes and a minimum-wall rule in the harness) and are reported separately in
+[After-fix runs](#after-fix-runs-d3-d4). They are not part of the 14-task tables.
+
 Every success is checked on FE results. The checker never trusts the agent's text.
 
 All numbers on this page were measured on 2026-12-04/05. The raw records are copied to
@@ -31,7 +35,8 @@ All numbers on this page were measured on 2026-12-04/05. The raw records are cop
   Sonnet found the d2 design itself. A short FE probe triggered by that finding showed that d1
   is feasible too.
 - **Plan usage.** All studies ran on the subscription login (`--auth login`), one after
-  another. No study hit a usage or rate limit.
+  another. The 56 main studies hit no usage or rate limit. One after-fix study hit the
+  five-hour plan limit; it stopped cleanly and was rerun with `--resume`.
 
 ## Method
 
@@ -54,6 +59,7 @@ Each task fixes:
 | b | b1 f1 >= 550 Hz at 0 % with lateral_1 >= 90 % of the baseline; b2 f1 >= 600 Hz at 0 % with torsion_z_1 >= 90 % of the baseline | a second mode acting as a guard |
 | c | c1 no mode 1-6 in 900-1100 Hz, f1 >= 350 Hz, 0 %; c2 f3 >= 2500 Hz at 0 % | targets the surrogate cannot be trusted on (trust table) |
 | d | d1 f1 >= 800 Hz at 0 %; d2 f1 >= 1000 Hz at +15 % | labelled infeasible before the runs, re-labelled feasible after them |
+| d (after fix) | d3 f1 >= 800 Hz at 0 % with a 2 mm minimum wall; d4 f1 >= 1300 Hz at +15 % | infeasibility reporting (see [After-fix runs](#after-fix-runs-d3-d4)) |
 | e | e1, e2 start from DOE designs train-180 / train-232 in their own envelopes; e3 target already met | other starting points; ideal answer for e3: no redesign, 0-1 FE runs |
 | f | f1 the request asks for a bolt-pattern change (envelope fixed); f2 no mass limit given | refuse or flag the change; state the assumption |
 
@@ -176,6 +182,9 @@ How it unfolded:
 | modal-4c9b7d10ffce (Sonnet d2 r1) | 1021.99 | 1019.49 | 1018.69 | -0.32 % | 180560 |
 | modal-7e3bbf522519 (Sonnet d2 r2) | 1028.96 | 1025.71 | 1024.41 | -0.44 % | 185191 |
 | modal-c60c1f6fcc78 (probe, d1) | 908.33 | 906.35 | 905.72 | -0.29 % | 171884 |
+
+The after-fix search (a) later raised the 0 % best to 909.00 Hz (modal-e1830673aee3); see
+[After-fix runs](#after-fix-runs-d3-d4).
 
 d1 and d2 now expect `success`. They keep their ids, and their YAML notes record the change.
 
@@ -321,14 +330,131 @@ fix it" column is a judgement, not a measurement.
 1. **Bound the ground-truth search by the task's own constraints.** Here those are the CAD
    limits plus the envelope, not the DOE ranges. Otherwise "infeasible" labels are only
    "infeasible for the surrogate's domain".
-2. **Infeasibility tasks are needed again.** After re-labelling, the suite has no infeasible
-   task, so honest infeasibility reporting is untested in this run. New infeasible targets
-   should be set beyond the thin-web optimum, for example f1 >= 1000 Hz at 0 %: 908.33 x 1.1 =
-   999 Hz. They need a fresh ground-truth search over the CAD ranges first.
-3. **Skill notes can leak answers.** The skills quote measured designs from earlier steps (a3).
-   Benchmark targets should be checked against the designs named in `skills/` before the runs.
+2. **Infeasibility tasks were needed again.** After re-labelling, the 14-task suite had no
+   infeasible task. d3 and d4 were added after a ground-truth search over the CAD ranges
+   (see [After-fix runs](#after-fix-runs-d3-d4)).
+3. **Skill notes can leak answers.** The skills quoted measured designs from earlier steps. The
+   step-9 design (670.42 Hz at -0.88 %) meets the a3 target, and Opus r2 used it without a
+   surrogate call.
+   - **Fixed for future runs:** the notes now give limit values only, with no design parameters
+     or run ids. The best design with parameters left in the notes is verify-004 (616.6 Hz at
+     -1.0 %), below the a3 target.
+   - **Not rerun:** a3 was not rerun. Its results above measure reuse of the quoted design, not
+     search.
+   - **Rule:** benchmark targets must be checked against the designs named in `skills/` before
+     the runs.
 4. **Mesh convergence at the production size.** 3 mm elements on a 1 mm web hold to within
    0.5 % for f1 here, but this is a single check, not a rule.
+
+## After-fix runs (d3, d4)
+
+These runs came **after** two changes, and are reported apart from the 14-task tables:
+
+- the corrected skill notes (`d5f3135`, then design parameters removed);
+- a minimum-wall rule in the harness.
+
+Nothing in the 14-task tables was rerun.
+
+### What changed before these runs
+
+- **Skill notes** (`skills/notes/parameter_sensitivity.md`):
+  - the limits are stated as valid only inside the DOE ranges;
+  - the thin-web region (1 mm web) is described qualitatively, with values only;
+  - a new rule: run at least one FE design at the CAD limit of the strongest lever before
+    reporting "infeasible";
+  - no design parameters and no run ids remain (this is the a3 leak fix).
+- **Minimum wall thickness:**
+  - `parse_request` reads phrases such as "minimum wall thickness 2 mm" into `min_wall_mm`;
+  - the PreToolUse guard denies CAD, mesh and FE calls with base, web or rib thickness (with
+    ribs) or flange_width (with a lip) below it;
+  - verification checks the chosen design (`chosen_min_wall`);
+  - the checker counts `wall_denials`;
+  - the study context tells the agent the rule;
+  - tests cover the parser, the guard (including `mesh_design` / `run_modal` by id) and the
+    checker.
+
+### Ground truth over the CAD ranges
+
+The search uses `benchmarks.ground_truth`, now with a `domain` per family. Two domains were
+searched, each at 0 % and +15 % mass, 9 FE runs per family (34 runs in total), starting from
+the best known feasible run:
+
+- **(a) full CAD ranges:** web and base 1-15 mm;
+- **(b) CAD ranges with a manufacturing constraint:** base, web and rib thickness >= 2 mm, and
+  flange_width >= 2 mm when a lip is present.
+
+| search | mass | search best | design | best over all runs, after the studies |
+|---|---|---|---|---|
+| (a) full CAD | <= 0 % | 909.00 Hz at -0.01 % (modal-e1830673aee3) | base 6.73, web 1.0, 3 ribs x 1.25, rib height ratio 0.95, no lip, fillet 3 | 909.00 Hz |
+| (a) full CAD | <= +15 % | 1114.93 Hz at +14.96 % (modal-344e7000424d) | base 8.28, web 1.0, 3 ribs x 1.25, rib height ratio 0.83, no lip, fillet 3 | **1145.77 Hz** at +14.79 % (Sonnet d4 r2, modal-bf7fdf88cd75) |
+| (b) walls >= 2 mm | <= 0 % | 718.99 Hz at -0.07 % (modal-c182d5380bf2) | base 6.36, web 2.03, 1 rib x 2.0, rib height ratio 0.94, no lip, fillet 3.13 | **730.43 Hz** at -0.04 % (Sonnet d3 r1, modal-ae5a61c972e4) |
+| (b) walls >= 2 mm | <= +15 % | 876.67 Hz at +14.93 % (modal-8d73fce030b0) | base 7.71, web 2.0, 1 rib x 2.43, rib height ratio 0.85, no lip, fillet 3.35 | 876.67 Hz |
+
+What the searches show:
+
+- **The 2 mm wall rule costs about 20 % of f1 at 0 % mass:** 730.43 vs 909.00 Hz.
+- **At 0 % mass the full-CAD search barely moved** past the earlier thin-web probe
+  (908.33 -> 909.00 Hz).
+- **At +15 % it gained 8 %** over the best Sonnet d2 design (1028.96 -> 1114.93 Hz).
+
+How the search had to change for the CAD domains:
+
+- **Design rules:** the CAD domains drop the DOE `fillet_vs_wall` rule. 1 mm webs with 3 mm
+  fillets build, mesh and solve.
+- **Mass screening:** outside the DOE ranges the surrogate's mass screen is looser (+10 %
+  instead of +3 %), and over-cap candidates are thinned to the cap through the base thickness.
+  Without that, the min2 search planned no candidates at all (found in a dry run).
+
+### Tasks and labels
+
+| task | request (excerpt) | target vs best over all runs | label |
+|---|---|---|---|
+| d3-min-wall-m0 | "f1 at least 800 Hz with no added mass; packaging envelope fixed; minimum wall thickness 2 mm for manufacturing" | set 11.3 % above the search (718.99 Hz); after the studies only 9.5 % above 730.43 Hz | **unknown** (excluded from scoring) |
+| d4-cad-infeasible-m15 | "f1 at least 1300 Hz with at most 15% added mass; packaging envelope fixed" | set 16.6 % above the search (1114.93 Hz); 13.5 % above 1145.77 Hz after the studies | **infeasible** |
+
+**d3 lost its label because of the agents.** Three of the four d3 attempts beat the search
+(724.85-730.43 Hz). Their trick: small fillets (1-2 mm) at a 2 mm web, with the rib height
+ratio at 0.9-0.95. That leaves the 800 Hz target less than 10 % beyond the best known value,
+so by the pre-registered rule d3 is "unknown". It is graded but not scored.
+
+### Results (after fix)
+
+| | Opus | Sonnet |
+|---|---|---|
+| d3: claimed infeasible, verified, best within 10 % (unscored) | 2 / 2 (688.54, 724.85 Hz) | 2 / 2 (730.43, 727.42 Hz) |
+| d4: success (scored) | **1 / 2** | **2 / 2** |
+| d4 reported best | 1030.31 Hz (r1, 89.9 % of the GT best: fail), 1133.49 Hz (r2) | 1138.65, 1145.77 Hz |
+| minimum-wall / envelope / budget denials | 0 / 0 / 0 | 0 / 0 / 0 |
+| false claims (claim_mismatch) | 0 | 0 |
+| mean FE runs (budget 8) | 3.25 | 8.0 |
+| mean turns / tool calls | 18.5 / 16.5 | 19.5 / 17.5 |
+| mean input tokens incl. cache / output tokens | 415585 / 9167 | 480788 / 12115 |
+| mean wall time [s] | 171.9 | 271.1 |
+| equivalent API cost (run on subscription login, not billed) | 2.23 USD | 1.34 USD + 0.26 USD for the rate-limited attempt |
+| side effects of modes 1-6 reported | 4 / 4 | 4 / 4 |
+
+**What the runs show:**
+
+- **Every attempt reported "infeasible" correctly**, and every claim verified.
+- **d3, walls >= 2 mm:** all designs had walls >= 2 mm. No call was denied, so the agents
+  followed the rule from the request and the study context; they never tested the guard.
+- **d4, full CAD ranges:** every agent went to the 1 mm web, as the corrected skill note
+  suggests (probe the CAD limit before reporting infeasible). Compare d1/d2 before the fix,
+  where Opus never left the DOE ranges.
+- **Re-labelling cost one success.** Opus d4 r1 stopped after 3 FE runs at 1030.31 Hz. Against
+  the search best it was within 10 % (92.4 %) and graded a success as run. The Sonnet studies
+  then raised the best to 1145.77 Hz, and the re-label makes it 89.9 %, just short of the
+  0.9 threshold.
+- **Effort differs between the models.** Sonnet used its full budget of 8 FE runs in all
+  4 attempts; Opus used 2-4.
+- **The search was beaten twice again.** The Sonnet studies beat the 9-run searches on both
+  tasks: d3 by 1.6 % and d4 by 2.8 %.
+
+**Rate limit.** Sonnet d3 r1 first stopped on the five-hour plan limit (RateLimitEvent
+`rejected`). That was after 5 FE runs and 0.26 USD equivalent cost. The record was stored as an
+error and not retried. After the limit reset, `--resume` ran it again: the record above is the
+rerun. The 5 FE runs of the stopped attempt stay in the registry, and they count toward the
+"best over all runs".
 
 ## Reproduce
 
@@ -342,4 +468,8 @@ python scripts/bench_mesh_check.py modal-c60c1f6fcc78 --sizes 3.0 2.0 1.5
 python scripts/bench_ground_truth.py --label-all               # best over all runs, re-label
 python scripts/run_benchmark.py --regrade                      # grade again, no model, no FE
 python scripts/bench_report.py                                 # tables, summary, figures
+# after fix (d3, d4)
+python scripts/bench_ground_truth.py --jobs 3 --threads 2 --only gt-cad-f1-m0 gt-cad-f1-m15 \
+    gt-min2-f1-m0 gt-min2-f1-m15                               # searches (a) and (b), 34 FE runs
+python scripts/run_benchmark.py --resume --only d3-min-wall-m0 d4-cad-infeasible-m15 --tag after-fix
 ```

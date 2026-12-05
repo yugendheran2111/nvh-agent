@@ -1,5 +1,6 @@
 """Target checks, Pareto sort and design suggestions on the surrogate."""
 
+import statistics
 import time
 
 import numpy as np
@@ -50,11 +51,18 @@ def sur():
         pytest.skip("no trained surrogate in models/")
 
 
+#: Budget for a warm suggest_designs call, s. The MCP server answers in about 0.2 s
+#: on the dev machine (step 8); the generous limit absorbs slow or shared CI runners
+#: while still catching a lost candidate cache (a cold build takes several seconds).
+WARM_CALL_BUDGET_S = 3.0
+
+
 def test_suggest_designs_respects_fixed_params_and_ranges(sur) -> None:
     targets = {"f1_min_hz": 300, "mass_increase_max_pct": 15}
-    t0 = time.perf_counter()
+    # the first call may build the cached envelope candidate set (cold, several
+    # seconds; the MCP server does this in its warm-up before serving), so it is
+    # not timed
     out = search.suggest_designs(sur, targets, search.ENVELOPE_FIXED, n=5)
-    assert time.perf_counter() - t0 < 5.0
     assert out["feasible"] and 1 <= len(out["designs"]) <= 5
     masses = [d["predicted"]["mass"]["value"] for d in out["designs"]]
     assert masses == sorted(masses)
@@ -67,10 +75,13 @@ def test_suggest_designs_respects_fixed_params_and_ranges(sur) -> None:
         assert not doe_problems(p)
         assert d["meets_with_margin"] and d["predicted"]["f1"]["lo95"] >= 300
         assert d["predicted"]["mass"]["hi95"] <= search.DEFAULT_MASS_KG * 1.15 + 1e-9
-    # cached candidates: a second call stays within the 5 s budget
-    t0 = time.perf_counter()
-    search.suggest_designs(sur, targets, search.ENVELOPE_FIXED, n=3)
-    assert time.perf_counter() - t0 < 5.0
+    # warm calls (cached candidates): the median of 3 stays within WARM_CALL_BUDGET_S
+    times = []
+    for _ in range(3):
+        t0 = time.perf_counter()
+        search.suggest_designs(sur, targets, search.ENVELOPE_FIXED, n=3)
+        times.append(time.perf_counter() - t0)
+    assert statistics.median(times) < WARM_CALL_BUDGET_S, times
 
 
 def test_suggest_designs_reports_infeasible_targets(sur) -> None:

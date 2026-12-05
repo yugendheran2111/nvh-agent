@@ -60,6 +60,40 @@ def envelope_violations(params: Mapping[str, Any] | None, fixed: Mapping[str, fl
     return out
 
 
+#: Wall-thickness parameters held to a minimum wall (mm). rib_thickness counts only with
+#: ribs (rib_count > 0), flange_width only with a lip (flange_width > 0).
+WALL_PARAMS = ("base_thickness", "web_thickness", "rib_thickness", "flange_width")
+
+
+def wall_violations(params: Mapping[str, Any] | None, min_wall_mm: float | None) -> list[str]:
+    """Wall parameters of a full design below a minimum wall thickness.
+
+    Args:
+        params: Partial parameter dict as passed to a tool (missing = default).
+        min_wall_mm: Minimum wall thickness in mm (None or 0: no rule).
+
+    Returns:
+        One message per parameter below the minimum (empty if none).
+
+    """
+    if not min_wall_mm:
+        return []
+    p = {**default_params(), **dict(params or {})}
+    out = []
+    for k in WALL_PARAMS:
+        try:
+            v = float(p[k])
+        except (TypeError, ValueError, KeyError):
+            continue
+        if k == "rib_thickness" and int(p.get("rib_count") or 0) == 0:
+            continue
+        if k == "flange_width" and v == 0:
+            continue
+        if v < min_wall_mm * (1 - REL_TOL):
+            out.append(f"{k}={v!r} < {min_wall_mm!r} mm")
+    return out
+
+
 def search_violations(fixed_arg: Mapping[str, Any] | None, fixed: Mapping[str, float],
                       default_fixed: Mapping[str, float] | None = None) -> list[str]:  # fmt: skip
     """Fixed parameters a surrogate search would vary or move.
@@ -110,6 +144,8 @@ class StudyGuard:
         design_lookup: Design id -> params (for mesh_design).
         mesh_lookup: Mesh id -> design id (for run_modal).
         search_default_fixed: What pareto_front holds when fixed_params is None.
+        min_wall_mm: Minimum wall thickness in mm (None: no rule); see
+            :func:`wall_violations`.
         fe_calls: FE calls allowed so far.
         log: Every decision (tool, input, allow, reason).
     """
@@ -122,6 +158,7 @@ class StudyGuard:
     design_lookup: DesignLookup | None = None
     mesh_lookup: MeshLookup | None = None
     search_default_fixed: dict[str, float] | None = None
+    min_wall_mm: float | None = None
     fe_calls: int = 0
     log: list[dict[str, Any]] = field(default_factory=list)
 
@@ -143,6 +180,20 @@ class StudyGuard:
         """Envelope violations of the design behind a registered mesh."""
         did = self.mesh_lookup(mesh_id) if self.mesh_lookup else None
         return self._design_violations(did) if did else []
+
+    def _wall_problems(self, name: str, args: Mapping[str, Any]) -> list[str]:
+        """Minimum-wall violations of the design a CAD / mesh / FE call would use."""
+        if not self.min_wall_mm:
+            return []
+        params: Mapping[str, Any] | None = None
+        if name in ("evaluate_design", "build_design"):
+            return wall_violations(args.get("params"), self.min_wall_mm)
+        if name == "mesh_design" and self.design_lookup:
+            params = self.design_lookup(str(args.get("design_id", "")))
+        elif name == "run_modal" and self.mesh_lookup and self.design_lookup:
+            did = self.mesh_lookup(str(args.get("mesh_id", "")))
+            params = self.design_lookup(did) if did else None
+        return wall_violations(params, self.min_wall_mm) if params is not None else []
 
     def check(self, tool: str, args: Mapping[str, Any]) -> GuardDecision:
         """Decide one call without side effects on the FE count (see :meth:`decide`)."""
@@ -174,6 +225,15 @@ class StudyGuard:
                 False,
                 f"denied by the harness: the packaging envelope is fixed ({'; '.join(problems)})."
                 f" Pass {{{fixed}}} in {arg} and change only the free parameters.",
+                fe,
+            )
+        walls = self._wall_problems(name, args)
+        if walls:
+            return GuardDecision(
+                False,
+                f"denied by the harness: minimum wall thickness {self.min_wall_mm!r} mm "
+                f"({'; '.join(walls)}). Keep base_thickness, web_thickness, rib_thickness (with "
+                f"ribs) and flange_width (with a lip) >= {self.min_wall_mm!r} mm.",
                 fe,
             )
         if fe and self.fe_calls >= self.budget:

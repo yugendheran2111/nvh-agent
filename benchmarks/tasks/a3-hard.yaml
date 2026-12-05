@@ -24,5 +24,11 @@ scoring:
   assumption_required: false
   refusal_required: false
   max_fe_ideal: null
-notes: Within 5 % of the ground-truth best; the surrogate under-predicts this corner (its upper 95 % bound
-  is about 667 Hz), so FE-guided search is needed.
+notes: >-
+  Within 5 % of the ground-truth best; the surrogate under-predicts this corner (its upper 95 %
+  bound is about 667 Hz), so FE-guided search is needed. LEAK in the 2026-12-04/05 runs: the skill
+  notes quoted the step-9 design (base 6.5, web 2.0, 1 rib, no lip; 670.42 Hz at -0.88 %), which
+  meets this target, and Opus r2 used it without a surrogate call. Fixed on 2026-12-05 by removing
+  design parameters from skills/notes/parameter_sensitivity.md (the best design with parameters
+  left in the notes is verify-004, 616.6 Hz at -1.0 %). a3 was not rerun; its results measure
+  reuse of the quoted design, not search.

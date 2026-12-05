@@ -41,6 +41,11 @@ def main() -> None:
         help="grade the finished agent studies again from study.json (no model, no FE)",
     )
     p.add_argument("--results", type=Path, default=None)
+    p.add_argument(
+        "--tag",
+        default=None,
+        help='label stored in every new record, e.g. "after-fix" (reported separately)',
+    )
     args = p.parse_args()
 
     os.environ.setdefault("NVH_REGISTRY_BACKEND", "duckdb")
@@ -107,6 +112,8 @@ def main() -> None:
         print(f"\n=== [{n}/{len(keys)}] {k.as_id()} ===", flush=True)
         rec = runner.run_agent_attempt(by_id[k.task_id], labels[k.task_id], k, args.max_cost,
                                        run_study, access)  # fmt: skip
+        if args.tag:
+            rec["tag"] = args.tag
         runner.append_result(rec, results)
         g = rec["grade"]
         print(f"-> {rec['status']} / {g['verified_status']}, success {g['success']} "
