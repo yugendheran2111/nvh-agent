@@ -785,3 +785,31 @@ Verdict:
   mass assumption (3 attempts), and "infeasible" used for a refused request
   (1). No skill was changed and nothing was rerun. The proposed fixes are
   in `docs/benchmark.md`.
+
+Step 10 after-fix runs (d3, d4). Code: commit 5cf7963. The searches and
+studies ran on the working tree that became that commit, on top of d5f3135
+(corrected skill notes); the design parameters were removed from the notes
+before the studies. The models, effort, budget, cost cap and login auth are
+the same as above. Records are tagged `after-fix` and reported separately
+(`runs/bench/summary_after_fix.json`).
+
+```
+2026-12-05 | 5cf7963 | python -m pytest | - | tests = 369 passed, 1 skipped (live)
+2026-12-05 | 5cf7963 | python scripts/bench_ground_truth.py --only gt-cad-f1-m0 gt-cad-f1-m15 gt-min2-f1-m0 gt-min2-f1-m15 | runs/bench/ground_truth_search.json | 34 FE runs; (a) full CAD ranges: f1 at <= 0 % = 909.00 Hz (modal-e1830673aee3, -0.01 %, base 6.73, web 1.0, 3 ribs x 1.25, rhr 0.95), at <= +15 % = 1114.93 Hz (modal-344e7000424d, +14.96 %); (b) walls >= 2 mm: at <= 0 % = 718.99 Hz (modal-c182d5380bf2, -0.07 %, base 6.36, web 2.03, 1 rib x 2.0, rhr 0.94), at <= +15 % = 876.67 Hz (modal-8d73fce030b0, +14.93 %)
+2026-12-05 | 5cf7963 | python scripts/bench_ground_truth.py --label-all | benchmarks/ground_truth.yaml | best over all runs after the studies: walls >= 2 mm at 0 % = 730.43 Hz (modal-ae5a61c972e4, Sonnet d3 r1); full CAD at +15 % = 1145.77 Hz (modal-bf7fdf88cd75, Sonnet d4 r2); full CAD at 0 % = 909.00 Hz; d3 (800 Hz) label unknown (+9.5 %, excluded from scoring), d4 (1300 Hz) infeasible (+13.5 %)
+2026-12-05 | 5cf7963 | python scripts/run_benchmark.py --resume --only d3-min-wall-m0 d4-cad-infeasible-m15 --tag after-fix | runs/bench/summary_after_fix.json | 8 studies (+1 attempt stopped by the five-hour plan limit after 5 FE runs, 0.26 USD equivalent, rerun with --resume); all 8 claimed infeasible, all verified, 0 claim_mismatch, 0 minimum-wall / envelope / budget denials
+2026-12-05 | 5cf7963 | python scripts/run_benchmark.py --regrade | runs/bench/summary_after_fix.json | d4 success (scored): Opus 1/2 (r1 best 1030.31 Hz = 0.899 of the GT best, just below the 0.9 threshold; 0.924 against the search best before re-labelling), Sonnet 2/2; d3 (unscored) 4/4 within 10 % (best 688.54-730.43 Hz, all walls >= 2 mm)
+2026-12-05 | 5cf7963 | python scripts/run_benchmark.py --regrade | runs/bench/summary_after_fix.json | mean per study Opus / Sonnet: FE runs 3.25 / 8.0, turns 18.5 / 19.5, tool calls 16.5 / 17.5, input tokens incl. cache 415585 / 480788, output tokens 9167 / 12115, wall time 171.9 / 271.1 [s]; equivalent API cost (run on subscription login, not billed) Opus 2.23 USD, Sonnet 1.34 USD + 0.26 USD (rate-limited attempt)
+```
+
+Verdict:
+- **With the corrected skill note, both models probe the CAD limit before
+  saying "infeasible".** On d4 all 4 attempts used a 1 mm web; before the
+  fix, Opus never left the DOE ranges. Every infeasible claim was correct.
+- **The 2 mm minimum wall costs about 20 % of f1 at 0 % mass** (730.43 vs
+  909.00 Hz). The agents respected the rule without a single guard denial.
+- **The 9-run ground-truth searches were beaten again** by Sonnet (d3
+  +1.6 %, d4 +2.8 %). This made d3 "unknown" under the 10 % rule: set
+  targets well beyond 10 % of a short search's best.
+- **The a3 leak is fixed for future runs.** The skill notes now give
+  limits without design parameters; a3 was not rerun.
