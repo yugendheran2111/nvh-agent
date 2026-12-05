@@ -99,18 +99,27 @@ rib_height_ratio 0.3-0.9, flange_width 0 or 8-30, fillet_radius 1-8. Source:
 - **The same moves lower the web mode.** A thin web drops it (default 1297 Hz
   -> 1164 Hz at verify-004, 387 Hz at the lightest design). If the task also
   has a web-mode or band target, check it with FE.
-- **Upper limits inside the envelope:**
-  - f1 at <= 0 % mass: the best FE value is 670.4 Hz at -0.9 % mass
-    (step-9 study, modal-c310ba3533ca: base 6.5, web 2.0, 1 rib, no lip,
-    other parameters at defaults). That is above the step-8 surrogate upper
-    95 % bound of 667.5 Hz; the surrogate predicted 576 Hz for it (14 % low),
-    so near this edge the surrogate is pessimistic. Before it, the best FE
-    value was 616.6 Hz (verify-004). Targets of about 800 Hz are not
-    reachable.
-  - f1 at any mass: the best FE value is 886.8 Hz (base_thickness 8 mm); the
-    upper bound is 1006 Hz.
+- **Limits inside the DOE ranges (envelope fixed, web >= 2 mm):**
+  - f1 at <= 0 % mass: the best FE value is 716.2 Hz (step-10 study,
+    base 6.4, web 2.0). Before it: 670.4 Hz (step-9, modal-c310ba3533ca)
+    and 616.6 Hz (verify-004). Near this edge the surrogate is pessimistic:
+    it predicted 576 Hz for the 670.4 Hz design (14 % low).
+  - f1 at <= +15 % mass: the best FE value inside the ranges is 858.1 Hz
+    (step-10 study, base 7.5, web 2.0, 1 rib).
+- **These are NOT the limits of the task.** The envelope fixes only the
+  outer dimensions and the bolt pattern. The CAD accepts web and base
+  thickness from 1 to 15 mm. Thin webs, down to the CAD minimum of 1 mm,
+  beat every in-range design (FE, step 10, checked at a 1.5 mm mesh within
+  0.5 %):
+  - 908.3 Hz at -0.03 % mass: web 1.0, base 6.93, 2 ribs x 1.5 mm, rib
+    height ratio 0.95, no lip;
+  - about 1029 Hz at +15 %.
 
-  Say so instead of iterating if a target is beyond these.
+  The surrogate is not trained there, so use FE only. Flag the
+  manufacturability and strength of a 1 mm web in the report.
+- **Before reporting "infeasible":** spend at least one FE run at the CAD
+  limit of the strongest lever, for example web 1 mm with the saved mass in
+  base_thickness. A surrogate bound is not a physical limit.
 - **Band around the default f3 (1168-1427 Hz, modes 1-6):** reachable without
   added mass while keeping f1 >= 260 Hz. Example: verify-013, base 3.5 mm,
   web 2 mm, 1 rib, no lip: f1-f6 = 288, 531, 706, 862, 2118, 2592 Hz at

@@ -178,6 +178,10 @@ fixed** (study-20261204-194350-0cab).
 - **Verification:** the claim was verified.
 
 **(c) Infeasible: f1 >= 800 Hz, mass <= 0 %, envelope fixed** (study-20261204-194454-8600).
+
+> **Correction (step 10).** This verdict holds only inside the DOE parameter ranges (web >= 2 mm).
+> With a 1 mm web (CAD minimum, envelope unchanged), FE reaches 908.33 Hz at -0.03 % mass. See
+> `docs/benchmark.md`.
 - **Screening:** the agent started from the sensitivity note's limit. It ran `pareto_front`
   (best predicted point 566 Hz, upper bound 616 Hz), `suggest_designs` (none safe) and
   three `predict` calls.
