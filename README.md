@@ -1,7 +1,7 @@
 # NVH-Agent
 
-[![CI](https://github.com/OWNER/nvh-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/nvh-agent/actions/workflows/ci.yml)
-[![docs](https://github.com/OWNER/nvh-agent/actions/workflows/docs.yml/badge.svg)](https://OWNER.github.io/nvh-agent/)
+[![CI](https://github.com/yugendheran2111/nvh-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/yugendheran2111/nvh-agent/actions/workflows/ci.yml)
+[![docs](https://github.com/yugendheran2111/nvh-agent/actions/workflows/docs.yml/badge.svg)](https://yugendheran2111.github.io/nvh-agent/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **An LLM agent that runs modal (NVH) design studies end to end: parametric CAD, meshing,
@@ -141,7 +141,7 @@ Requirements: [conda](https://docs.conda.io) (Miniforge or Anaconda), several GB
 for the environment (FreeCAD, VTK, PyTorch CPU), and a Claude login for agent studies.
 
 ```bash
-git clone https://github.com/OWNER/nvh-agent.git
+git clone https://github.com/yugendheran2111/nvh-agent.git
 cd nvh-agent
 conda env create -f environment.yml -p ./.conda-env    # or -n nvh-agent
 conda activate ./.conda-env
@@ -233,5 +233,6 @@ MCP SDK, the Claude Agent SDK and others) keep their own licenses.
 ## Documentation
 
 The docs site covers the overview, architecture, MCP tool reference, validation, dataset,
-surrogate, agent harness, benchmark, insights and limitations. Build it locally with
-`mkdocs serve`. The development log with all measured results is [CLAUDE.md](CLAUDE.md).
+surrogate, agent harness, benchmark, insights and limitations. With GitHub Pages enabled it is served at
+https://yugendheran2111.github.io/nvh-agent/;
+build it locally with `mkdocs serve`. The development log with all measured results is [CLAUDE.md](CLAUDE.md).

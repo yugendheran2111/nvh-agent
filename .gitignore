@@ -47,3 +47,6 @@ Thumbs.db
 
 # Machine-specific MCP config (absolute paths); write with scripts/write_mcp_config.py
 .mcp.json
+
+# Dev-machine specifics (paths), loaded by Claude Code, never committed
+CLAUDE.local.md

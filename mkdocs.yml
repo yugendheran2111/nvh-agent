@@ -1,6 +1,7 @@
 site_name: NVH-Agent
 site_description: LLM agent for modal (NVH) design studies with FreeCAD, Gmsh and CalculiX behind MCP servers
-repo_url: https://github.com/OWNER/nvh-agent
+site_url: https://yugendheran2111.github.io/nvh-agent/
+repo_url: https://github.com/yugendheran2111/nvh-agent
 edit_uri: ""
 theme:
   name: material
@@ -25,8 +26,6 @@ validation:
     not_found: info        # links into the repository (scripts/, CLAUDE.md) are fine on GitHub
     unrecognized_links: info
   omitted_files: info
-exclude_docs: |
-  interview_notes.md
 nav:
   - Overview: index.md
   - Architecture: architecture.md

@@ -69,27 +69,30 @@ runs/            run outputs, gitignored
 ## Environment notes
 
 Development machine: Windows 11, Anaconda (`conda` 24.9.2, libmamba solver) at
-`C:\ProgramData\anaconda3`. `conda` is not on the Git Bash PATH; call
-`C:\ProgramData\anaconda3\Scripts\conda.exe` directly.
+`<anaconda dir>`. `conda` is not on the Git Bash PATH; call
+`<anaconda dir>\Scripts\conda.exe` directly. The concrete paths of the dev
+machine are in the gitignored `CLAUDE.local.md`; the placeholders below
+(`<anaconda dir>`, `<conda envs dir>`, `<conda pkgs dir>`, ...) stand for them.
 
-**Locations (keep everything off C:, it is nearly full):**
+**Locations (keep the env and all caches on a data drive with space; the
+system drive of the dev machine was nearly full):**
 
-- Env: `E:\conda\envs\nvh-agent` (created with `-p`, see below).
-- Package cache: `E:\conda\pkgs`.
-- User `%USERPROFILE%\.condarc` sets `pkgs_dirs: [E:\conda\pkgs]` and
-  `envs_dirs: [E:\conda\envs]` (set via `conda config --add`).
+- Env: `<conda envs dir>\nvh-agent` (created with `-p`, see below).
+- Package cache: `<conda pkgs dir>`.
+- User `%USERPROFILE%\.condarc` sets `pkgs_dirs: [<conda pkgs dir>]` and
+  `envs_dirs: [<conda envs dir>]` (set via `conda config --add`).
 
 **Create / run:**
 
 ```
-conda env create -f environment.yml -p E:\conda\envs\nvh-agent
-conda run --no-capture-output -p E:\conda\envs\nvh-agent python -m pytest
+conda env create -f environment.yml -p <conda envs dir>\nvh-agent
+conda run --no-capture-output -p <conda envs dir>\nvh-agent python -m pytest
 pip install -e . --no-deps      # inside the env, once, so scripts can import nvh_agent
 python scripts/check_toolchain.py   # must report 15/15
 ```
 
-Always use `-p E:\conda\envs\nvh-agent`, not `-n nvh-agent`: a stale
-`%USERPROFILE%\.conda\envs\nvh-agent` folder once made `-n` resolve to C:
+Always use `-p <conda envs dir>\nvh-agent`, not `-n nvh-agent`: a stale
+`%USERPROFILE%\.conda\envs\nvh-agent` folder once made `-n` resolve to the system drive
 despite `envs_dirs`.
 
 **Verified versions (2026-12-04, conda-forge win-64):** Python 3.11.18,
@@ -108,7 +111,7 @@ claude-agent-sdk 0.2.189, ruff and pytest from conda-forge.
 - `matplotlib-base` and `vtk-base` (headless) instead of `matplotlib` / `vtk`
   for the same reason.
 - `pytorch=*=cpu*`: the surrogate is a small MLP; the CUDA build adds several GB.
-- A first install with the cache on C: produced corrupted (truncated) Qt
+- A first install with the cache on the nearly full system drive produced corrupted (truncated) Qt
   packages while the disk was 92% full; `conda clean --all` on that cache
   freed 11.5 GiB.
 
@@ -211,7 +214,7 @@ jacobian` without it.
   output from Gmsh or FreeCAD therefore cannot corrupt the channel; the stdio
   tests call Gmsh through the servers. The servers log to stderr only
   (`nvh_agent.mcp_support.configure_logging`).
-- **Unactivated env:** `.mcp.json` starts `E:\conda\envs\nvh-agent\python.exe`
+- **Unactivated env:** `.mcp.json` starts `<conda envs dir>\nvh-agent\python.exe`
   directly, without `conda activate`. In that process `ccx` is not on PATH,
   and calling it by full path exits 0xC0000135 (`libarpack.dll` not found).
   To fix this, `find_ccx` falls back to `<sys.prefix>\Library\bin`, and
@@ -431,13 +434,14 @@ jacobian` without it.
     use `pa.BaseExtensionType`.
   - The transcripts, the benchmark result copies and the notebook output were
     cleaned the same way.
-  - Git history still holds the old paths and the author email: decide
-    before publishing (fresh orphan history or `git filter-repo`).
+  - Git history was rewritten with `git filter-repo` on 2026-12-06 (all
+    commits kept): machine paths replaced in every historical file,
+    `.mcp.json` and the private material removed, author and committer
+    set to the GitHub noreply address. Cited hashes were remapped.
 - **CI venv (no conda).** `requirements-ci.txt` pins the conda versions.
   - Torch CPU comes from the PyTorch CPU index.
-  - Tested in a pip venv at `E:\venvs\nvh-ci` (system Python 3.11.9, pip
-    cache `E:\pip-cache`), in a clean copy of the tracked files without
-    `runs/` (`E:\nvh-ci-check`).
+  - Tested in a pip venv (system Python 3.11.9, pip cache on the data
+    drive), in a clean copy of the tracked files without `runs/`.
   - Selection: `-m "not freecad and not gmsh and not ccx and not solver and not live"`.
 - **Test markers added:**
   - two `test_pipeline` validation tests import the mesher (`gmsh`);
@@ -458,8 +462,8 @@ jacobian` without it.
     `input_schema` in mcp 2.x).
 - **MkDocs:** `mkdocs build --strict` passes. Mermaid via
   `pymdownx.superfences` custom fence. Links into the repo outside `docs/`
-  are reported at INFO (`validation:` block). `docs/interview_notes.md` is
-  excluded from the site. Material 9.8.2 prints an end-of-life banner
+  are reported at INFO (`validation:` block). Personal material (CV entry,
+  LinkedIn text, interview notes) is kept outside the repository. Material 9.8.2 prints an end-of-life banner
   (`NO_MKDOCS_2_WARNING=1` silences it).
 - **No `gh` CLI on this machine.** Creating the GitHub repo and the first push
   need the user.
