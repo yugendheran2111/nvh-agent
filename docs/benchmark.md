@@ -350,7 +350,7 @@ fix it" column is a judgement, not a measurement.
 
 These runs came **after** two changes, and are reported apart from the 14-task tables:
 
-- the corrected skill notes (`d5f3135`, then design parameters removed);
+- the corrected skill notes (`0dd0716`, then design parameters removed);
 - a minimum-wall rule in the harness.
 
 Nothing in the 14-task tables was rerun.

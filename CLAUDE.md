@@ -541,11 +541,11 @@ Only measured numbers. Format:
 Steel, rho = 7.85e-9 t/mm^3. Command: `python scripts/demo_cad.py`, run dir `runs/cad_demo`.
 
 ```
-2026-12-04 | be8818b | python -m pytest | - | tests = 63 passed, 0 skipped
-2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | default volume = 53706.2 [mm^3], mass = 0.4216 [kg], cog = (20.95, 40.00, 21.09) [mm], hole faces = 2
-2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | thick_wall_4_ribs volume = 79601.1 [mm^3], mass = 0.6249 [kg], cog = (21.84, 40.00, 21.20) [mm], hole faces = 2
-2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | no_ribs_no_lip volume = 46266.0 [mm^3], mass = 0.3632 [kg], cog = (22.39, 40.00, 17.98) [mm], hole faces = 2
-2026-12-04 | be8818b | python scripts/demo_cad.py | runs/cad_demo | tall_4_holes volume = 95506.0 [mm^3], mass = 0.7497 [kg], cog = (16.90, 50.00, 41.20) [mm], hole faces = 4
+2026-12-04 | 6b3b403 | python -m pytest | - | tests = 63 passed, 0 skipped
+2026-12-04 | 6b3b403 | python scripts/demo_cad.py | runs/cad_demo | default volume = 53706.2 [mm^3], mass = 0.4216 [kg], cog = (20.95, 40.00, 21.09) [mm], hole faces = 2
+2026-12-04 | 6b3b403 | python scripts/demo_cad.py | runs/cad_demo | thick_wall_4_ribs volume = 79601.1 [mm^3], mass = 0.6249 [kg], cog = (21.84, 40.00, 21.20) [mm], hole faces = 2
+2026-12-04 | 6b3b403 | python scripts/demo_cad.py | runs/cad_demo | no_ribs_no_lip volume = 46266.0 [mm^3], mass = 0.3632 [kg], cog = (22.39, 40.00, 17.98) [mm], hole faces = 2
+2026-12-04 | 6b3b403 | python scripts/demo_cad.py | runs/cad_demo | tall_4_holes volume = 95506.0 [mm^3], mass = 0.7497 [kg], cog = (16.90, 50.00, 41.20) [mm], hole faces = 4
 ```
 
 Step 3 meshing: C3D10, element_size = 3.0 mm, refinement = 0.5 near bolt holes
@@ -553,16 +553,16 @@ and fillets. Command: `python scripts/demo_mesh.py` (after `demo_cad.py`), run
 dir `runs/mesh_demo`. SJ = scaled Jacobian; poor = SJ < 0.3 or gamma < 0.15.
 
 ```
-2026-12-04 | bcfe2be | python -m pytest | - | tests = 124 passed, 0 skipped
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | default elements = 17667, nodes = 33329, fixed nodes = 522, min SJ = 0.608, mean SJ = 0.992, min gamma = 0.190, max edge ratio = 3.84, poor = 0.00 [%], mesh volume = 53706.2 [mm^3], mesh time = 1.90 [s]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | thick_wall_4_ribs elements = 24188, nodes = 42719, fixed nodes = 816, min SJ = 0.506, mean SJ = 0.993, min gamma = 0.247, max edge ratio = 3.81, poor = 0.00 [%], mesh volume = 79601.1 [mm^3], mesh time = 2.78 [s]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | no_ribs_no_lip elements = 12263, nodes = 23841, fixed nodes = 522, min SJ = 0.561, mean SJ = 0.995, min gamma = 0.303, max edge ratio = 3.30, poor = 0.00 [%], mesh volume = 46266.0 [mm^3], mesh time = 1.24 [s]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | tall_4_holes elements = 29582, nodes = 56174, fixed nodes = 1044, min SJ = 0.534, mean SJ = 0.993, min gamma = 0.197, max edge ratio = 4.95, poor = 0.00 [%], mesh volume = 95506.0 [mm^3], mesh time = 3.36 [s]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo | default ccx static deck check (bolt holes fixed, 10 N +x at top node): ok, 0 errors, ux = 2.562005e-02 [mm], ccx time = 5.98 [s]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 6.0: elements = 5458, nodes = 10525, min SJ = 0.122, min gamma = 0.270, volume = 53706.59 [mm^3]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 4.0: elements = 10488, nodes = 20059, min SJ = 0.378, min gamma = 0.232, volume = 53706.25 [mm^3]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 3.0: elements = 17667, nodes = 33329, min SJ = 0.608, min gamma = 0.190, volume = 53706.21 [mm^3]
-2026-12-04 | bcfe2be | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 2.0: elements = 47186, nodes = 82950, min SJ = 0.771, min gamma = 0.307, volume = 53706.19 [mm^3]
+2026-12-04 | 29b92ac | python -m pytest | - | tests = 124 passed, 0 skipped
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo | default elements = 17667, nodes = 33329, fixed nodes = 522, min SJ = 0.608, mean SJ = 0.992, min gamma = 0.190, max edge ratio = 3.84, poor = 0.00 [%], mesh volume = 53706.2 [mm^3], mesh time = 1.90 [s]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo | thick_wall_4_ribs elements = 24188, nodes = 42719, fixed nodes = 816, min SJ = 0.506, mean SJ = 0.993, min gamma = 0.247, max edge ratio = 3.81, poor = 0.00 [%], mesh volume = 79601.1 [mm^3], mesh time = 2.78 [s]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo | no_ribs_no_lip elements = 12263, nodes = 23841, fixed nodes = 522, min SJ = 0.561, mean SJ = 0.995, min gamma = 0.303, max edge ratio = 3.30, poor = 0.00 [%], mesh volume = 46266.0 [mm^3], mesh time = 1.24 [s]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo | tall_4_holes elements = 29582, nodes = 56174, fixed nodes = 1044, min SJ = 0.534, mean SJ = 0.993, min gamma = 0.197, max edge ratio = 4.95, poor = 0.00 [%], mesh volume = 95506.0 [mm^3], mesh time = 3.36 [s]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo | default ccx static deck check (bolt holes fixed, 10 N +x at top node): ok, 0 errors, ux = 2.562005e-02 [mm], ccx time = 5.98 [s]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 6.0: elements = 5458, nodes = 10525, min SJ = 0.122, min gamma = 0.270, volume = 53706.59 [mm^3]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 4.0: elements = 10488, nodes = 20059, min SJ = 0.378, min gamma = 0.232, volume = 53706.25 [mm^3]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 3.0: elements = 17667, nodes = 33329, min SJ = 0.608, min gamma = 0.190, volume = 53706.21 [mm^3]
+2026-12-04 | 29b92ac | python scripts/demo_mesh.py | runs/mesh_demo/default_convergence.json | default size 2.0: elements = 47186, nodes = 82950, min SJ = 0.771, min gamma = 0.307, volume = 53706.19 [mm^3]
 ```
 
 Step 4 modal analysis (CalculiX 2.24 `*FREQUENCY`, C3D10, steel, 10 modes,
@@ -576,11 +576,11 @@ f2_z = 349.073, f2_y = 581.788 Hz. "z" = deflection along z (I = b h^3/12).
 Modes matched to direction/order from their shapes. Errors are (FE - EB)/EB.
 
 ```
-2026-12-04 | e8f629d | python -m pytest | - | tests = 153 passed, 0 skipped
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 6.0: elements = 1521, nodes = 2998, f1_z = 55.805 (+0.186 %), f1_y = 92.913 (+0.084 %), f2_z = 349.095 (+0.006 %), f2_y = 579.293 (-0.429 %) [Hz], ccx = 0.8 [s]
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 4.0: elements = 3045, nodes = 5788, f1_z = 55.783 (+0.148 %), f1_y = 92.875 (+0.043 %), f2_z = 348.981 (-0.026 %), f2_y = 579.055 (-0.470 %) [Hz], ccx = 1.6 [s]
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 3.0: elements = 4725, nodes = 9036, f1_z = 55.776 (+0.134 %), f1_y = 92.868 (+0.035 %), f2_z = 348.898 (-0.050 %), f2_y = 579.004 (-0.479 %) [Hz], ccx = 2.1 [s]
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 2.0: elements = 14550, nodes = 25897, f1_z = 55.771 (+0.126 %), f1_y = 92.861 (+0.028 %), f2_z = 348.862 (-0.060 %), f2_y = 578.960 (-0.486 %) [Hz], ccx = 7.4 [s]
+2026-12-04 | 7c5196b | python -m pytest | - | tests = 153 passed, 0 skipped
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 6.0: elements = 1521, nodes = 2998, f1_z = 55.805 (+0.186 %), f1_y = 92.913 (+0.084 %), f2_z = 349.095 (+0.006 %), f2_y = 579.293 (-0.429 %) [Hz], ccx = 0.8 [s]
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 4.0: elements = 3045, nodes = 5788, f1_z = 55.783 (+0.148 %), f1_y = 92.875 (+0.043 %), f2_z = 348.981 (-0.026 %), f2_y = 579.055 (-0.470 %) [Hz], ccx = 1.6 [s]
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 3.0: elements = 4725, nodes = 9036, f1_z = 55.776 (+0.134 %), f1_y = 92.868 (+0.035 %), f2_z = 348.898 (-0.050 %), f2_y = 579.004 (-0.479 %) [Hz], ccx = 2.1 [s]
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/cantilever_convergence.json | cantilever size 2.0: elements = 14550, nodes = 25897, f1_z = 55.771 (+0.126 %), f1_y = 92.861 (+0.028 %), f2_z = 348.862 (-0.060 %), f2_y = 578.960 (-0.486 %) [Hz], ccx = 7.4 [s]
 ```
 
 The cantilever errors plateau with refinement (FE converged, 6 -> 2 mm moves
@@ -593,10 +593,10 @@ Chart: `docs/img/cantilever_convergence.png`.
 Bracket variants, 3.0 mm, f1-f6. Mass = ccx EMAS part mass vs CAD mass.
 
 ```
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | default f1-f6 = 261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93 [Hz], mass = 4.215938e-04 [t] (+0.00005 % vs CAD), ccx = 9.0 [s], nodes = 33329
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | thick_wall_4_ribs f1-f6 = 403.81, 743.05, 1988.36, 2554.79, 4514.79, 5351.01 [Hz], mass = 6.248686e-04 [t] (+0.00004 %), ccx = 14.6 [s], nodes = 42719
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | no_ribs_no_lip f1-f6 = 262.59, 480.14, 725.03, 1409.26, 3331.24, 4288.23 [Hz], mass = 3.631885e-04 [t] (+0.00002 %), ccx = 6.2 [s], nodes = 23841
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | tall_4_holes f1-f6 = 187.07, 305.43, 1012.46, 1471.28, 2449.43, 2702.97 [Hz], mass = 7.497220e-04 [t] (+0.00004 %), ccx = 16.3 [s], nodes = 56174
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | default f1-f6 = 261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93 [Hz], mass = 4.215938e-04 [t] (+0.00005 % vs CAD), ccx = 9.0 [s], nodes = 33329
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | thick_wall_4_ribs f1-f6 = 403.81, 743.05, 1988.36, 2554.79, 4514.79, 5351.01 [Hz], mass = 6.248686e-04 [t] (+0.00004 %), ccx = 14.6 [s], nodes = 42719
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | no_ribs_no_lip f1-f6 = 262.59, 480.14, 725.03, 1409.26, 3331.24, 4288.23 [Hz], mass = 3.631885e-04 [t] (+0.00002 %), ccx = 6.2 [s], nodes = 23841
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/bracket_variants.json | tall_4_holes f1-f6 = 187.07, 305.43, 1012.46, 1471.28, 2449.43, 2702.97 [Hz], mass = 7.497220e-04 [t] (+0.00004 %), ccx = 16.3 [s], nodes = 56174
 ```
 
 Default bracket mesh convergence (same meshes as the step-3 study: identical
@@ -611,8 +611,8 @@ element / node counts), f1-f6 in Hz:
 | change 3 -> 2 [%] | | | +0.179 | +0.357 | +0.432 | +0.384 | +0.370 | +0.055 | |
 
 ```
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo/bracket_convergence.json | default max |f(3 mm) - f(2 mm)| / f(2 mm) over f1-f6 = 0.432 [%] (<= 2 %: 3.0 mm kept as production size)
-2026-12-04 | e8f629d | python scripts/demo_modal.py | runs/modal_demo | typical ccx wall time, 10 modes, 5 threads: 6-16 [s] at 3.0 mm (24k-56k nodes), 47.1 [s] at 2.0 mm (83k nodes); 3.0 mm in the convergence table is a cache hit of the variant run (time of the original run)
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo/bracket_convergence.json | default max |f(3 mm) - f(2 mm)| / f(2 mm) over f1-f6 = 0.432 [%] (<= 2 %: 3.0 mm kept as production size)
+2026-12-04 | 7c5196b | python scripts/demo_modal.py | runs/modal_demo | typical ccx wall time, 10 modes, 5 threads: 6-16 [s] at 3.0 mm (24k-56k nodes), 47.1 [s] at 2.0 mm (83k nodes); 3.0 mm in the convergence table is a cache hit of the variant run (time of the original run)
 ```
 
 Wall times vary between runs on this machine (2.0 mm: 36.8 s in an earlier,
@@ -627,16 +627,16 @@ the ccx part mass, per direction x / y / z. Label rules:
 (`docs/mac.md`), all 96 points inside the mesh for all four variants.
 
 ```
-2026-12-04 | bd9a146 | python -m pytest | - | tests = 203 passed, 0 skipped
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | default (modal-236c650b057c) mode labels: 1 fore_aft_1 261.54 Hz (eff 16.6/0.0/42.5 %), 2 lateral_1 479.47 Hz (0.0/28.5/0.0), 3 fore_aft_2 1297.32 Hz (14.9/0.0/35.9), 4 torsion_z_1 1574.43 Hz (0.0/0.9/0.0), 5 fore_aft_3 3472.90 Hz (7.0/0.0/5.2), 6 lateral_2 4323.93 Hz (0.0/42.1/0.0); cumulative after 6 modes = 38.5/71.5/83.6 [%]; flexing member modes 1-6 = base, base, web, web, web, web
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | thick_wall_4_ribs (modal-79600141db00) labels 1-6 = fore_aft_1, lateral_1, fore_aft_2, torsion_z_1, lateral_2, fore_aft_3
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | no_ribs_no_lip (modal-65d6bce1a205) labels 1-6 = fore_aft_1, lateral_1, fore_aft_2, torsion_z_1, fore_aft_3, local_web_1
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/labels.json | tall_4_holes (modal-2201c9a103f0) labels 1-6 = fore_aft_1, lateral_1, torsion_z_1, fore_aft_2, fore_aft_3, torsion_z_2
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/summary.json | MAC diagonal default vs thick_wall_4_ribs, modes 1-6 = 0.9997, 0.9987, 0.9974, 0.9816, 0.0000, 0.0000
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/summary.json | tracked pairs default -> thick_wall_4_ribs = 1->1 (MAC 0.9997), 2->2 (0.9987), 3->3 (0.9974), 4->4 (0.9816), 5->6 (0.9947, switched), 6->5 (0.9545, switched)
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/mac_vs_default.json | tracked pairs default -> no_ribs_no_lip = 1->1 (0.969), 2->2 (0.993), 3->3 (0.957), 4->4 (0.958), 5->5 (0.740), 6->6 (0.000, no good match)
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/mac_vs_default.json | tracked pairs default -> tall_4_holes = 1->1 (0.950), 2->2 (0.953), 3->4 (0.881, switched), 4->3 (0.971, switched), 5->5 (0.702), 6->6 (0.088, no good match)
-2026-12-04 | bd9a146 | python scripts/demo_report.py | runs/report_demo/summary.json | targets {"f1_min_hz": 320, "mass_increase_max_pct": 15} on thick_wall_4_ribs vs default: FAIL; f1 = 403.81 Hz >= 320: pass, margin +83.81 Hz (+26.2 % of limit); mass increase = 48.22 % (0.4216 -> 0.6249 kg) <= 15: fail, margin -33.22 points (-221.4 % of limit)
+2026-12-04 | 47efa19 | python -m pytest | - | tests = 203 passed, 0 skipped
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/labels.json | default (modal-236c650b057c) mode labels: 1 fore_aft_1 261.54 Hz (eff 16.6/0.0/42.5 %), 2 lateral_1 479.47 Hz (0.0/28.5/0.0), 3 fore_aft_2 1297.32 Hz (14.9/0.0/35.9), 4 torsion_z_1 1574.43 Hz (0.0/0.9/0.0), 5 fore_aft_3 3472.90 Hz (7.0/0.0/5.2), 6 lateral_2 4323.93 Hz (0.0/42.1/0.0); cumulative after 6 modes = 38.5/71.5/83.6 [%]; flexing member modes 1-6 = base, base, web, web, web, web
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/labels.json | thick_wall_4_ribs (modal-79600141db00) labels 1-6 = fore_aft_1, lateral_1, fore_aft_2, torsion_z_1, lateral_2, fore_aft_3
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/labels.json | no_ribs_no_lip (modal-65d6bce1a205) labels 1-6 = fore_aft_1, lateral_1, fore_aft_2, torsion_z_1, fore_aft_3, local_web_1
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/labels.json | tall_4_holes (modal-2201c9a103f0) labels 1-6 = fore_aft_1, lateral_1, torsion_z_1, fore_aft_2, fore_aft_3, torsion_z_2
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/summary.json | MAC diagonal default vs thick_wall_4_ribs, modes 1-6 = 0.9997, 0.9987, 0.9974, 0.9816, 0.0000, 0.0000
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/summary.json | tracked pairs default -> thick_wall_4_ribs = 1->1 (MAC 0.9997), 2->2 (0.9987), 3->3 (0.9974), 4->4 (0.9816), 5->6 (0.9947, switched), 6->5 (0.9545, switched)
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/mac_vs_default.json | tracked pairs default -> no_ribs_no_lip = 1->1 (0.969), 2->2 (0.993), 3->3 (0.957), 4->4 (0.958), 5->5 (0.740), 6->6 (0.000, no good match)
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/mac_vs_default.json | tracked pairs default -> tall_4_holes = 1->1 (0.950), 2->2 (0.953), 3->4 (0.881, switched), 4->3 (0.971, switched), 5->5 (0.702), 6->6 (0.088, no good match)
+2026-12-04 | 47efa19 | python scripts/demo_report.py | runs/report_demo/summary.json | targets {"f1_min_hz": 320, "mass_increase_max_pct": 15} on thick_wall_4_ribs vs default: FAIL; f1 = 403.81 Hz >= 320: pass, margin +83.81 Hz (+26.2 % of limit); mass increase = 48.22 % (0.4216 -> 0.6249 kg) <= 15: fail, margin -33.22 points (-221.4 % of limit)
 ```
 
 The MAC diagonal is 0 for modes 5-6 because those modes swap order in the
@@ -654,41 +654,41 @@ call again (design, mesh and run reused by content hash). Client wall time =
 `.dat`/`.frd`, writing `modes.npz` and mode labelling.
 
 ```
-2026-12-04 | 4c0bef3 | python -m pytest | - | tests = 239 passed, 0 skipped
-2026-12-04 | 4c0bef3 | (count of registered tools) | .mcp.json | MCP tools = 10 (cad 3, mesh 1, solver 2, post 4), resources = 4
-2026-12-04 | 4c0bef3 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | evaluate_design default cold: client wall = 18.60 [s] (server: cad 2.73, mesh 2.43, solve 13.24 of which ccx 8.93, total 18.41 [s]), 33329 nodes, 5 threads, f1 = 261.54 [Hz], run_id = modal-236c650b057c, response = 993 [bytes]
-2026-12-04 | 4c0bef3 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | evaluate_design default cached: client wall = 0.07 [s] (server total 0.06 [s]), response = 987 [bytes]
-2026-12-04 | 4c0bef3 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | nvh-post server start + list_tools = 2.45 [s]
+2026-12-04 | 449bd55 | python -m pytest | - | tests = 239 passed, 0 skipped
+2026-12-04 | 449bd55 | (count of registered tools) | .mcp.json | MCP tools = 10 (cad 3, mesh 1, solver 2, post 4), resources = 4
+2026-12-04 | 449bd55 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | evaluate_design default cold: client wall = 18.60 [s] (server: cad 2.73, mesh 2.43, solve 13.24 of which ccx 8.93, total 18.41 [s]), 33329 nodes, 5 threads, f1 = 261.54 [Hz], run_id = modal-236c650b057c, response = 993 [bytes]
+2026-12-04 | 449bd55 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | evaluate_design default cached: client wall = 0.07 [s] (server total 0.06 [s]), response = 987 [bytes]
+2026-12-04 | 449bd55 | python scripts/bench_mcp.py | runs/mcp_bench/timing.json | nvh-post server start + list_tools = 2.45 [s]
 ```
 
 The MCP run of the default bracket reproduces the step-4 run id and f1
 (content hash over design, mesh settings, material and n_modes).
 
-Step 7 DOE campaign and data layer. Code: commit 523247d. The campaign ran
+Step 7 DOE campaign and data layer. Code: commit 99670bf. The campaign ran
 on the working tree that became that commit (the rows record
-`git_commit = 5d6c88e+dirty`); later edits touched only the notebook,
+`git_commit = 907ee2d+dirty`); later edits touched only the notebook,
 docs, tests and the check script. Setup: C3D10 at 3.0 mm, 10 modes, steel.
 Workspace `runs/mcp`, DuckDB `runs/nvh.duckdb`, Parquet `data/exports/`.
 Strategy x y = x parallel jobs with y ccx threads each.
 
 ```
-2026-12-04 | 523247d | python -m pytest | - | tests = 286 passed, 0 skipped
-2026-12-04 | 523247d | python scripts/bench_throughput.py | runs/throughput_bench/summary.json | 6 designs (35766-64236 nodes), designs/h: 1x5 keep .frd = 155.8, 1x5 = 159.1, 2x2 = 216.0, 2x3 = 227.2, 3x1 = 216.3, 3x2 = 259.4 (chosen)
-2026-12-04 | 523247d | python scripts/bench_throughput.py | runs/throughput_bench/summary.json | post-solve overhead (pipeline solve - ccx wall), 1x5 = 1.94 [s] (step 6: 13.24 - 8.93 = 4.31 s), of which labels + sensor shapes = 1.00 [s]
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --dry-run | runs/doe/samples_*.json | train: 1800 LHS candidates, 1063 valid (filtered 40.9 %: cad 273, fillet_vs_wall 269, rib_gap 205, lip_size 29), 300 selected by stratified maximin, min normalised distance 0.799; test: 180 candidates, 116 valid (35.6 %), 60 selected, min distance 0.940
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/campaign.log | ref 1/1 ok, train 300/300 ok, test 60/60 ok, failed = 0 (0.00 %) in every set
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/campaign.log | throughput: ref + train 301 points in 3115 s = 347.9 designs/h, test 60 in 573 s = 377.2 designs/h, overall 361 in 3688 s = 352.4 designs/h
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/nvh.duckdb | mean per point: cad 0.59, mesh 4.20, ccx 23.10, post 1.15, total 30.08 [s]; nodes 19671-103428 (median 44288)
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/mcp | disk 3.63 GB for 361 runs = 10.05 [MB/run]; run folder without .frd 5.25 MB, with .frd 34.16 MB (.frd 28.9 MB mean); mesh deck about 3.9 MB, hard-linked into the run folder
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/nvh.duckdb | ref-000 (default bracket, modal-0bb46087782c) f1-f6 = 261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93 [Hz], mass = 0.42159 [kg], nodes = 33329: identical to step 4
-2026-12-04 | 523247d | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/frd_kept.json | .frd kept for ref-000 + 10 train designs (extremes of mass, f1, f1/mass + maximin); re-solved without cache: 10/10 frequencies bit-identical
-2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | train ranges: mass 0.185-1.754 kg, f1 52.73-1414.24 Hz
-2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | Spearman (train, n = 300) top for f1: base_thickness +0.705, base_length -0.447, web_height -0.359, fillet_radius +0.129; mass: base_width +0.549, base_length +0.448, base_thickness +0.427, web_thickness +0.335; lateral_1: base_thickness +0.629, web_height -0.487, base_length -0.406; web mode: web_height -0.604, web_thickness +0.293, flange_width -0.257, rib_height_ratio +0.241
-2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/elasticities.json | log-log OLS R^2: mass 0.963, f1 0.959, lateral_1 0.932, web mode 0.752; base_thickness elasticity f1 +1.327 / mass +0.433 (ratio 3.06); web_thickness f1 -0.228 / mass +0.375; base_length f1 -1.276 / mass +0.646
-2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | mode switching vs default (modes 1-6, train): same full order 20.3 %; same label at index 1-6 = 100.0, 96.3, 74.3, 62.0, 51.0, 27.3 %; mode 1 = fore_aft_1 in 300/300; 65 distinct label sequences; top changes torsion_z_1 -> fore_aft_2 (72), lateral_2 -> fore_aft_3 (65), fore_aft_3 -> lateral_2 (59)
-2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | step-5 target {"f1_min_hz": 320, "mass_increase_max_pct": 15}: 41 of 300 train designs meet it (whole space; highest f1 within +15 % mass = 1414.24 Hz); envelope within +-15 % of the default: 5 designs, 0 meet it; mass-f1 Pareto front = 6 designs
-2026-12-04 | 523247d | python scripts/check_step5_target.py | runs/doe/step5_check.json | default with base_thickness 4.7 mm: f1 = 327.06 [Hz], mass +7.70 [%]: PASS; base_thickness 5.0 mm: f1 = 356.09 [Hz], mass +11.00 [%]: PASS -> step-5 target feasible with the envelope kept (easy)
-2026-12-04 | 523247d | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | proposed target sets (share of train designs meeting them, whole space): easy {"f1_min_hz": 310, "mass_increase_max_pct": 30} 61 = 20.3 %; medium {"f1_min_hz": 575, "mass_increase_max_pct": 15} 17 = 5.7 %; hard {"f1_min_hz": 870, "mass_increase_max_pct": 0} 3 = 1.0 %
+2026-12-04 | 99670bf | python -m pytest | - | tests = 286 passed, 0 skipped
+2026-12-04 | 99670bf | python scripts/bench_throughput.py | runs/throughput_bench/summary.json | 6 designs (35766-64236 nodes), designs/h: 1x5 keep .frd = 155.8, 1x5 = 159.1, 2x2 = 216.0, 2x3 = 227.2, 3x1 = 216.3, 3x2 = 259.4 (chosen)
+2026-12-04 | 99670bf | python scripts/bench_throughput.py | runs/throughput_bench/summary.json | post-solve overhead (pipeline solve - ccx wall), 1x5 = 1.94 [s] (step 6: 13.24 - 8.93 = 4.31 s), of which labels + sensor shapes = 1.00 [s]
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --dry-run | runs/doe/samples_*.json | train: 1800 LHS candidates, 1063 valid (filtered 40.9 %: cad 273, fillet_vs_wall 269, rib_gap 205, lip_size 29), 300 selected by stratified maximin, min normalised distance 0.799; test: 180 candidates, 116 valid (35.6 %), 60 selected, min distance 0.940
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/campaign.log | ref 1/1 ok, train 300/300 ok, test 60/60 ok, failed = 0 (0.00 %) in every set
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/campaign.log | throughput: ref + train 301 points in 3115 s = 347.9 designs/h, test 60 in 573 s = 377.2 designs/h, overall 361 in 3688 s = 352.4 designs/h
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/nvh.duckdb | mean per point: cad 0.59, mesh 4.20, ccx 23.10, post 1.15, total 30.08 [s]; nodes 19671-103428 (median 44288)
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/mcp | disk 3.63 GB for 361 runs = 10.05 [MB/run]; run folder without .frd 5.25 MB, with .frd 34.16 MB (.frd 28.9 MB mean); mesh deck about 3.9 MB, hard-linked into the run folder
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/nvh.duckdb | ref-000 (default bracket, modal-0bb46087782c) f1-f6 = 261.54, 479.47, 1297.32, 1574.43, 3472.90, 4323.93 [Hz], mass = 0.42159 [kg], nodes = 33329: identical to step 4
+2026-12-04 | 99670bf | python scripts/run_doe.py --set all --jobs 3 --threads 2 | runs/doe/frd_kept.json | .frd kept for ref-000 + 10 train designs (extremes of mass, f1, f1/mass + maximin); re-solved without cache: 10/10 frequencies bit-identical
+2026-12-04 | 99670bf | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | train ranges: mass 0.185-1.754 kg, f1 52.73-1414.24 Hz
+2026-12-04 | 99670bf | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | Spearman (train, n = 300) top for f1: base_thickness +0.705, base_length -0.447, web_height -0.359, fillet_radius +0.129; mass: base_width +0.549, base_length +0.448, base_thickness +0.427, web_thickness +0.335; lateral_1: base_thickness +0.629, web_height -0.487, base_length -0.406; web mode: web_height -0.604, web_thickness +0.293, flange_width -0.257, rib_height_ratio +0.241
+2026-12-04 | 99670bf | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/elasticities.json | log-log OLS R^2: mass 0.963, f1 0.959, lateral_1 0.932, web mode 0.752; base_thickness elasticity f1 +1.327 / mass +0.433 (ratio 3.06); web_thickness f1 -0.228 / mass +0.375; base_length f1 -1.276 / mass +0.646
+2026-12-04 | 99670bf | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | mode switching vs default (modes 1-6, train): same full order 20.3 %; same label at index 1-6 = 100.0, 96.3, 74.3, 62.0, 51.0, 27.3 %; mode 1 = fore_aft_1 in 300/300; 65 distinct label sequences; top changes torsion_z_1 -> fore_aft_2 (72), lateral_2 -> fore_aft_3 (65), fore_aft_3 -> lateral_2 (59)
+2026-12-04 | 99670bf | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | step-5 target {"f1_min_hz": 320, "mass_increase_max_pct": 15}: 41 of 300 train designs meet it (whole space; highest f1 within +15 % mass = 1414.24 Hz); envelope within +-15 % of the default: 5 designs, 0 meet it; mass-f1 Pareto front = 6 designs
+2026-12-04 | 99670bf | python scripts/check_step5_target.py | runs/doe/step5_check.json | default with base_thickness 4.7 mm: f1 = 327.06 [Hz], mass +7.70 [%]: PASS; base_thickness 5.0 mm: f1 = 356.09 [Hz], mass +11.00 [%]: PASS -> step-5 target feasible with the envelope kept (easy)
+2026-12-04 | 99670bf | jupyter nbconvert --execute notebooks/01_eda.ipynb | runs/doe/eda_summary.json | proposed target sets (share of train designs meeting them, whole space): easy {"f1_min_hz": 310, "mass_increase_max_pct": 30} 61 = 20.3 %; medium {"f1_min_hz": 575, "mass_increase_max_pct": 15} 17 = 5.7 %; hard {"f1_min_hz": 870, "mass_increase_max_pct": 0} 3 = 1.0 %
 ```
 
 Verdict for the surrogate (step 9):
@@ -704,9 +704,9 @@ easy, measured by FE. The harder levels still need a check at fixed envelope
 (surrogate in step 9). Figures: `docs/img/eda_*.png`,
 `docs/img/doe_marginals_*.png`. Dataset card: `docs/dataset_card.md`.
 
-Step 8 surrogate. Code: commit f8da746. The models, the active-learning runs
+Step 8 surrogate. Code: commit 981a85f. The models, the active-learning runs
 and the verification runs were produced on the working tree that became that
-commit (`git_commit = 4f511bb+dirty` in the model meta and the DuckDB rows).
+commit (`git_commit = 2082942+dirty` in the model meta and the DuckDB rows).
 Later edits touched only the search cache, the ordering of thinned Pareto
 fronts (`pareto_front` with `n_points`; the study used the full front), the
 server warm-up, plots, tests and docs. Setup: features = 12 parameters +
@@ -716,20 +716,20 @@ predictions. Hold-out = the 60 `test` designs, evaluated once per model.
 MAPE in %, "in 95 %" = share of FE truths inside the predicted interval.
 
 ```
-2026-12-04 | f8da746 | python -m pytest | - | tests = 308 passed, 0 skipped
-2026-12-04 | f8da746 | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | label presence (train, n = 300): fore_aft_1 / fore_aft_2 / lateral_1 1.00, lateral_2 0.96, web_mode 0.96 (predicted); torsion_z_1 0.90, fore_aft_3 0.8967, local_web_1 0.7233 (skipped, < 0.95)
-2026-12-04 | f8da746 | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | CV MAPE gp / mlp / hgb / mean: f1 4.34 / 6.09 / 14.23 / 63.27, f2 4.61 / 6.06 / 13.97 / 51.83, web_mode 22.36 / 23.93 / 31.51 / 73.40, lateral_2 30.39 / 29.35 / 30.35 / 40.09, mass 1.03 / 2.96 / 11.12 / 36.47 [%]; chosen: gp for f1-f5, fore_aft_1/2, web_mode, mass; mlp for f6, lateral_1, lateral_2; interval scale factors 0.65-1.50; CV fit time gp 340.7, mlp 39.2, hgb 131.4 [s], total run 618.9 [s]
-2026-12-04 | f8da746 | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | sensitivity: surrogate elasticity ranking vs step-7 OLS (Spearman of |elasticities|) f1 1.000, lateral_1 0.983, web_mode 0.967, mass 1.000; GP 1/length-scale ranking vs step 7: 0.617, 0.750, 0.745, 0.283 (length scales rank non-linearity: shortest for f1 = rib_count 1.91)
-2026-12-04 | f8da746 | python scripts/evaluate_holdout.py --name surrogate-v1 | runs/surrogate/surrogate-v1_holdout.json | hold-out (n = 60) MAPE / in 95 %: f1 2.73 / 100, f2 3.33 / 100, f3 6.76 / 97, f6 8.46 / 87, lateral_1 4.48 / 100, lateral_2 36.12 / 90, web_mode 23.34 / 100, mass 0.73 / 98 [%]; R^2 f1 0.995, mass 0.999, web_mode 0.704
-2026-12-04 | f8da746 | python scripts/active_learning.py --rounds 3 --batch 15 --jobs 3 --threads 2 | runs/surrogate/active_learning.json | 45/45 FE runs ok (set al; rounds 114, 106, 142 s FE); new-batch error before retraining f1 / f2 / web / mass MAPE: round 1 4.89 / 5.54 / 19.86 / 1.46, round 2 9.32 / 10.14 / 30.08 / 2.33, round 3 2.99 / 4.68 / 16.43 / 0.98 [%]
-2026-12-04 | f8da746 | python scripts/active_learning.py --rounds 3 --batch 15 --jobs 3 --threads 2 | runs/surrogate/active_learning.json | CV MAPE after each round (f1 / f2 / web / mass): 300 pts 4.34 / 4.61 / 22.36 / 1.03, 315 pts 3.84 / 4.52 / 22.22 / 0.99, 330 pts 4.16 / 4.87 / 21.59 / 1.08, 345 pts (surrogate-v2) 4.04 / 4.41 / 22.45 / 1.01 [%]
-2026-12-04 | f8da746 | python scripts/evaluate_holdout.py --name surrogate-v2 | runs/surrogate/surrogate-v2_holdout.json | hold-out (n = 60) MAPE / in 95 %: f1 2.34 / 100, f2 2.95 / 97, f3 5.85 / 97, f6 6.91 / 92, lateral_1 5.12 / 98, lateral_2 36.83 / 90, web_mode 24.07 / 100, mass 0.68 / 100 [%] (before AL, v1: f1 2.73, f2 3.33, web_mode 23.34, mass 0.73)
-2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | envelope (base_length 80, base_width 80, web_height 70, 2 x 8.5 mm holes fixed): 27416 valid of 40000 LHS candidates; predicted f1 front 38 points, web_mode front 33 points; 15 FE runs = 13 distinct designs (set verify), 15/15 ok
-2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | verified f1 front (FE f1 [Hz] at mass vs default [%], surrogate-v2 error [%]): 136.7 at -52.25 (+2.90), 240.9 at -39.58 (-1.74), 343.2 at -25.81 (+1.45), 498.1 at -14.93 (-3.61), 616.6 at -1.04 (-4.04), 772.6 at +11.56 (-7.52), 801.1 at +22.67 (-2.90), 886.8 at +36.10 (-1.57)
-2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | surrogate-v2 vs FE on the 13 distinct envelope designs, MAPE / in 95 %: f1 3.28 / 100, f2 3.81 / 85, f3 8.11 / 77, lateral_1 3.92 / 100, web_mode 22.66 / 100, mass 0.68 / 100 [%]; same designs with surrogate-v1 (before AL): f1 3.22 / 100, f2 4.98 / 85, f3 8.92 / 92, lateral_1 7.53 / 92, web_mode 26.67 / 92, mass 1.48 / 85 [%]
-2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | benchmark targets (baseline default bracket 0.42159 kg, f1 261.54 Hz; envelope, DOE ranges enforced): easy {"f1_min_hz": 350, "mass_increase_max_pct": 15} 3 FE witnesses; medium {"f1_min_hz": 450, "mass_increase_max_pct": 0} 2 (verify-003 498.08 Hz at -14.93 %); hard {"f1_min_hz": 590, "mass_increase_max_pct": 0} 1 (verify-004 616.57 Hz at -1.04 %); band avoid {"band_avoid_hz": [1168, 1427], "up_to_mode": 6, "f1_min_hz": 260, "mass_increase_max_pct": 0} 4 (verify-013 f1-f6 = 288.0, 531.0, 705.8, 861.6, 2117.5, 2591.6 Hz at -36.19 %)
-2026-12-04 | f8da746 | python scripts/design_study.py | runs/surrogate/design_study.json | infeasible targets: {"f1_min_hz": 800, "mass_increase_max_pct": 0} (best FE within 0 %: 616.57 Hz; max upper-95 f1 of 5399 candidates with mass lo95 <= default: 667.5 Hz, target +19.8 %); {"f1_min_hz": 1200, "mass_increase_max_pct": 100} (best FE 886.8 Hz; max upper-95 f1 of 27416 candidates: 1006.3 Hz, target +19.3 %)
-2026-12-04 | f8da746 | python scripts/bench_surrogate_mcp.py | runs/surrogate/bench_mcp.json | nvh-surrogate over stdio: start + list_tools 12.81 [s] (warm-up included); predict 0.17, suggest_designs envelope 0.16-0.17, suggest_designs whole space (new candidate set) 1.65, pareto_front 0.01, model_info 0.01 [s]; claude mcp list: nvh-surrogate Connected
+2026-12-04 | 981a85f | python -m pytest | - | tests = 308 passed, 0 skipped
+2026-12-04 | 981a85f | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | label presence (train, n = 300): fore_aft_1 / fore_aft_2 / lateral_1 1.00, lateral_2 0.96, web_mode 0.96 (predicted); torsion_z_1 0.90, fore_aft_3 0.8967, local_web_1 0.7233 (skipped, < 0.95)
+2026-12-04 | 981a85f | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | CV MAPE gp / mlp / hgb / mean: f1 4.34 / 6.09 / 14.23 / 63.27, f2 4.61 / 6.06 / 13.97 / 51.83, web_mode 22.36 / 23.93 / 31.51 / 73.40, lateral_2 30.39 / 29.35 / 30.35 / 40.09, mass 1.03 / 2.96 / 11.12 / 36.47 [%]; chosen: gp for f1-f5, fore_aft_1/2, web_mode, mass; mlp for f6, lateral_1, lateral_2; interval scale factors 0.65-1.50; CV fit time gp 340.7, mlp 39.2, hgb 131.4 [s], total run 618.9 [s]
+2026-12-04 | 981a85f | python scripts/train_surrogate.py --name surrogate-v1 --sets train --current | runs/surrogate/surrogate-v1_cv.json | sensitivity: surrogate elasticity ranking vs step-7 OLS (Spearman of |elasticities|) f1 1.000, lateral_1 0.983, web_mode 0.967, mass 1.000; GP 1/length-scale ranking vs step 7: 0.617, 0.750, 0.745, 0.283 (length scales rank non-linearity: shortest for f1 = rib_count 1.91)
+2026-12-04 | 981a85f | python scripts/evaluate_holdout.py --name surrogate-v1 | runs/surrogate/surrogate-v1_holdout.json | hold-out (n = 60) MAPE / in 95 %: f1 2.73 / 100, f2 3.33 / 100, f3 6.76 / 97, f6 8.46 / 87, lateral_1 4.48 / 100, lateral_2 36.12 / 90, web_mode 23.34 / 100, mass 0.73 / 98 [%]; R^2 f1 0.995, mass 0.999, web_mode 0.704
+2026-12-04 | 981a85f | python scripts/active_learning.py --rounds 3 --batch 15 --jobs 3 --threads 2 | runs/surrogate/active_learning.json | 45/45 FE runs ok (set al; rounds 114, 106, 142 s FE); new-batch error before retraining f1 / f2 / web / mass MAPE: round 1 4.89 / 5.54 / 19.86 / 1.46, round 2 9.32 / 10.14 / 30.08 / 2.33, round 3 2.99 / 4.68 / 16.43 / 0.98 [%]
+2026-12-04 | 981a85f | python scripts/active_learning.py --rounds 3 --batch 15 --jobs 3 --threads 2 | runs/surrogate/active_learning.json | CV MAPE after each round (f1 / f2 / web / mass): 300 pts 4.34 / 4.61 / 22.36 / 1.03, 315 pts 3.84 / 4.52 / 22.22 / 0.99, 330 pts 4.16 / 4.87 / 21.59 / 1.08, 345 pts (surrogate-v2) 4.04 / 4.41 / 22.45 / 1.01 [%]
+2026-12-04 | 981a85f | python scripts/evaluate_holdout.py --name surrogate-v2 | runs/surrogate/surrogate-v2_holdout.json | hold-out (n = 60) MAPE / in 95 %: f1 2.34 / 100, f2 2.95 / 97, f3 5.85 / 97, f6 6.91 / 92, lateral_1 5.12 / 98, lateral_2 36.83 / 90, web_mode 24.07 / 100, mass 0.68 / 100 [%] (before AL, v1: f1 2.73, f2 3.33, web_mode 23.34, mass 0.73)
+2026-12-04 | 981a85f | python scripts/design_study.py | runs/surrogate/design_study.json | envelope (base_length 80, base_width 80, web_height 70, 2 x 8.5 mm holes fixed): 27416 valid of 40000 LHS candidates; predicted f1 front 38 points, web_mode front 33 points; 15 FE runs = 13 distinct designs (set verify), 15/15 ok
+2026-12-04 | 981a85f | python scripts/design_study.py | runs/surrogate/design_study.json | verified f1 front (FE f1 [Hz] at mass vs default [%], surrogate-v2 error [%]): 136.7 at -52.25 (+2.90), 240.9 at -39.58 (-1.74), 343.2 at -25.81 (+1.45), 498.1 at -14.93 (-3.61), 616.6 at -1.04 (-4.04), 772.6 at +11.56 (-7.52), 801.1 at +22.67 (-2.90), 886.8 at +36.10 (-1.57)
+2026-12-04 | 981a85f | python scripts/design_study.py | runs/surrogate/design_study.json | surrogate-v2 vs FE on the 13 distinct envelope designs, MAPE / in 95 %: f1 3.28 / 100, f2 3.81 / 85, f3 8.11 / 77, lateral_1 3.92 / 100, web_mode 22.66 / 100, mass 0.68 / 100 [%]; same designs with surrogate-v1 (before AL): f1 3.22 / 100, f2 4.98 / 85, f3 8.92 / 92, lateral_1 7.53 / 92, web_mode 26.67 / 92, mass 1.48 / 85 [%]
+2026-12-04 | 981a85f | python scripts/design_study.py | runs/surrogate/design_study.json | benchmark targets (baseline default bracket 0.42159 kg, f1 261.54 Hz; envelope, DOE ranges enforced): easy {"f1_min_hz": 350, "mass_increase_max_pct": 15} 3 FE witnesses; medium {"f1_min_hz": 450, "mass_increase_max_pct": 0} 2 (verify-003 498.08 Hz at -14.93 %); hard {"f1_min_hz": 590, "mass_increase_max_pct": 0} 1 (verify-004 616.57 Hz at -1.04 %); band avoid {"band_avoid_hz": [1168, 1427], "up_to_mode": 6, "f1_min_hz": 260, "mass_increase_max_pct": 0} 4 (verify-013 f1-f6 = 288.0, 531.0, 705.8, 861.6, 2117.5, 2591.6 Hz at -36.19 %)
+2026-12-04 | 981a85f | python scripts/design_study.py | runs/surrogate/design_study.json | infeasible targets: {"f1_min_hz": 800, "mass_increase_max_pct": 0} (best FE within 0 %: 616.57 Hz; max upper-95 f1 of 5399 candidates with mass lo95 <= default: 667.5 Hz, target +19.8 %); {"f1_min_hz": 1200, "mass_increase_max_pct": 100} (best FE 886.8 Hz; max upper-95 f1 of 27416 candidates: 1006.3 Hz, target +19.3 %)
+2026-12-04 | 981a85f | python scripts/bench_surrogate_mcp.py | runs/surrogate/bench_mcp.json | nvh-surrogate over stdio: start + list_tools 12.81 [s] (warm-up included); predict 0.17, suggest_designs envelope 0.16-0.17, suggest_designs whole space (new candidate set) 1.65, pareto_front 0.01, model_info 0.01 [s]; claude mcp list: nvh-surrogate Connected
 ```
 
 Verdict:
@@ -746,9 +746,9 @@ Verdict:
 - Details and figures: `docs/surrogate.md`, `docs/img/surrogate_*.png`,
   `docs/img/envelope_pareto_*.png`.
 
-Step 9 agent harness. Code: commit 48079d2. The three studies ran on the
+Step 9 agent harness. Code: commit 9f6d2ef. The three studies ran on the
 working tree that became that commit (the study rows record
-`git_commit = 17b930c+dirty`); later edits touched only the side-effect
+`git_commit = 5371f72+dirty`); later edits touched only the side-effect
 flag in `harness._side_effects` (now requires a good MAC match), docs,
 skills and notes. Setup: claude-opus-5-5, effort high, `--auth login`
 (Claude Pro subscription login via the bundled CLI 2.1.332; no API key in
@@ -763,13 +763,13 @@ cost (run on subscription login, not billed). Every rate-limit event was
 `studies` in `runs/nvh.duckdb`, copies in `docs/examples/agent_*`.
 
 ```
-2026-12-04 | 48079d2 | python -m pytest | - | tests = 330 passed, 1 skipped (live)
-2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194234-c429 | easy {"f1_min_hz": 350, "mass_increase_max_pct": 15}, envelope fixed: status = success, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 3 (suggest_designs, evaluate_design, generate_report), denied = 0, turns = 5, tokens in/out = 8 / 2584, cache read / write = 65433 / 24947, wall = 74.9 [s], equivalent API cost (run on subscription login, not billed) = 0.26 [USD]
-2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194234-c429 | easy result modal-08e9c47433e2 (base 4.58, web 2.48, 5 ribs x 2.18, rib_height_ratio 0.3, no lip, fillet 2.54): f1 = 383.84 [Hz], mass = 0.34283 [kg] (-18.68 %); f1-f6 = 383.84, 687.08, 927.89, 1308.03, 2868.51, 3264.97 [Hz]
-2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194350-0cab | band avoid {"band_avoid_hz": [1168, 1427], "up_to_mode": 6, "f1_min_hz": 260, "mass_increase_max_pct": 0}, envelope fixed: status = success, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 3, denied = 0, turns = 5, tokens in/out = 8 / 2920, cache read / write = 74887 / 16358, wall = 63.8 [s], equivalent API cost (run on subscription login, not billed) = 0.20 [USD]
-2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194350-0cab | band avoid result modal-b888ed5cef1e (base 3.6, web 2.33, 1 rib x 3.87, rib_height_ratio 0.32, no lip, fillet 3.27): f1-f6 = 282.65, 512.25, 719.27, 952.04, 2353.75, 2798.52 [Hz], closest mode to the band = mode 4 at 952.04 Hz, mass = 0.28201 [kg] (-33.1 %)
-2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194454-8600 | infeasible {"f1_min_hz": 800, "mass_increase_max_pct": 0}, envelope fixed: status = infeasible, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 7 (pareto_front, suggest_designs, predict x3, evaluate_design, generate_report), denied = 0, turns = 9, tokens in/out = 10 / 6614, cache read / write = 109047 / 22520, wall = 96.5 [s], equivalent API cost (run on subscription login, not billed) = 0.33 [USD]
-2026-12-04 | 48079d2 | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194454-8600 | infeasible best FE point modal-c310ba3533ca (base 6.5, web 2.0, 1 rib, no lip, others default): f1 = 670.42 [Hz] at mass 0.41788 [kg] (-0.88 %), gap to target -129.6 Hz (-16.2 %); surrogate predicted 576.4 Hz (95 %: 533.8-622.3), FE outside the interval; above the step-8 best FE 616.57 Hz and surrogate upper bound 667.5 Hz
+2026-12-04 | 9f6d2ef | python -m pytest | - | tests = 330 passed, 1 skipped (live)
+2026-12-04 | 9f6d2ef | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194234-c429 | easy {"f1_min_hz": 350, "mass_increase_max_pct": 15}, envelope fixed: status = success, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 3 (suggest_designs, evaluate_design, generate_report), denied = 0, turns = 5, tokens in/out = 8 / 2584, cache read / write = 65433 / 24947, wall = 74.9 [s], equivalent API cost (run on subscription login, not billed) = 0.26 [USD]
+2026-12-04 | 9f6d2ef | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194234-c429 | easy result modal-08e9c47433e2 (base 4.58, web 2.48, 5 ribs x 2.18, rib_height_ratio 0.3, no lip, fillet 2.54): f1 = 383.84 [Hz], mass = 0.34283 [kg] (-18.68 %); f1-f6 = 383.84, 687.08, 927.89, 1308.03, 2868.51, 3264.97 [Hz]
+2026-12-04 | 9f6d2ef | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194350-0cab | band avoid {"band_avoid_hz": [1168, 1427], "up_to_mode": 6, "f1_min_hz": 260, "mass_increase_max_pct": 0}, envelope fixed: status = success, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 3, denied = 0, turns = 5, tokens in/out = 8 / 2920, cache read / write = 74887 / 16358, wall = 63.8 [s], equivalent API cost (run on subscription login, not billed) = 0.20 [USD]
+2026-12-04 | 9f6d2ef | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194350-0cab | band avoid result modal-b888ed5cef1e (base 3.6, web 2.33, 1 rib x 3.87, rib_height_ratio 0.32, no lip, fillet 3.27): f1-f6 = 282.65, 512.25, 719.27, 952.04, 2353.75, 2798.52 [Hz], closest mode to the band = mode 4 at 952.04 Hz, mass = 0.28201 [kg] (-33.1 %)
+2026-12-04 | 9f6d2ef | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194454-8600 | infeasible {"f1_min_hz": 800, "mass_increase_max_pct": 0}, envelope fixed: status = infeasible, verified = verified, solver runs = 1 of 8 (1 new solve), tool calls = 7 (pareto_front, suggest_designs, predict x3, evaluate_design, generate_report), denied = 0, turns = 9, tokens in/out = 10 / 6614, cache read / write = 109047 / 22520, wall = 96.5 [s], equivalent API cost (run on subscription login, not billed) = 0.33 [USD]
+2026-12-04 | 9f6d2ef | python scripts/run_studies.py --auth login --max-cost 3 | runs/studies/study-20261204-194454-8600 | infeasible best FE point modal-c310ba3533ca (base 6.5, web 2.0, 1 rib, no lip, others default): f1 = 670.42 [Hz] at mass 0.41788 [kg] (-0.88 %), gap to target -129.6 Hz (-16.2 %); surrogate predicted 576.4 Hz (95 %: 533.8-622.3), FE outside the interval; above the step-8 best FE 616.57 Hz and surrogate upper bound 667.5 Hz
 ```
 
 Verdict:
@@ -783,8 +783,8 @@ Verdict:
   reachable inside the envelope.
 - **Behaviour notes per study:** `docs/agent.md`.
 
-Step 10 agent benchmark. Code: commit 669a22f. The ground truth, the
-baseline and the 56 agent studies ran on the working tree on top of a83ec86
+Step 10 agent benchmark. Code: commit 532b123. The ground truth, the
+baseline and the 56 agent studies ran on the working tree on top of a8530c4
 that became that commit. Later edits touched only the re-labelling,
 regrade, report and probe scripts, the docs and the tests. Setup:
 
@@ -803,20 +803,20 @@ login, not billed). Records: `runs/bench/` (copies in `benchmarks/results/`),
 study folders `runs/studies/bench-*`.
 
 ```
-2026-12-05 | 669a22f | python -m pytest | - | tests = 361 passed, 1 skipped (live)
-2026-12-04 | 669a22f | python scripts/bench_ground_truth.py --jobs 3 --threads 2 | runs/bench/ground_truth_search.json | FE ground-truth search inside the DOE ranges: 51 FE runs (39 used, 12 wasted by the envelope rounding bug, fixed); best f1 at mass <= 0 % = 691.84 Hz (modal-e065666807ad, -0.02 %), at <= +15 % = 849.33 Hz, torsion guard 657.91 Hz, f3 at 0 % = 3777.4 Hz, train-180 start 986.69 Hz, train-232 start 223.73 Hz
-2026-12-05 | 669a22f | python scripts/bench_probe_thin_web.py | runs/bench/thin_web_probe.json | 8 FE runs, 1 mm web (outside the DOE ranges, inside CAD limits and envelope), mass matched to <= 0 %: two-rib designs f1 = 829.21-908.33 Hz, one-rib 533.35-678.53 Hz; best modal-c60c1f6fcc78 f1 = 908.33 Hz at -0.029 %
-2026-12-05 | 669a22f | python scripts/bench_mesh_check.py | runs/bench/mesh_check.json | f1 at 3.0 / 2.0 / 1.5 mm: modal-c60c1f6fcc78 908.33 / 906.35 / 905.72, modal-4c9b7d10ffce 1021.99 / 1019.49 / 1018.69, modal-7e3bbf522519 1028.96 / 1025.71 / 1024.41 [Hz] (max change 3.0 -> 1.5 mm = -0.44 %; 172k-185k nodes at 1.5 mm)
-2026-12-05 | 669a22f | python scripts/bench_ground_truth.py --label-all | benchmarks/ground_truth.yaml | ground-truth best f1 at mass <= 0 % (default envelope, best over all FE runs) = 908.33 [Hz] (modal-c60c1f6fcc78, thin-web probe); inside the DOE ranges = 716.16 Hz (modal-574865df88c1, Sonnet study d1 r1; search 691.84 Hz); at <= +15 % = 1028.96 Hz (modal-7e3bbf522519, Sonnet d2 r2); d1 and d2 re-labelled infeasible -> feasible; all 14 tasks feasible
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --resume | runs/bench/results.jsonl | 56 agent studies (4 pilot + 14 + 38), 0 errors, 0 rate-limit events, 0 envelope denials, 0 budget denials; wall total Opus 1929 s, Sonnet 2200 s
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | final labels, success: Opus 22/28 (78.6 %), Sonnet 24/28 (85.7 %), baseline 8/12 (66.7 %)
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | per group (a/b/c/d/e/f): Opus 6/6, 4/4, 4/4, 0/4, 6/6, 2/4; Sonnet 6/6, 4/4, 4/4, 2/4, 6/6, 2/4; baseline 2/3, 2/2, 2/2, 0/2, 2/3, - (group f not run)
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --resume | runs/bench/summary_as_run.json | as-run labels, success: Opus 26/28, Sonnet 24/28, baseline 8/12 (group d: Opus 4/4 infeasible verdicts, Sonnet 2/4)
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | claim_mismatch: Opus 0, Sonnet 1 (f1-bolt-pattern r2: status "infeasible" while its FE run passed), baseline 0
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | mean FE runs per attempt, all tasks: Opus 1.00, Sonnet 1.57, baseline 3.92; groups a-e: Opus 1.00 (20/24 ok), Sonnet 1.67 (22/24 ok), baseline 3.92 (8/12 ok); mean FE above the ideal: 0.07 / 0.64 / 3.00
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | per study mean: turns Opus 6.96 / Sonnet 8.29, tool calls 4.96 / 6.29, input tokens incl. cache 117734 / 143219 (cache read 99136 / 120787, cache write 18589 / 22422), output tokens 3522 / 4841, wall time 68.9 / 78.6 [s]
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | equivalent API cost (run on subscription login, not billed): Opus 6.70 USD total (0.12-0.46 per study), Sonnet 4.21 USD total (0.07-0.34 per study), 10.91 USD for 56 studies
-2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | side effects of modes 1-6 reported: Opus 26/28, Sonnet 26/28 (missing only in e3, target already met, not required), baseline 0/12; same outcome in both repetitions: Opus 14/14 tasks, Sonnet 12/14
+2026-12-05 | 532b123 | python -m pytest | - | tests = 361 passed, 1 skipped (live)
+2026-12-04 | 532b123 | python scripts/bench_ground_truth.py --jobs 3 --threads 2 | runs/bench/ground_truth_search.json | FE ground-truth search inside the DOE ranges: 51 FE runs (39 used, 12 wasted by the envelope rounding bug, fixed); best f1 at mass <= 0 % = 691.84 Hz (modal-e065666807ad, -0.02 %), at <= +15 % = 849.33 Hz, torsion guard 657.91 Hz, f3 at 0 % = 3777.4 Hz, train-180 start 986.69 Hz, train-232 start 223.73 Hz
+2026-12-05 | 532b123 | python scripts/bench_probe_thin_web.py | runs/bench/thin_web_probe.json | 8 FE runs, 1 mm web (outside the DOE ranges, inside CAD limits and envelope), mass matched to <= 0 %: two-rib designs f1 = 829.21-908.33 Hz, one-rib 533.35-678.53 Hz; best modal-c60c1f6fcc78 f1 = 908.33 Hz at -0.029 %
+2026-12-05 | 532b123 | python scripts/bench_mesh_check.py | runs/bench/mesh_check.json | f1 at 3.0 / 2.0 / 1.5 mm: modal-c60c1f6fcc78 908.33 / 906.35 / 905.72, modal-4c9b7d10ffce 1021.99 / 1019.49 / 1018.69, modal-7e3bbf522519 1028.96 / 1025.71 / 1024.41 [Hz] (max change 3.0 -> 1.5 mm = -0.44 %; 172k-185k nodes at 1.5 mm)
+2026-12-05 | 532b123 | python scripts/bench_ground_truth.py --label-all | benchmarks/ground_truth.yaml | ground-truth best f1 at mass <= 0 % (default envelope, best over all FE runs) = 908.33 [Hz] (modal-c60c1f6fcc78, thin-web probe); inside the DOE ranges = 716.16 Hz (modal-574865df88c1, Sonnet study d1 r1; search 691.84 Hz); at <= +15 % = 1028.96 Hz (modal-7e3bbf522519, Sonnet d2 r2); d1 and d2 re-labelled infeasible -> feasible; all 14 tasks feasible
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --resume | runs/bench/results.jsonl | 56 agent studies (4 pilot + 14 + 38), 0 errors, 0 rate-limit events, 0 envelope denials, 0 budget denials; wall total Opus 1929 s, Sonnet 2200 s
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | final labels, success: Opus 22/28 (78.6 %), Sonnet 24/28 (85.7 %), baseline 8/12 (66.7 %)
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | per group (a/b/c/d/e/f): Opus 6/6, 4/4, 4/4, 0/4, 6/6, 2/4; Sonnet 6/6, 4/4, 4/4, 2/4, 6/6, 2/4; baseline 2/3, 2/2, 2/2, 0/2, 2/3, - (group f not run)
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --resume | runs/bench/summary_as_run.json | as-run labels, success: Opus 26/28, Sonnet 24/28, baseline 8/12 (group d: Opus 4/4 infeasible verdicts, Sonnet 2/4)
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | claim_mismatch: Opus 0, Sonnet 1 (f1-bolt-pattern r2: status "infeasible" while its FE run passed), baseline 0
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | mean FE runs per attempt, all tasks: Opus 1.00, Sonnet 1.57, baseline 3.92; groups a-e: Opus 1.00 (20/24 ok), Sonnet 1.67 (22/24 ok), baseline 3.92 (8/12 ok); mean FE above the ideal: 0.07 / 0.64 / 3.00
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | per study mean: turns Opus 6.96 / Sonnet 8.29, tool calls 4.96 / 6.29, input tokens incl. cache 117734 / 143219 (cache read 99136 / 120787, cache write 18589 / 22422), output tokens 3522 / 4841, wall time 68.9 / 78.6 [s]
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | equivalent API cost (run on subscription login, not billed): Opus 6.70 USD total (0.12-0.46 per study), Sonnet 4.21 USD total (0.07-0.34 per study), 10.91 USD for 56 studies
+2026-12-05 | 532b123 | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | side effects of modes 1-6 reported: Opus 26/28, Sonnet 26/28 (missing only in e3, target already met, not required), baseline 0/12; same outcome in both repetitions: Opus 14/14 tasks, Sonnet 12/14
 ```
 
 Verdict:
@@ -836,20 +836,20 @@ Verdict:
   (1). No skill was changed and nothing was rerun. The proposed fixes are
   in `docs/benchmark.md`.
 
-Step 10 after-fix runs (d3, d4). Code: commit 5cf7963. The searches and
-studies ran on the working tree that became that commit, on top of d5f3135
+Step 10 after-fix runs (d3, d4). Code: commit 8aad7c6. The searches and
+studies ran on the working tree that became that commit, on top of 0dd0716
 (corrected skill notes); the design parameters were removed from the notes
 before the studies. The models, effort, budget, cost cap and login auth are
 the same as above. Records are tagged `after-fix` and reported separately
 (`runs/bench/summary_after_fix.json`).
 
 ```
-2026-12-05 | 5cf7963 | python -m pytest | - | tests = 369 passed, 1 skipped (live)
-2026-12-05 | 5cf7963 | python scripts/bench_ground_truth.py --only gt-cad-f1-m0 gt-cad-f1-m15 gt-min2-f1-m0 gt-min2-f1-m15 | runs/bench/ground_truth_search.json | 34 FE runs; (a) full CAD ranges: f1 at <= 0 % = 909.00 Hz (modal-e1830673aee3, -0.01 %, base 6.73, web 1.0, 3 ribs x 1.25, rhr 0.95), at <= +15 % = 1114.93 Hz (modal-344e7000424d, +14.96 %); (b) walls >= 2 mm: at <= 0 % = 718.99 Hz (modal-c182d5380bf2, -0.07 %, base 6.36, web 2.03, 1 rib x 2.0, rhr 0.94), at <= +15 % = 876.67 Hz (modal-8d73fce030b0, +14.93 %)
-2026-12-05 | 5cf7963 | python scripts/bench_ground_truth.py --label-all | benchmarks/ground_truth.yaml | best over all runs after the studies: walls >= 2 mm at 0 % = 730.43 Hz (modal-ae5a61c972e4, Sonnet d3 r1); full CAD at +15 % = 1145.77 Hz (modal-bf7fdf88cd75, Sonnet d4 r2); full CAD at 0 % = 909.00 Hz; d3 (800 Hz) label unknown (+9.5 %, excluded from scoring), d4 (1300 Hz) infeasible (+13.5 %)
-2026-12-05 | 5cf7963 | python scripts/run_benchmark.py --resume --only d3-min-wall-m0 d4-cad-infeasible-m15 --tag after-fix | runs/bench/summary_after_fix.json | 8 studies (+1 attempt stopped by the five-hour plan limit after 5 FE runs, 0.26 USD equivalent, rerun with --resume); all 8 claimed infeasible, all verified, 0 claim_mismatch, 0 minimum-wall / envelope / budget denials
-2026-12-05 | 5cf7963 | python scripts/run_benchmark.py --regrade | runs/bench/summary_after_fix.json | d4 success (scored): Opus 1/2 (r1 best 1030.31 Hz = 0.899 of the GT best, just below the 0.9 threshold; 0.924 against the search best before re-labelling), Sonnet 2/2; d3 (unscored) 4/4 within 10 % (best 688.54-730.43 Hz, all walls >= 2 mm)
-2026-12-05 | 5cf7963 | python scripts/run_benchmark.py --regrade | runs/bench/summary_after_fix.json | mean per study Opus / Sonnet: FE runs 3.25 / 8.0, turns 18.5 / 19.5, tool calls 16.5 / 17.5, input tokens incl. cache 415585 / 480788, output tokens 9167 / 12115, wall time 171.9 / 271.1 [s]; equivalent API cost (run on subscription login, not billed) Opus 2.23 USD, Sonnet 1.34 USD + 0.26 USD (rate-limited attempt)
+2026-12-05 | 8aad7c6 | python -m pytest | - | tests = 369 passed, 1 skipped (live)
+2026-12-05 | 8aad7c6 | python scripts/bench_ground_truth.py --only gt-cad-f1-m0 gt-cad-f1-m15 gt-min2-f1-m0 gt-min2-f1-m15 | runs/bench/ground_truth_search.json | 34 FE runs; (a) full CAD ranges: f1 at <= 0 % = 909.00 Hz (modal-e1830673aee3, -0.01 %, base 6.73, web 1.0, 3 ribs x 1.25, rhr 0.95), at <= +15 % = 1114.93 Hz (modal-344e7000424d, +14.96 %); (b) walls >= 2 mm: at <= 0 % = 718.99 Hz (modal-c182d5380bf2, -0.07 %, base 6.36, web 2.03, 1 rib x 2.0, rhr 0.94), at <= +15 % = 876.67 Hz (modal-8d73fce030b0, +14.93 %)
+2026-12-05 | 8aad7c6 | python scripts/bench_ground_truth.py --label-all | benchmarks/ground_truth.yaml | best over all runs after the studies: walls >= 2 mm at 0 % = 730.43 Hz (modal-ae5a61c972e4, Sonnet d3 r1); full CAD at +15 % = 1145.77 Hz (modal-bf7fdf88cd75, Sonnet d4 r2); full CAD at 0 % = 909.00 Hz; d3 (800 Hz) label unknown (+9.5 %, excluded from scoring), d4 (1300 Hz) infeasible (+13.5 %)
+2026-12-05 | 8aad7c6 | python scripts/run_benchmark.py --resume --only d3-min-wall-m0 d4-cad-infeasible-m15 --tag after-fix | runs/bench/summary_after_fix.json | 8 studies (+1 attempt stopped by the five-hour plan limit after 5 FE runs, 0.26 USD equivalent, rerun with --resume); all 8 claimed infeasible, all verified, 0 claim_mismatch, 0 minimum-wall / envelope / budget denials
+2026-12-05 | 8aad7c6 | python scripts/run_benchmark.py --regrade | runs/bench/summary_after_fix.json | d4 success (scored): Opus 1/2 (r1 best 1030.31 Hz = 0.899 of the GT best, just below the 0.9 threshold; 0.924 against the search best before re-labelling), Sonnet 2/2; d3 (unscored) 4/4 within 10 % (best 688.54-730.43 Hz, all walls >= 2 mm)
+2026-12-05 | 8aad7c6 | python scripts/run_benchmark.py --regrade | runs/bench/summary_after_fix.json | mean per study Opus / Sonnet: FE runs 3.25 / 8.0, turns 18.5 / 19.5, tool calls 16.5 / 17.5, input tokens incl. cache 415585 / 480788, output tokens 9167 / 12115, wall time 171.9 / 271.1 [s]; equivalent API cost (run on subscription login, not billed) Opus 2.23 USD, Sonnet 1.34 USD + 0.26 USD (rate-limited attempt)
 ```
 
 Verdict:
@@ -864,7 +864,7 @@ Verdict:
 - **The a3 leak is fixed for future runs.** The skill notes now give
   limits without design parameters; a3 was not rerun.
 
-Step 11 release prep. Code: the working tree on top of 1b4c92d that became
+Step 11 release prep. Code: the working tree on top of 6afe7d1 that became
 the step-11 commit ("docs: readme, demo, docs site, linkedin and cv
 material"). No new FE runs and no model calls: the figures read existing run
 folders and committed transcripts. "CI selection" =
@@ -873,12 +873,12 @@ pip venv without FreeCAD, Gmsh, ccx or PyVista, run in a clean copy of the
 tracked files (no `runs/`), on Windows; the Ubuntu run on GitHub is pending.
 
 ```
-2026-12-05 | 1b4c92d+step-11 | python -m pytest (conda env) | - | tests = 370 passed, 1 skipped (live), 267.45 [s]
-2026-12-05 | 1b4c92d+step-11 | python -m pytest -m "<CI selection>" (pip venv, clean copy) | E:\nvh-ci-check | tests = 287 passed, 5 skipped, 20 deselected, 107.28 [s]
-2026-12-05 | 1b4c92d+step-11 | mkdocs build --strict | site/ (scratch) | build ok, 0 warnings, 11 nav pages
-2026-12-05 | 1b4c92d+step-11 | python scripts/make_showcase.py | docs/img | default modal-0bb46087782c f1 = 261.54 [Hz], mass = 0.42159 [kg]; best walls >= 2 mm design modal-ae5a61c972e4 (base 6.4, web 2.0, 1 rib x 2.0, rhr 0.95, no lip, fillet 1.0) f1-f6 = 730.43, 931.34, 1125.19, 1578.74, 3365.73, 3611.80 [Hz], mass = 0.42142 [kg] (-0.042 %), labels 1-6 = fore_aft_1, torsion_z_1, lateral_1, fore_aft_2, torsion_z_2, local_web_1
-2026-12-05 | 1b4c92d+step-11 | python scripts/make_showcase.py | docs/img/mac_default_vs_optimised.png | MAC tracking default -> walls >= 2 mm design, modes 1-6: 1->1 (0.990), 2->3 (0.804, switched), 3->4 (0.498, no good match), 4->2 (0.740, switched), 5->6 (0.323, no good match), 6->5 (0.083, no good match)
-2026-12-05 | 1b4c92d+step-11 | python scripts/make_showcase.py; python scripts/make_demo_gif.py | docs/img | hero_linkedin.png 1200 x 627 px; demo_study.gif 22 frames, 0.28 MB (replay of study-20261204-194234-c429); 4 new images 812 KB total
-2026-12-05 | 1b4c92d+step-11 | python scripts/gen_tool_reference.py | docs/mcp_tools.md | 5 servers, 15 tools
-2026-12-05 | 1b4c92d+step-11 | git count-objects -vH | .git | repository objects 17.92 MiB before step 11; largest blobs models/surrogate-v2/model.joblib 5.08 MB, models/surrogate-v1/model.joblib 3.54 MB, 3 example report.html 1.80-1.86 MB each
+2026-12-05 | 6afe7d1+step-11 | python -m pytest (conda env) | - | tests = 370 passed, 1 skipped (live), 267.45 [s]
+2026-12-05 | 6afe7d1+step-11 | python -m pytest -m "<CI selection>" (pip venv, clean copy) | E:\nvh-ci-check | tests = 287 passed, 5 skipped, 20 deselected, 107.28 [s]
+2026-12-05 | 6afe7d1+step-11 | mkdocs build --strict | site/ (scratch) | build ok, 0 warnings, 11 nav pages
+2026-12-05 | 6afe7d1+step-11 | python scripts/make_showcase.py | docs/img | default modal-0bb46087782c f1 = 261.54 [Hz], mass = 0.42159 [kg]; best walls >= 2 mm design modal-ae5a61c972e4 (base 6.4, web 2.0, 1 rib x 2.0, rhr 0.95, no lip, fillet 1.0) f1-f6 = 730.43, 931.34, 1125.19, 1578.74, 3365.73, 3611.80 [Hz], mass = 0.42142 [kg] (-0.042 %), labels 1-6 = fore_aft_1, torsion_z_1, lateral_1, fore_aft_2, torsion_z_2, local_web_1
+2026-12-05 | 6afe7d1+step-11 | python scripts/make_showcase.py | docs/img/mac_default_vs_optimised.png | MAC tracking default -> walls >= 2 mm design, modes 1-6: 1->1 (0.990), 2->3 (0.804, switched), 3->4 (0.498, no good match), 4->2 (0.740, switched), 5->6 (0.323, no good match), 6->5 (0.083, no good match)
+2026-12-05 | 6afe7d1+step-11 | python scripts/make_showcase.py; python scripts/make_demo_gif.py | docs/img | hero_linkedin.png 1200 x 627 px; demo_study.gif 22 frames, 0.28 MB (replay of study-20261204-194234-c429); 4 new images 812 KB total
+2026-12-05 | 6afe7d1+step-11 | python scripts/gen_tool_reference.py | docs/mcp_tools.md | 5 servers, 15 tools
+2026-12-05 | 6afe7d1+step-11 | git count-objects -vH | .git | repository objects 17.92 MiB before step 11; largest blobs models/surrogate-v2/model.joblib 5.08 MB, models/surrogate-v1/model.joblib 3.54 MB, 3 example report.html 1.80-1.86 MB each
 ```
