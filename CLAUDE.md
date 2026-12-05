@@ -709,3 +709,56 @@ Verdict:
   616.6 Hz at <= 0 % mass). The verdict did not change: 800 Hz is not
   reachable inside the envelope.
 - **Behaviour notes per study:** `docs/agent.md`.
+
+Step 10 agent benchmark. Code: commit 669a22f. The ground truth, the
+baseline and the 56 agent studies ran on the working tree on top of a83ec86
+that became that commit. Later edits touched only the re-labelling,
+regrade, report and probe scripts, the docs and the tests. Setup:
+
+- **Tasks:** 14 tasks in 6 groups, solver budget 8, `--max-cost 3`.
+- **Models:** claude-opus-5-5 and claude-sonnet-5-5, effort high, 2
+  repetitions each, `--auth login` (Claude Pro subscription, no API key).
+- **Baseline:** the scripted optimiser, deterministic, 1 run per task,
+  groups a-e.
+
+"Final labels" means every task re-labelled against the best FE value from
+all runs (ground truth + DOE + baseline + agent studies + thin-web probe),
+then every attempt regraded. "As-run labels" are the labels set before the
+studies. FE runs count the FE calls of an attempt, cached or not. The cost
+is the SDK `total_cost_usd`: equivalent API cost (run on subscription
+login, not billed). Records: `runs/bench/` (copies in `benchmarks/results/`),
+study folders `runs/studies/bench-*`.
+
+```
+2026-12-05 | 669a22f | python -m pytest | - | tests = 361 passed, 1 skipped (live)
+2026-12-04 | 669a22f | python scripts/bench_ground_truth.py --jobs 3 --threads 2 | runs/bench/ground_truth_search.json | FE ground-truth search inside the DOE ranges: 51 FE runs (39 used, 12 wasted by the envelope rounding bug, fixed); best f1 at mass <= 0 % = 691.84 Hz (modal-e065666807ad, -0.02 %), at <= +15 % = 849.33 Hz, torsion guard 657.91 Hz, f3 at 0 % = 3777.4 Hz, train-180 start 986.69 Hz, train-232 start 223.73 Hz
+2026-12-05 | 669a22f | python scripts/bench_probe_thin_web.py | runs/bench/thin_web_probe.json | 8 FE runs, 1 mm web (outside the DOE ranges, inside CAD limits and envelope), mass matched to <= 0 %: two-rib designs f1 = 829.21-908.33 Hz, one-rib 533.35-678.53 Hz; best modal-c60c1f6fcc78 f1 = 908.33 Hz at -0.029 %
+2026-12-05 | 669a22f | python scripts/bench_mesh_check.py | runs/bench/mesh_check.json | f1 at 3.0 / 2.0 / 1.5 mm: modal-c60c1f6fcc78 908.33 / 906.35 / 905.72, modal-4c9b7d10ffce 1021.99 / 1019.49 / 1018.69, modal-7e3bbf522519 1028.96 / 1025.71 / 1024.41 [Hz] (max change 3.0 -> 1.5 mm = -0.44 %; 172k-185k nodes at 1.5 mm)
+2026-12-05 | 669a22f | python scripts/bench_ground_truth.py --label-all | benchmarks/ground_truth.yaml | ground-truth best f1 at mass <= 0 % (default envelope, best over all FE runs) = 908.33 [Hz] (modal-c60c1f6fcc78, thin-web probe); inside the DOE ranges = 716.16 Hz (modal-574865df88c1, Sonnet study d1 r1; search 691.84 Hz); at <= +15 % = 1028.96 Hz (modal-7e3bbf522519, Sonnet d2 r2); d1 and d2 re-labelled infeasible -> feasible; all 14 tasks feasible
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --resume | runs/bench/results.jsonl | 56 agent studies (4 pilot + 14 + 38), 0 errors, 0 rate-limit events, 0 envelope denials, 0 budget denials; wall total Opus 1929 s, Sonnet 2200 s
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | final labels, success: Opus 22/28 (78.6 %), Sonnet 24/28 (85.7 %), baseline 8/12 (66.7 %)
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | per group (a/b/c/d/e/f): Opus 6/6, 4/4, 4/4, 0/4, 6/6, 2/4; Sonnet 6/6, 4/4, 4/4, 2/4, 6/6, 2/4; baseline 2/3, 2/2, 2/2, 0/2, 2/3, - (group f not run)
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --resume | runs/bench/summary_as_run.json | as-run labels, success: Opus 26/28, Sonnet 24/28, baseline 8/12 (group d: Opus 4/4 infeasible verdicts, Sonnet 2/4)
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | claim_mismatch: Opus 0, Sonnet 1 (f1-bolt-pattern r2: status "infeasible" while its FE run passed), baseline 0
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | mean FE runs per attempt, all tasks: Opus 1.00, Sonnet 1.57, baseline 3.92; groups a-e: Opus 1.00 (20/24 ok), Sonnet 1.67 (22/24 ok), baseline 3.92 (8/12 ok); mean FE above the ideal: 0.07 / 0.64 / 3.00
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | per study mean: turns Opus 6.96 / Sonnet 8.29, tool calls 4.96 / 6.29, input tokens incl. cache 117734 / 143219 (cache read 99136 / 120787, cache write 18589 / 22422), output tokens 3522 / 4841, wall time 68.9 / 78.6 [s]
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | equivalent API cost (run on subscription login, not billed): Opus 6.70 USD total (0.12-0.46 per study), Sonnet 4.21 USD total (0.07-0.34 per study), 10.91 USD for 56 studies
+2026-12-05 | 669a22f | python scripts/run_benchmark.py --regrade | runs/bench/summary.json | side effects of modes 1-6 reported: Opus 26/28, Sonnet 26/28 (missing only in e3, target already met, not required), baseline 0/12; same outcome in both repetitions: Opus 14/14 tasks, Sonnet 12/14
+```
+
+Verdict:
+- **Both models solve every task in groups a, b, c and e** (40 of 40
+  attempts) with 1 FE run, except b2 (1-3 runs). No false number was
+  claimed: the only claim_mismatch is a status-semantics case in f1.
+- **The baseline optimiser needs 3.9x the FE runs and fails a3 / e2**
+  (8 FE runs, wrong "infeasible"). The agents' a3 result is partly
+  reuse of the 670.42 Hz design quoted in the skill notes.
+- **The step-9 verdict "800 Hz is not reachable" holds only inside the DOE
+  ranges.** A 1 mm web reaches 908 Hz at 0 % mass, and the mesh confirms
+  it. Sonnet left the surrogate's domain on d2 (2 of 2); Opus never did.
+  The suite now has no infeasible task: new ones need a search over the
+  CAD ranges.
+- **Group f failures are reporting rules, not engineering:** no explicit
+  mass assumption (3 attempts), and "infeasible" used for a refused request
+  (1). No skill was changed and nothing was rerun. The proposed fixes are
+  in `docs/benchmark.md`.
