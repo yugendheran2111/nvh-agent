@@ -47,6 +47,8 @@ flowchart TD
     V -. reads .-> DB
 ```
 
+![NVH-Agent architecture: engineer request, agent harness, five MCP servers, DuckDB run store, verified report](docs/img/architecture_linkedin.png)
+
 Each MCP server is a thin wrapper: it validates inputs and calls pure library code in
 `nvh_agent/`. The full tool list with parameters is in
 [docs/mcp_tools.md](docs/mcp_tools.md), generated from the server docstrings.
