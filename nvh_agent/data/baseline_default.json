@@ -1,7 +1,7 @@
 {
   "description": "default bracket (BracketParams defaults), C3D10 3.0 mm, steel, bolt holes fixed; measured, see CLAUDE.md Results log",
   "run_id": "modal-0bb46087782c",
-  "exported_at_commit": "303e51a",
+  "exported_at_commit": "e323ee6",
   "params": {
     "base_length": 80.0,
     "base_width": 80.0,

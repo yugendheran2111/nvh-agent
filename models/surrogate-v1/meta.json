@@ -1740,7 +1740,7 @@
  "min_label_presence": 0.95,
  "name": "surrogate-v1",
  "created": "2026-12-04T14:57:45+00:00",
- "git_commit": "4f511bb+dirty",
+ "git_commit": "2082942+dirty",
  "feature_schema": {
   "version": "features-v1",
   "params": [

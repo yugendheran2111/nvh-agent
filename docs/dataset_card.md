@@ -189,6 +189,13 @@ writes one Parquet file per table to `data/exports/`. Every artifact row
 carries `git_commit`, `created`, `updated` (UTC) and `record`, the full
 registry record as JSON.
 
+`git_commit` is the short hash of the commit the code ran on. `+dirty` means
+that commit's working tree had uncommitted changes. The repository history
+was rewritten on 2026-12-06 (machine paths and private files removed). The
+stored values were then mapped to the rewritten hashes, in the Parquet
+exports, the DuckDB file, the model `meta.json` files and
+`nvh_agent/data/baseline_default.json`.
+
 | table | key | content |
 |---|---|---|
 | `doe_points` | id (`train-007`, `test-012`, `ref-000`) | set_name, point_index, the 12 parameters, design_id / mesh_id / run_id, status (`ok` / `failed`), failure_stage (`cad`, `mesh_quality`, `mesh`, `ccx`, `timeout`, `worker`), failure_reason, stage times [s], worker |
